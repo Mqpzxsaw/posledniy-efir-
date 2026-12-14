@@ -7,7 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden;color:#fff;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none}
@@ -299,9 +298,17 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>
+if(!window.THREE){ document.write('<script src="https://unpkg.com/three@0.158.0/build/three.min.js"><\/script>'); }
+if(!window.THREE){ document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"><\/script>'); }
+</script>
 <script>
 "use strict";
+window.addEventListener('error',function(e){
+  var el=document.getElementById('menuHint');
+  if(el) el.textContent='ОШИБКА: '+((e&&e.message)||'неизвестная ошибка');
+});
 /* =====================================================================
    ПОСЛЕДНИЙ ЭФИР — v3 (починено: баг анимации монстра, новый АКТ II «5 НОЧЕЙ»,
    белая тварь, случайная погоня в Акте I, твист с телефоном и чучелом)
@@ -2355,7 +2362,13 @@ function init(){
   setupInput(); setupUI(); refreshActButtons(); initHorrorFX(); drawBloodStains(); toMenu(); drawTV();
   requestAnimationFrame(loop);
 }
-init();
+try{
+  init();
+}catch(e){
+  console.error(e);
+  var el=document.getElementById('menuHint');
+  if(el) el.textContent='ОШИБКА ЗАПУСКА: '+e.message;
+}
 </script>
 </body>
 </html>
