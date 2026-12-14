@@ -162,7 +162,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="creditsBtn">ℹ УПРАВЛЕНИЕ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v3.1</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v3.2</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -719,7 +719,11 @@ function updateHorrorFX(dt, fear){
   if(fear>.65 && camera){ camera.fov=72+Math.sin(postT*25)*1.5*fear; camera.updateProjectionMatrix(); }
   $('bloodCanvas').style.opacity=(fear*.35).toFixed(3);
   const vp=.55+Math.sin(postT*2.4)*(.06+fear*.18);
-  $('vignette').style.background=`radial-gradient(ellipse at 50% 50%,transparent 28%,rgba(0,0,0,${vp.toFixed(2)}) 72%,rgba(0,0,0,.98) 100%)`;
+  const vKey=Math.round(vp*40);
+  if(updateHorrorFX._vk!==vKey){
+    updateHorrorFX._vk=vKey;
+    $('vignette').style.background=`radial-gradient(ellipse at 50% 50%,transparent 28%,rgba(0,0,0,${vp.toFixed(2)}) 72%,rgba(0,0,0,.98) 100%)`;
+  }
 }
 const GR = {};
 const COL = {apt:[],chase:[],act2:[],act3:[]};
@@ -789,15 +793,16 @@ function init3D(){
   scene=new THREE.Scene(); scene.background=new THREE.Color(0x030406); scene.fog=new THREE.FogExp2(0x030406,.052);
   camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.05,400); camera.rotation.order='YXZ'; scene.add(camera);
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(IS_TOUCH?1:Math.min(devicePixelRatio,1.5));
+  renderer.shadowMap.enabled=!IS_TOUCH; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.85;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   $('game').appendChild(renderer.domElement);
   hemi=new THREE.HemisphereLight(0x506070,0x0a0608,.25); scene.add(hemi);
   flashlight=new THREE.SpotLight(0xffedd0,0,28,PI/6,.45,1.4);
   flashlight.position.set(.1,-.1,0); flashlight.target.position.set(0,0,-1);
-  flashlight.castShadow=true; flashlight.shadow.mapSize.set(1024,1024); flashlight.shadow.bias=-.0004;
+  flashlight.castShadow=!IS_TOUCH; flashlight.shadow.mapSize.set(1024,1024); flashlight.shadow.bias=-.0004;
   camera.add(flashlight); camera.add(flashlight.target);
   const bt=ctex(64,64,(x)=>{ const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,.5)'); g.addColorStop(.5,'rgba(255,255,255,.18)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); });
   breathSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,transparent:true,opacity:0,depthTest:false}));
@@ -866,7 +871,7 @@ function buildApartment(){
   // лампы
   [[-4,2],[6,5]].forEach(p=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.15,10,10),new THREE.MeshBasicMaterial({color:0xffe0a0,toneMapped:false})); m.position.set(p[0],3.05,p[1]); g.add(m); });
   // Тусклые мигающие лампочки накаливания
-  lightRoom=new THREE.PointLight(0xff9944,18,11,2); lightRoom.position.set(-4,2.7,2); lightRoom.castShadow=true; lightRoom.shadow.mapSize.set(512,512); g.add(lightRoom);
+  lightRoom=new THREE.PointLight(0xff9944,18,11,2); lightRoom.position.set(-4,2.7,2); lightRoom.castShadow=!IS_TOUCH; lightRoom.shadow.mapSize.set(512,512); g.add(lightRoom);
   lightKitchen=new THREE.PointLight(0xff9944,14,9,2); lightKitchen.position.set(6,2.7,5); g.add(lightKitchen);
   // Лампа-ночник (синеватый)
   const nightLamp=new THREE.PointLight(0x1a2a4a,6,6,2); nightLamp.position.set(-8,1,1); g.add(nightLamp);
@@ -1288,7 +1293,13 @@ function updateHud(dt){
     if(d<3.5){ txt='⚠ ОН БЛИЗКО!'; col='#ff2233'; } else if(d<8){ txt='ШАГИ РЯДОМ...'; col='#ffaa33'; }
   }
   dn.textContent=txt; dn.style.color=col;
-  const f=S.fear; if(f>.02){ $('fearVignette').style.background=`radial-gradient(ellipse at 50% 50%,transparent ${Math.max(10,30-f*18)|0}%,rgba(${80+f*70|0},0,${f*10|0},${(f*.45).toFixed(2)}) ${65-f*12|0}%,rgba(${120+f*80|0},0,0,${(f*.75).toFixed(2)}) 100%)`; } else $('fearVignette').style.background='none';
+  const f=S.fear;
+  const fKey=f>.02?Math.round(f*50):0;
+  if(updateHud._fk!==fKey){
+    updateHud._fk=fKey;
+    if(f>.02){ $('fearVignette').style.background=`radial-gradient(ellipse at 50% 50%,transparent ${Math.max(10,30-f*18)|0}%,rgba(${80+f*70|0},0,${f*10|0},${(f*.45).toFixed(2)}) ${65-f*12|0}%,rgba(${120+f*80|0},0,0,${(f*.75).toFixed(2)}) 100%)`; }
+    else $('fearVignette').style.background='none';
+  }
 }
 
 /* =====================================================================
@@ -1513,7 +1524,7 @@ function chaseUpdate(dt){
   P.prevZ=P.z;
   const run=(Input.running||Input.keys.ShiftLeft||Input.keys.ShiftRight)&&P.stamina>3;
   let spd=CFG.chaseSpeed*D().spd;
-  if(run){ spd*=1.28; P.stamina=Math.max(0,P.stamina-dt*20); } else P.stamina=Math.min(100,P.stamina+dt*9);
+  if(run){ spd*=1.28; P.stamina=Math.max(0,P.stamina-dt*20); } else P.stamina=Math.min(100,P.stamina+dt*14);
   if(P.crouching) spd*=.8;
   if(P.stumbleT>0){ spd*=.35; P.stumbleT-=dt; }
   P.z+=spd*dt;
@@ -1521,7 +1532,8 @@ function chaseUpdate(dt){
   P.x=clamp(P.x+clamp(sx,-1,1)*4.4*dt,-2.8,2.8);
   if(P.jumping){ P.vy-=CFG.gravity*dt; P.y+=P.vy*dt; if(P.y<=1.65){ P.y=1.65; P.jumping=false; P.vy=0; Sound.snowStep(); } }
   else P.y=lerp(P.y,P.crouching?1.0:1.65,Math.min(1,dt*12));
-  const mSpd=CFG.monsterChase*D().spd*(1+Math.min(P.z/280,.35));
+  let mSpd=CFG.monsterChase*D().spd*(1+Math.min(P.z/420,.15));
+  if(S.gap>14) mSpd*=1.12; else if(S.gap<5) mSpd*=.88;
   for(const o of chaseObs){
     if(o.done) continue;
     const hintDist = o.type==='split' ? 16 : 11;
