@@ -202,7 +202,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v4.5</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v4.6</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -320,11 +320,10 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
     <div class="setting-row"><span>Экранные кнопки (сенсор)</span><input type="checkbox" id="touchCheck" style="accent-color:#bd2635;width:20px;height:20px"></div>
     <div class="setting-row"><span>Сложность</span>
       <select id="diffSel">
-        <option value="peaceful">МИРНАЯ — монстра нет совсем</option>
         <option value="easy">ЛЁГКАЯ — тварь медленнее</option>
-        <option value="normal">ОБЫЧНАЯ</option>
-        <option value="hard">КОШМАР — быстрее и зорче</option>
-        <option value="ghost">НЕВИДИМЫЙ — монстр не ловит</option>
+        <option value="normal">СРЕДНЯЯ</option>
+        <option value="hard">СЛОЖНАЯ — быстрее и зорче</option>
+        <option value="hardcore">ХАРДКОР — всё против тебя</option>
       </select>
     </div>
     <div class="setting-row"><span>Качество графики</span>
@@ -381,8 +380,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <b>Совет:</b> Тварь слышит шум и видит свет. Приседай, гаси фонарик, прячься в шкафах — но если она видела, куда ты залез, тебе конец.<br>
       <b>АКТ II — «5 НОЧЕЙ»:</b> черная тварь ломится в дверь — удерживай <b>E</b> у двери. Белая тварь скребёт окно — направь на неё <b>свет фонарика (F)</b>.<br>
       <b>В укрытии дыши ровно:</b> держи <b>Shift</b> (или кнопку 🫁), пока есть стамина. Если выдохнешь рядом с тварью — она услышит.<br>
-      <b>Бросок [Q]</b> уводит тварь с твоего пути. В погоне следуй за <b style="color:#55ddff">синим светом</b> на развилках.<br>
-      <b>Сложность «Призрак»</b> — для спокойного прохождения: монстр не может поймать.
+      <b>Бросок [Q]</b> уводит тварь с твоего пути. В погоне следуй за <b style="color:#55ddff">синим светом</b> на развилках.
     </p>
     <div style="text-align:right;margin-top:16px"><button id="closeCreditsBtn" class="main" style="padding:10px 24px">ПОНЯТНО</button></div>
   </div>
@@ -432,7 +430,8 @@ const store = {
 const Settings = Object.assign({ volume:.8, sensUI:6, vhs:true, invertY:false, touchUI:IS_TOUCH, diff:'normal', quality:(IS_TOUCH?'low':'high'), mSpd:1, pSpd:1 }, store.get('settings',{}));
 const Save = Object.assign({ unlocked:1, won:false, deaths:0, name:'ИГРОК' }, store.get('save',{}));
 const MOD_CODE = 'mqpzxsaw x katana';
-const DIFF_LABEL = { peaceful:'МИРНАЯ', easy:'ЛЁГКАЯ', normal:'ОБЫЧНАЯ', hard:'КОШМАР', ghost:'НЕВИДИМЫЙ' };
+const DIFF_LABEL = { easy:'ЛЁГКАЯ', normal:'СРЕДНЯЯ', hard:'СЛОЖНАЯ', hardcore:'ХАРДКОР' };
+if(!DIFF_LABEL[Settings.diff]) Settings.diff='normal';
 function fmtTime(t){ t=Math.max(0,Math.floor(t||0)); const m=Math.floor(t/60), s=t%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
 function getBoard(){ return store.get('board',[]); }
 function addScore(act){
@@ -445,23 +444,19 @@ function addScore(act){
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function renderBoard(){
-  const b=getBoard(), best={}, box=$('boardList'), top=$('boardBest');
-  b.forEach(e=>{ if(!best[e.d]||e.t<best[e.d].t) best[e.d]=e; });
-  let sum='';
-  ['hard','normal','easy'].forEach(d=>{ if(best[d]) sum+='<div>'+(DIFF_LABEL[d]||d)+': лидирует <b>'+esc(best[d].n)+'</b> — '+fmtTime(best[d].t)+' (АКТ '+['I','II','III'][best[d].a-1]+')</div>'; });
-  top.innerHTML=sum||'<div>Рекордов пока нет — пройди акт и попади в таблицу!</div>';
+  const b=getBoard(), box=$('boardList'), top=$('boardBest');
+  if(top) top.innerHTML='';
   let html='';
-  for(let a=1;a<=3;a++){
-    const rows=b.filter(e=>e.a===a).sort((x,y)=>x.t-y.t).slice(0,8);
-    html+='<div class="bdTitle">АКТ '+['I','II','III'][a-1]+'</div>';
-    if(!rows.length){ html+='<div class="bdEmpty">— пока никто не прошёл —</div>'; continue; }
-    const lead={}; rows.forEach(e=>{ if(!(e.d in lead)) lead[e.d]=e.t; });
-    html+='<table class="bdTable"><tr><th>#</th><th>ИГРОК</th><th>СЛОЖНОСТЬ</th><th>ВРЕМЯ</th></tr>';
+  ['easy','normal','hard','hardcore'].forEach(d=>{
+    const rows=b.filter(e=>e.d===d).sort((x,y)=>x.t-y.t).slice(0,8);
+    html+='<div class="bdTitle">'+(DIFF_LABEL[d]||d)+'</div>';
+    if(!rows.length){ html+='<div class="bdEmpty">— пока никто не прошёл —</div>'; return; }
+    html+='<table class="bdTable"><tr><th>#</th><th>ИГРОК</th><th>АКТ</th><th>ВРЕМЯ</th></tr>';
     rows.forEach((e,i)=>{
-      html+='<tr'+(lead[e.d]===e.t?' class="lead"':'')+'><td>'+(i+1)+'</td><td>'+esc(e.n)+'</td><td>'+(DIFF_LABEL[e.d]||e.d)+'</td><td>'+fmtTime(e.t)+'</td></tr>';
+      html+='<tr><td>'+(i+1)+'</td><td>'+esc(e.n)+'</td><td>'+['I','II','III'][e.a-1]+'</td><td>'+fmtTime(e.t)+'</td></tr>';
     });
     html+='</table>';
-  }
+  });
   box.innerHTML=html;
 }
 const sens = () => Settings.sensUI/10*0.009;
@@ -470,11 +465,10 @@ const CFG = {
   hideTime:15, walk:2.3, run:4.6, crouch:1.15, interact:2.6,
   chaseSpeed:7.2, monsterChase:6.9, jump:5.6, gravity:14.5 };
 const DIFF = {
-  peaceful:{spd:0, gap:999, stumble:0, batt:.08, sight:0, hide:99, canCatch:false, noMonster:true},
   easy:{spd:.8, gap:13.5, stumble:2.0, batt:.32, sight:.9, hide:17, canCatch:true},
   normal:{spd:1, gap:11, stumble:3.4, batt:.5, sight:1, hide:15, canCatch:true},
   hard:{spd:1.2, gap:9.2, stumble:4.6, batt:.72, sight:1.15, hide:12, canCatch:true},
-  ghost:{spd:.65, gap:18, stumble:0.8, batt:.2, sight:.7, hide:22, canCatch:false}
+  hardcore:{spd:1.42, gap:7.6, stumble:5.6, batt:.95, sight:1.3, hide:10, canCatch:true}
 };
 const D = () => DIFF[Settings.diff] || DIFF.normal;
 
@@ -2040,23 +2034,23 @@ const A2M_PATH_W=[{x:194,z:30},{x:194,z:24},{x:194,z:17},{x:194,z:12},{x:194,z:8
 const A2M_PATH_E=[{x:206,z:30},{x:206,z:24},{x:206,z:17},{x:206,z:12},{x:206,z:8.5},{x:205.4,z:5},{x:203.9,z:3.6}];
 const CAM_NAMES=['СЦЕНА','ЗАПАДНЫЙ КОРИДОР','ВОСТОЧНЫЙ КОРИДОР','ОБЕДАННЫЙ ЗАЛ','ИГРОВАЯ','СКЛАД'];
 const A2M_NIGHTS={
-  1:{black:false,white:false,wait:[3,6],  doorWait:[4,6],  spd:1.4},
+  1:{black:true, white:false,wait:[15,28],doorWait:[4,6],  spd:1.4},
   2:{black:true, white:false,wait:[3.5,6.5],doorWait:[4,6],  spd:1.7},
   3:{black:true, white:false,wait:[2.6,5], doorWait:[3.4,5],spd:2.0},
   4:{black:true, white:true, wait:[3.2,6], doorWait:[3.8,5.5],spd:1.9},
   5:{black:true, white:true, wait:[2.4,4.4],doorWait:[3,4.4],spd:2.3}
 };
 const A2M_NIGHT_TEXT=[
-  'Первая ночь. Пока тихо — просто осмотрись.',
-  'Вторая ночь. Камеры поймали чёрную тварь. Она активна.',
-  'Третья ночь. Чёрная стала быстрее. Экономь энергию.',
-  'Четвёртая ночь. Проснулась и белая. Две двери — два фронта.',
-  'Пятая ночь. Обе голодны. Продержись до 6 утра.'
+  'Первая ночь. Чёрный брат уже проснулся — но он ленив: за всю ночь подходит к дверям только раз.',
+  'Вторая ночь. Чёрный брат проголодался — теперь он бродит постоянно.',
+  'Третья ночь. Чёрный брат стал быстрее. Экономь энергию.',
+  'Четвёртая ночь. Проснулся и белый брат. Две двери — два фронта.',
+  'Пятая ночь. Оба брата голодны. Продержись до 6 утра.'
 ];
 const A2M_TASKS=[
-  'ОСВОЙСЯ: КАМЕРЫ [C], ДВЕРИ [A/D], СВЕТ [Q/E]',
-  'ЧЁРНАЯ АКТИВНА: СЛЕДИ ЗА КАМЕРАМИ, ЗАКРЫВАЙ ДВЕРИ',
-  'ОНА БЫСТРЕЕ: ЭКОНОМЬ ЭНЕРГИЮ',
+  'ЧЁРНЫЙ ХОДИТ РЕДКО — РАЗ ЗА НОЧЬ: КАМЕРЫ [C], ДВЕРИ [A/D], СВЕТ [Q/E]',
+  'ЧЁРНЫЙ БРОДИТ ПОСТОЯННО: СЛЕДИ ЗА КАМЕРАМИ, ЗАКРЫВАЙ ДВЕРИ',
+  'ОН БЫСТРЕЕ: ЭКОНОМЬ ЭНЕРГИЮ',
   'БЕЛАЯ ТОЖЕ ВЫШЛА: ДВЕ ДВЕРИ — ДВА ФРОНТА',
   'ПОСЛЕДНЯЯ НОЧЬ: ПРОДЕРЖАТЬСЯ ДО 6 УТРА'
 ];
@@ -2302,10 +2296,10 @@ function a2mUpdate(dt){
   [M,W].forEach((E,i)=>{
     const active=i?prm.white:prm.black;
     if(!active){
-      if(Math.hypot(E.tx-E.x,E.tz-E.z)<.8){ const wp=pick(A2M_WPS); E.tx=wp.x; E.tz=wp.z; }
-      stepMonster(E,E.tx,E.tz,1.2,dt);
+      E.group.visible=false; E.moving=false;
       return;
     }
+    E.group.visible=true;
     if(E.state==='wait'){
       E.moving=false; E.reach=false; E.t-=dt;
       if(E.t<=0){
@@ -2355,7 +2349,7 @@ function a2mUpdate(dt){
 const LV = {
   3:{g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:205,z:32},
       patrol:[{x:200,z:3.5},{x:205,z:7},{x:205,z:10.5},{x:195,z:10.5},{x:195,z:14},{x:195,z:17.5},{x:205,z:17.5},{x:205,z:21},{x:205,z:24.5},{x:195,z:24.5},{x:195,z:28},{x:195,z:32},{x:205,z:32},{x:195,z:32},{x:195,z:28},{x:195,z:24.5},{x:205,z:24.5},{x:205,z:21},{x:205,z:17.5},{x:195,z:17.5},{x:195,z:14},{x:195,z:10.5},{x:205,z:10.5},{x:205,z:7}],
-      patrolSpd:1.55,chaseSpd:3.8,hear:1.05,sight:1.0}
+      patrolSpd:2.1,chaseSpd:4.7,hear:1.35,sight:1.18}
 };
 function startStealth(n){
   const L=LV[n]; resetCommon(); curG=L.g; showLevel(L.g); setEnv(L.env); Sound.setAmbience(L.amb);
@@ -2364,7 +2358,7 @@ function startStealth(n){
   setupSpots(L.g);
   if(!L.nav) buildNav(L);
   M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.wp=0; M.alert=0;
-  M.grace=8;
+  M.grace=4;
   { let bd=1e9; L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-L.spawn.x,p.z-L.spawn.z); if(dd<bd){ bd=dd; M.wp=i; } }); } M.group.visible=true; M.group.position.set(M.x,0,M.z);
   setupAct3();
   refreshUI();
@@ -2393,7 +2387,7 @@ function setupAct3(){
   INT.push({g:'act3',x:200,z:33.6,r:2.4,label:'ПЕРЕДАТЧИК',use(){ if(O.gens<3) say('Нет питания. Запусти все 3 генератора ('+O.gens+'/3).',2.5); else openRadio(); }});
   addBatteries(a3.batt,'act3');
   setTask('ЗАПУСТИ 3 ГЕНЕРАТОРА (УДЕРЖИВАЙ [E])');
-  say('АКТ III: ВЫШКА ЭФИРА. ИСТОЧНИК ВОЛНЫ ЗДЕСЬ.',3.5);
+  say('АКТ III: ВЫШКА ЭФИРА. Здесь хозяйничает ЧЁРНЫЙ БРАТ — старший и самый злой. Белый не пришёл: он сторожит особняк. Не шуми.',5);
 }
 function openRadio(){
   S.radio=true; S.radioOk=0; releaseInteract(); $('radioModal').classList.remove('hidden'); $('prompt').classList.add('hidden');
@@ -2771,7 +2765,7 @@ function showEnd(kind,title,text,o={}){
 function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); b.classList.toggle('locked',i>Save.unlocked); b.classList.toggle('active',i===S.sel); }
   const prog=Save.won?3:(Save.unlocked-1);
-  $('saveInfo').textContent='АКТОВ ПРОЙДЕНО: '+clamp(prog,0,3)+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v4.5'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='АКТОВ ПРОЙДЕНО: '+clamp(prog,0,3)+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v4.6'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -2928,7 +2922,13 @@ function setupUI(){
   $('boardBtn').onclick=()=>{ renderBoard(); $('boardModal').classList.remove('hidden'); };
   $('closeBoardBtn').onclick=()=>$('boardModal').classList.add('hidden');
   $('nameInput').value=Save.name||'ИГРОК';
-  $('nameInput').addEventListener('change',e=>{ Save.name=(e.target.value||'ИГРОК').slice(0,16); store.set('save',Save); });
+  $('nameInput').addEventListener('input',e=>{
+    const nn=(e.target.value||'ИГРОК').slice(0,16);
+    if(nn===Save.name) return;
+    const b=getBoard(); b.forEach(r=>r.n=nn); store.set('board',b);
+    Save.name=nn; store.set('save',Save);
+    renderBoard();
+  });
   $('nameInput').addEventListener('keydown',e=>e.stopPropagation());
   const modTry=()=>{
     const v=($('modInput').value||'').trim().toLowerCase();
