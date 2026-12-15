@@ -226,7 +226,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v5.0</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v5.1</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -917,22 +917,33 @@ function updateHorrorFX(dt, fear){
   }
 }
 const GR = {};
-const COL = {apt:[],chase:[],act2:[],act3:[]};
-const SPOTS = {apt:[],act2:[],act3:[]};
+const COL = {apt:[],chase:[],act2:[],act3:[],act4:[]};
+const SPOTS = {apt:[],act2:[],act3:[],act4:[]};
 let curG = 'apt';
 let INT = [];
 const ENV = {
   apt:{bg:0x030406,fog:.055,h:[0x303840,0x06040a,.18]},
   street:{bg:0x060810,fog:.032,h:[0x405060,0x0a0c10,.4]},
   act2:{bg:0x020302,fog:.07,h:[0x2a3528,0x060806,.15]},
-  act3:{bg:0x030204,fog:.065,h:[0x301828,0x0a0608,.14]}
+  act3:{bg:0x030204,fog:.065,h:[0x301828,0x0a0608,.14]},
+  lab:{bg:0x030609,fog:.06,h:[0x2a4a58,0x040a10,.17]}
 };
 function setEnv(k){ const e=ENV[k]; scene.background.setHex(e.bg); scene.fog.color.setHex(e.bg); scene.fog.density=e.fog; hemi.color.setHex(e.h[0]); hemi.groundColor.setHex(e.h[1]); hemi.intensity=e.h[2]; }
+const PART_VIBES={
+  2:{apt:{bg:0x04070c,h:[0x2a4a58,0x04101a,.2]},street:{bg:0x050b12,h:[0x30505e,0x060d14,.42]},act2:{bg:0x03080c,h:[0x2a4452,0x050c12,.16]},act3:{bg:0x04080e,h:[0x284858,0x040a10,.17]},lab:{bg:0x030609,h:[0x2a4a58,0x040a10,.17]},light:0x9fd8ff},
+  3:{apt:{bg:0x060409,h:[0x403050,0x0a0512,.2]},street:{bg:0x080610,h:[0x4a3a60,0x0c0814,.42]},act2:{bg:0x050308,h:[0x36284a,0x080510,.16]},act3:{bg:0x050309,h:[0x342848,0x080510,.16]},lab:{bg:0x050309,h:[0x342848,0x080510,.16]},light:0xcdb4ff}
+};
+function applyPartVibe(){
+  const v=PART_VIBES[S.part]; if(!v) return;
+  const e=v[curG]; if(e){ scene.background.setHex(e.bg); scene.fog.color.setHex(e.bg); hemi.color.setHex(e.h[0]); hemi.groundColor.setHex(e.h[1]); hemi.intensity=e.h[2]; }
+  if(chaseLights&&chaseLights.length) chaseLights.forEach(l=>l.color.setHex(S.part===2?0x9fd8ff:S.part===3?0xb89aff:0xffaa44));
+}
 function showLevel(k){
   GR.apt.visible = (k==='apt'||k==='street');
   GR.chase.visible = (k==='street');
   GR.act2.visible = (k==='act2');
   GR.act3.visible = (k==='act3');
+  if(GR.act4) GR.act4.visible = (k==='act4');
   if(chaseSnow) chaseSnow.visible = (k==='street');
   if(moon) moon.visible = (k==='street');
 }
@@ -1336,6 +1347,50 @@ function buildAct3(){
   a3.batt=[{x:200,z:10.5},{x:200,z:24.5},{x:204,z:32}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
 }
 
+/* ===================== ЧАСТЬ 2: ЛАБОРАТОРИЯ «ЦЕНТР» ===================== */
+let a4={};
+function buildLab(){
+  const g=GR.act4=new THREE.Group(); scene.add(g);
+  const A='act4';
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,34),tmat('tile',6,17,.55)); fl.rotation.x=-PI/2; fl.position.set(200,0,18); fl.receiveShadow=true; g.add(fl);
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(12,34),smat(0x10161c,1)); ce.rotation.x=PI/2; ce.position.set(200,3.4,18); g.add(ce);
+  wallBox(g,A,195,18,.2,34,3.4,'metal'); wallBox(g,A,205,18,.2,34,3.4,'metal');
+  wallBox(g,A,200,1.9,10.4,.2,3.4,'metal'); wallBox(g,A,200,34.1,10.4,.2,3.4,'metal');
+  wallBox(g,A,196.5,12,3,.2,3.4,'metal'); wallBox(g,A,203.5,12,3,.2,3.4,'metal');
+  wallBox(g,A,196.5,24,3,.2,3.4,'metal'); wallBox(g,A,203.5,24,3,.2,3.4,'metal');
+  wallBox(g,A,198.6,15.75,.2,3.5,3.4,'metal'); wallBox(g,A,198.6,20.25,.2,3.5,3.4,'metal');
+  wallBox(g,A,201.4,15.75,.2,3.5,3.4,'metal'); wallBox(g,A,201.4,20.25,.2,3.5,3.4,'metal');
+  wallBox(g,A,200,22,3.4,.2,3.4,'metal');
+  const glass=new THREE.MeshStandardMaterial({color:0x9fd8ff,transparent:true,opacity:.16,roughness:.2,metalness:.1});
+  [[196.6,4.6],[203.4,4.6],[203.4,31]].forEach(p=>{
+    const pod=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,2.6,14),glass); pod.position.set(p[0],1.3,p[1]); g.add(pod);
+    const cap=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.16,14),smat(0x2a323c,.6,.5)); cap.position.set(p[0],2.68,p[1]); g.add(cap);
+    const glowL=new THREE.PointLight(0x6fd8ff,3,4,2); glowL.position.set(p[0],1.6,p[1]); g.add(glowL);
+    addCol(A,p[0],p[1],1.5,1.5,true);
+  });
+  const coreM=smat(0x1c242c,.5,.6), ringM=new THREE.MeshBasicMaterial({color:0x6fd8ff,toneMapped:false});
+  a4.gens=[{x:196.8,z:8.5,ix:197},{x:203.2,z:27,ix:203},{x:196.8,z:29.5,ix:197}].map(p=>{
+    const base=mkBox(g,A,p.x,.5,p.z,1.1,1,1.1,coreM,{tall:true});
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1.4,10),coreM); core.position.set(p.x,1.5,p.z); g.add(core);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.05,8,20),ringM.clone()); ring.position.set(p.x,1.5,p.z); g.add(ring);
+    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xff2020,toneMapped:false}));
+    lamp.position.set(p.x,2.3,p.z); g.add(lamp);
+    return Object.assign({lamp,ring,on:false},p);
+  });
+  mkBox(g,A,200,.75,21,2.6,1.5,1,smat(0x232a32,.5,.4),{tall:true});
+  [-0.8,0,0.8].forEach(x=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(1,.6),new THREE.MeshBasicMaterial({color:0x2a7aba,toneMapped:false})); m.position.set(200+x,1.6,20.48); m.rotation.y=PI; g.add(m); });
+  a4.cl=new THREE.PointLight(0x6fd8ff,10,8,2); a4.cl.position.set(200,2.4,19); g.add(a4.cl);
+  a4.lights=[6,18,30].map(z=>{ const l=new THREE.PointLight(0x6fb8e8,15,14,2); l.position.set(200,3.1,z); g.add(l); return l; });
+  const cm2=smat(0x26303a,.55,.5);
+  mkCloset(g,A,197.2,11.1,PI,1.1,.9,2.2,cm2,'КРИО-ШКАФ');
+  mkCloset(g,A,202.8,11.1,PI,1.1,.9,2.2,cm2,'КРИО-ШКАФ');
+  mkCloset(g,A,197.2,24.9,0,1.1,.9,2.2,cm2,'КРИО-ШКАФ');
+  mkCloset(g,A,202.8,24.9,0,1.1,.9,2.2,cm2,'КРИО-ШКАФ');
+  mkCloset(g,A,200,3,0,1.2,.9,2.2,cm2,'ШКАФ ОБЪЕКТОВ');
+  const fm2=new THREE.MeshStandardMaterial({color:0x44ff88,emissive:0x22aa55,emissiveIntensity:.9});
+  a4.batt=[{x:200,z:6},{x:196.5,z:18},{x:203.5,z:21},{x:200,z:31}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm2); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
+}
+
 /* ===================== ТВАРИ (чёрная и белая) ===================== */
 function buildCreature(pal){
   const E = {
@@ -1656,7 +1711,8 @@ function startAct(n,retry){
   applyPartCreatures(S.part);
   if(n===1) startAct1(retry&&S.introSeen);
   else if(n===2) startMansion();
-  else startStealth(3);
+  else { LV[3]=(S.part===2?LV_LAB:LV_TOWER); LV[3].nav=null; startStealth(3); }
+  applyPartVibe();
 }
 
 /* ===================== АКТ I ===================== */
@@ -1825,7 +1881,7 @@ function startChase(keepPos){
   M.z=P.z-S.gap;
   chaseObs.forEach(o=>{ o.done=false; o.hinted=false; });
   chaseSnow.position.z=Math.floor(P.z/60)*60-10; carT=0; if(headLight) headLight.intensity=0; refreshUI();
-  say('ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ! НЕ ОСТАНАВЛИВАЙСЯ!',3);
+  say(S.part===2?'БЕГИ! БЕЛЫЙ БРАТ ПОДАЛСЯ ЗА ТОБОЙ! ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ!':S.part===3?'ОБА БРАТА ЗА ТОБОЙ! ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ!':'ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ! НЕ ОСТАНАВЛИВАЙСЯ!',3);
   setTask('БЕГИ К УБЕЖИЩУ! СЛЕДУЙ ЗА СИНИМ СВЕТОМ НА РАЗВИЛКАХ'); Sound.stinger(); Sound.growl(2,1.3); Sound.monsterVoice('roar');
 }
 function chaseUpdate(dt){
@@ -1888,6 +1944,11 @@ function chaseUpdate(dt){
   P.heartT-=dt; if(S.fear>.3&&P.heartT<=0){ P.heartT=lerp(.8,.4,S.fear); Sound.heartbeat(S.fear); }
   if(S.gap<1.2){ if(D().canCatch){ die('Тварь догнала тебя на улице.'); return; } else { S.gap=4.5; P.stumbleT=.4; P.shake=.4; Sound.growl(1,.8); say('Тварь почти схватила тебя... но ты вырвался!',1.5); } }
   if(P.z>=CHASE_END_Z-6){ finishAct1(); }
+  if(S.part===3&&W.group){
+    W.group.visible=true;
+    W.x=clamp(M.x+1.7,-2.8,2.8); W.z=Math.max(2,M.z-1.4); W.yaw=PI; W.moving=true; W.walkPhase+=dt*12;
+    W.group.position.set(W.x,0,W.z); W.group.rotation.y=PI;
+  }
 }
 function finishAct1(){
   Save.prog[S.part]=Math.max(Save.prog[S.part]||1,2); store.set('save',Save);
@@ -2220,7 +2281,7 @@ function buildMansion(){
 }
 function startMansion(){
   resetCommon(); curG='act2'; showLevel('act2'); setEnv('act2'); Sound.setAmbience('hall');
-  startNight(1);
+  startNight(S.part===3?3:1);
 }
 function startNight(n){
   S.o={power:100,night:n,nightT:0,nightDur:240,cam:0,doorL:false,doorR:false,lightL:false,lightR:false,powerOut:false,blackout:0,blackoutDone:false,bars:1,won:false};
@@ -2236,6 +2297,8 @@ function startNight(n){
   a2m.doorColL.on=false; a2m.doorColR.on=false;
   a2m.lightL.intensity=0; a2m.lightR.intensity=0;
   a2m.lights.forEach(l=>l.intensity=17); a2m.officeLight.intensity=15; a2m.wallLight.intensity=8;
+  const lt=S.part===2?0x9fd8ff:S.part===3?0xcdb4ff:0xfff2e0;
+  a2m.lights.forEach(l=>l.color.setHex(lt)); a2m.officeLight.color.setHex(lt); a2m.wallLight.color.setHex(lt);
   if(a2m.scrM) a2m.scrM.color.setHex(0xffffff);
   closeCamsUI(); camsEnv(false); S.phase='a2m'; refreshUI(); updateOfficeUI();
   actCard('НОЧЬ '+n+' / 5','ОСОБНЯК', n===5);
@@ -2408,11 +2471,13 @@ function a2mUpdate(dt){
 }
 
 /* ===================== АКТ III (СТЕЛС) ===================== */
-const LV = {
-  3:{g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:205,z:32},
+const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:205,z:32},
       patrol:[{x:200,z:3.5},{x:205,z:7},{x:205,z:10.5},{x:195,z:10.5},{x:195,z:14},{x:195,z:17.5},{x:205,z:17.5},{x:205,z:21},{x:205,z:24.5},{x:195,z:24.5},{x:195,z:28},{x:195,z:32},{x:205,z:32},{x:195,z:32},{x:195,z:28},{x:195,z:24.5},{x:205,z:24.5},{x:205,z:21},{x:205,z:17.5},{x:195,z:17.5},{x:195,z:14},{x:195,z:10.5},{x:205,z:10.5},{x:205,z:7}],
-      patrolSpd:2.1,chaseSpd:4.7,hear:1.35,sight:1.18}
-};
+      patrolSpd:2.1,chaseSpd:4.7,hear:1.35,sight:1.18};
+const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:203,z:31},
+      patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2}],
+      patrolSpd:1.9,chaseSpd:4.4,hear:1.25,sight:1.12};
+const LV = { 3:LV_TOWER };
 function startStealth(n){
   const L=LV[n]; resetCommon(); curG=L.g; showLevel(L.g); setEnv(L.env); Sound.setAmbience(L.amb);
   S.clockMin=L.clock; S.phase='play'; P.flashlight=true; $('flashBtn').classList.add('active');
@@ -2423,11 +2488,13 @@ function startStealth(n){
   M.grace=4;
   { let bd=1e9; L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-L.spawn.x,p.z-L.spawn.z); if(dd<bd){ bd=dd; M.wp=i; } }); } M.group.visible=true; M.group.position.set(M.x,0,M.z);
   if(!L.patrolW) L.patrolW=L.patrol.slice().reverse();
-  W.x=195; W.z=32; W.yaw=PI; W.state='patrol'; W.wp=0; W.alert=0; W.grace=6; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
-  W.group.visible=true; W.group.position.set(W.x,0,W.z);
-  setupAct3();
+  if(S.part===3){
+    W.x=195; W.z=32; W.yaw=PI; W.state='patrol'; W.wp=0; W.alert=0; W.grace=6; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
+    W.group.visible=true; W.group.position.set(W.x,0,W.z);
+  }
+  if(S.part===2) setupLab(); else setupAct3();
   refreshUI();
-  actCard('АКТ III','ВЫШКА ЭФИРА');
+  actCard('АКТ III', S.part===2?'ЛАБОРАТОРИЯ «ЦЕНТР»':'ВЫШКА ЭФИРА');
 }
 function takeBattery(b){ b.m.visible=false; b.taken=true; P.battery=Math.min(100,P.battery+40); Sound.pickup(); say('БАТАРЕЯ +40%',2); }
 function addBatteries(list,g){
@@ -2458,6 +2525,25 @@ function setupAct3(){
     :(S.part===2?'АКТ III: ВЫШКА ЭФИРА. Тебя выслеживает БЕЛЫЙ БРАТ. Он терпелив и зорок. Не шуми.'
     :'АКТ III: ВЫШКА ЭФИРА. Тебя выслеживает ЧЁРНЫЙ БРАТ. Он быстрый и злой. Не шуми.'),5);
 }
+function setupLab(){
+  const O=S.o={gens:0,done:false};
+  a4.gens.forEach((gn,i)=>{ gn.on=false; gn.lamp.material.color.setHex(0xff2020); gn.ring.material.color.setHex(0x224455);
+    INT.push({g:'act4',x:gn.ix,z:gn.z,r:1.8,hold:3.5,label:'ЗАПУСТИТЬ РЕАКТОР '+(i+1),enabled:()=>!gn.on,
+      use(){ gn.on=true; O.gens++; gn.lamp.material.color.setHex(0x40ff80); gn.ring.material.color.setHex(0x6fd8ff); Sound.powerUp(); P.shake=.25;
+        say('РЕАКТОР '+O.gens+' / 3 ЗАПУЩЕН',2.5);
+        if(M.state!=='chase'){ M.state='investigate'; M.tx=gn.ix; M.tz=gn.z; M.stateT=0; M.alert=0; }
+        if(O.gens>=3){
+          setTask('ГЛАВНЫЙ ПУЛЬТ В ЦЕНТРЕ ЛАБОРАТОРИИ: НАСТРОЙ 87.6');
+          say('ПИТАНИЕ ЕСТЬ! К ГЛАВНОМУ ПУЛЬТУ!',3);
+          if(M.state!=='chase'){ M.state='search'; M.stateT=24; M.alert=.7; M.lx=P.x; M.lz=P.z; M.tx=P.x; M.tz=P.z; M.pickT=0; }
+        }
+      }});
+  });
+  INT.push({g:'act4',x:200,z:20.5,r:2.2,label:'ГЛАВНЫЙ ПУЛЬТ',use(){ if(O.gens<3) say('Нет питания. Запусти все 3 реактора ('+O.gens+'/3).',2.5); else openRadio(); }});
+  addBatteries(a4.batt,'act4');
+  setTask('ЗАПУСТИ 3 РЕАКТОРА (УДЕРЖИВАЙ [E]). ПРЯЧЬСЯ В КРИО-ШКАФЫ!');
+  say('АКТ III: ЛАБОРАТОРИЯ «ЦЕНТР». Ты в доме Белого брата — здесь он родился. Он охраняет свои капсулы. Запусти 3 реактора и уйди через главный пульт.',5.5);
+}
 function openRadio(){
   S.radio=true; S.radioOk=0; releaseInteract(); $('radioModal').classList.remove('hidden'); $('prompt').classList.add('hidden');
   if(document.pointerLockElement) document.exitPointerLock();
@@ -2472,8 +2558,9 @@ function updateRadio(dt){
   if(diff<.07){ S.radioOk+=dt; if(S.radioOk>1.4) startStoryFinale(); } else S.radioOk=0;
 }
 function levelUpdate(dt){
+  const LG=(curG==='act4')?a4:a3;
   const k=S.o.gens/3, col=new THREE.Color(0xff2a20).lerp(new THREE.Color(0x30e0ff),k);
-  a3.lights.forEach(l=>{ l.color.copy(col); if(Math.random()>.95) l.intensity=Math.random()>.5?4:16; });
+  LG.lights.forEach(l=>{ l.color.copy(col); if(Math.random()>.95) l.intensity=Math.random()>.5?4:16; });
   S.creakT-=dt; if(S.creakT<=0){ S.creakT=rand(7,18); pick([
     ()=>Sound.creak(),()=>Sound.thud(),()=>Sound.noise(.6,.08,800,'bandpass'),
     ()=>Sound.ambientScare(),()=>Sound.ambientScare(),
@@ -3072,7 +3159,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v5.0'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v5.1'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -3357,7 +3444,7 @@ function buildChips(){
 }
 
 function init(){
-  init3D(); buildApartment(); applyQuality(); buildChase(); buildAct2(); buildMansion(); buildAct3(); buildMonsters(); buildChips();
+  init3D(); buildApartment(); applyQuality(); buildChase(); buildAct2(); buildMansion(); buildAct3(); buildLab(); buildMonsters(); buildChips();
   setupInput(); setupUI(); refreshActButtons(); initHorrorFX(); drawBloodStains(); toMenu(); drawTV();
   requestAnimationFrame(loop);
 }
