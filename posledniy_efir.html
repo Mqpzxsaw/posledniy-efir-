@@ -160,9 +160,10 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
     <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
       <button id="settingsBtn">⚙ НАСТРОЙКИ</button>
       <button id="creditsBtn">ℹ УПРАВЛЕНИЕ</button>
+      <button id="qualityBtn">🖼 ГРАФИКА: СРЕДНЯЯ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v3.2</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v3.3</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -327,7 +328,7 @@ const store = {
   get(k,d){ try{ const v = localStorage.getItem('le3_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem('le3_'+k, JSON.stringify(v)); }catch(e){} }
 };
-const Settings = Object.assign({ volume:.8, sensUI:6, vhs:true, invertY:false, touchUI:IS_TOUCH, diff:'normal' }, store.get('settings',{}));
+const Settings = Object.assign({ volume:.8, sensUI:6, vhs:true, invertY:false, touchUI:IS_TOUCH, diff:'normal', quality:(IS_TOUCH?'medium':'high') }, store.get('settings',{}));
 const Save = Object.assign({ unlocked:1, won:false, deaths:0 }, store.get('save',{}));
 const sens = () => Settings.sensUI/10*0.009;
 
@@ -810,8 +811,32 @@ function init3D(){
   addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 }
 
+/* ===================== КАЧЕСТВО ГРАФИКИ ===================== */
+const QLABEL={high:'ВЫСОКАЯ',medium:'СРЕДНЯЯ',low:'НИЗКАЯ'};
+function refreshQualityBtn(){
+  const b=$('qualityBtn'); if(b) b.textContent='🖼 ГРАФИКА: '+(QLABEL[Settings.quality]||'СРЕДНЯЯ');
+}
+function applyQuality(){
+  if(!renderer) return;
+  const q=Settings.quality||'high';
+  const pr=q==='high'?Math.min(devicePixelRatio,1.5):(q==='medium'?1:.75);
+  renderer.setPixelRatio(pr); renderer.setSize(innerWidth,innerHeight);
+  const sh=q==='high'&&!IS_TOUCH;
+  if(renderer.shadowMap.enabled!==sh){
+    renderer.shadowMap.enabled=sh;
+    scene.traverse(o=>{ if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true); } });
+  }
+  if(flashlight) flashlight.castShadow=sh;
+  if(lightRoom) lightRoom.castShadow=sh;
+  const extra=q!=='low';
+  if(lightWindow) lightWindow.visible=extra;
+  if(lightNight) lightNight.visible=extra;
+  if(dust) dust.visible=extra;
+  refreshQualityBtn();
+}
+
 /* ===================== КВАРТИРА ===================== */
-let doorMesh=null, doorCol=null, lightRoom, lightKitchen;
+let doorMesh=null, doorCol=null, lightRoom, lightKitchen, lightWindow, lightNight;
 function buildApartment(){
   const g=GR.apt=new THREE.Group(); scene.add(g);
   const A='apt';
@@ -858,7 +883,7 @@ function buildApartment(){
   mkBox(g,A,-8.85,1.8,1,.06,1.6,.06,wood,{col:false}); mkBox(g,A,-8.85,1.8,1,.06,.06,2.1,wood,{col:false});
   mkBox(g,A,-8.82,1.8,1,.08,.05,2.1,wood,{col:false});
   mkBox(g,A,-8.82,1.8,1,.08,1.6,.05,wood,{col:false});
-  const wl=new THREE.PointLight(0x5070b0,6,8,2); wl.position.set(-7.8,1.8,1); g.add(wl);
+  lightWindow=new THREE.PointLight(0x5070b0,6,8,2); lightWindow.position.set(-7.8,1.8,1); g.add(lightWindow);
   // картины
   const pic=ctex(128,96,(x)=>{ x.fillStyle='#2a3a2a'; x.fillRect(0,0,128,96); x.fillStyle='#8a7a50'; x.beginPath(); x.arc(64,50,26,0,PI*2); x.fill(); x.fillStyle='#161616'; x.fillRect(40,60,48,36); });
   [[-3.1,1.9,-6.5,PI/2],[0,1.9,-8.88,0],[8.88,1.9,-2,-PI/2]].forEach(p=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(.9,.7),new THREE.MeshStandardMaterial({map:pic})); m.position.set(p[0]+(p[3]===PI/2?.2:0),p[1],p[2]); m.rotation.y=p[3]; g.add(m); });
@@ -874,7 +899,7 @@ function buildApartment(){
   lightRoom=new THREE.PointLight(0xff9944,18,11,2); lightRoom.position.set(-4,2.7,2); lightRoom.castShadow=!IS_TOUCH; lightRoom.shadow.mapSize.set(512,512); g.add(lightRoom);
   lightKitchen=new THREE.PointLight(0xff9944,14,9,2); lightKitchen.position.set(6,2.7,5); g.add(lightKitchen);
   // Лампа-ночник (синеватый)
-  const nightLamp=new THREE.PointLight(0x1a2a4a,6,6,2); nightLamp.position.set(-8,1,1); g.add(nightLamp);
+  lightNight=new THREE.PointLight(0x1a2a4a,6,6,2); lightNight.position.set(-8,1,1); g.add(lightNight);
   tvGlow.intensity=8; tvGlow.color.setHex(0x2244aa);
   // пылинки в воздухе
   const dgeo=new THREE.BufferGeometry(), dpos=[];
@@ -2281,6 +2306,12 @@ function setupUI(){
   $('touchCheck').addEventListener('change',e=>{ Settings.touchUI=e.target.checked; sv(); refreshUI(); });
   $('diffSel').value=Settings.diff;
   $('diffSel').addEventListener('change',e=>{ Settings.diff=e.target.value; sv(); });
+  refreshQualityBtn();
+  $('qualityBtn').addEventListener('click',()=>{
+    Settings.quality=Settings.quality==='high'?'medium':(Settings.quality==='medium'?'low':'high');
+    store.set('settings',Settings); applyQuality();
+    Sound.click();
+  });
   $('settingsBtn').onclick=()=>$('settingsModal').classList.remove('hidden');
   $('pauseSettingsBtn').onclick=()=>$('settingsModal').classList.remove('hidden');
   $('closeSettingsBtn').onclick=()=>$('settingsModal').classList.add('hidden');
@@ -2304,7 +2335,7 @@ function setupUI(){
 /* =====================================================================
    ГЛАВНЫЙ ЦИКЛ
    ===================================================================== */
-let lastT=performance.now();
+let lastT=performance.now(), fpsT=0, fpsN=0, fpsRaw=lastT;
 function update(dt){
   S.elapsed+=dt;
   if(S.msgTimer>0){ S.msgTimer-=dt; if(S.msgTimer<=0) $('message').classList.remove('show'); }
@@ -2340,7 +2371,7 @@ function update(dt){
   if(WALKSET.has(S.phase)) updateInteract(dt);
   if(PLAYSET.has(S.phase)) updateHud(dt);
   if(GR.apt.visible&&(ph==='menu'||ph.startsWith('cs1')||ph==='a2intro'||(S.act===1&&WALKSET.has(ph)&&Math.hypot(P.x-5,P.z+7)<14))){
-    S.tvT-=dt; if(S.tvT<=0){ S.tvT=S.tvChannel===1?.06:.15; drawTV(); }
+    S.tvT-=dt; if(S.tvT<=0){ const k=(Settings.quality==='low')?2:1; S.tvT=(S.tvChannel===1?.06:.15)*k; drawTV(); }
     tvGlow.intensity=3+Math.sin(S.elapsed*9)*.5+(S.tvChannel===1?Math.random()*2:0);
     tvGlow.color.setHex(S.tvChannel===2?0xff3040:0x4080ff);
   }
@@ -2360,6 +2391,16 @@ function update(dt){
 function loop(){
   requestAnimationFrame(loop);
   const now=performance.now(); let dt=(now-lastT)/1000; lastT=now; if(dt>.05) dt=.05;
+  const realDt=(now-fpsRaw)/1000; fpsRaw=now;
+  fpsT+=realDt; fpsN++;
+  if(fpsT>=4){
+    const avg=fpsN/Math.max(fpsT,.001); fpsT=0; fpsN=0;
+    if(avg<24&&Settings.quality!=='low'&&!S.paused){
+      Settings.quality=Settings.quality==='high'?'medium':'low';
+      store.set('settings',Settings); applyQuality();
+      say('Графика снижена для FPS',2);
+    }
+  }
   if(!S.paused) update(dt);
   renderer.render(scene,camera);
 }
@@ -2370,7 +2411,7 @@ function buildChips(){
 }
 
 function init(){
-  init3D(); buildApartment(); buildChase(); buildAct2(); buildAct3(); buildMonsters(); buildChips();
+  init3D(); buildApartment(); applyQuality(); buildChase(); buildAct2(); buildAct3(); buildMonsters(); buildChips();
   setupInput(); setupUI(); refreshActButtons(); initHorrorFX(); drawBloodStains(); toMenu(); drawTV();
   requestAnimationFrame(loop);
 }
