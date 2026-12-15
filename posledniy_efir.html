@@ -258,7 +258,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.7</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.8</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1794,6 +1794,8 @@ function doSkip(){
     done=true;
   }
   else if(curG==='act5'&&S.o&&S.o.mallT>1){ S.o.mallT=.4; done=true; }
+  else if(S.o&&typeof S.o.airT==='number'&&S.o.airT>1){ S.o.airT=.4; done=true; }
+  else if(S.o&&typeof S.o.orn==='number'&&S.o.orn<6&&aptOrn){ aptOrn.userData.list.forEach(o=>{ if(!o.taken){ o.taken=true; o.m.visible=false; S.o.orn++; } }); setTask('ВЫХОДИ ЧЕРЕЗ ВХОДНУЮ ДВЕРЬ'); done=true; }
   else if((curG==='act3'||curG==='act4')&&S.o&&typeof S.o.gens==='number'&&S.o.gens<3){
     const arr=(curG==='act3'?a3:a4).gens;
     arr.forEach(gn=>{ if(!gn.on){ gn.on=true; gn.lamp.material.color.setHex(0x40ff80); if(gn.ring) gn.ring.material.color.setHex(0x6fd8ff); } });
@@ -1956,14 +1958,17 @@ function startAct(n,retry){
   applyPartCreatures(S.part);
   if(n===1){
     if(S.part===2){ LV[1]=LV_MALL; LV[1].nav=null; startMall(); }
+    else if(S.part===3){ LV[1]=LV_AIR; LV[1].nav=null; startAirDefense(); }
     else startAct1(retry&&S.introSeen);
   }
   else if(n===2){
     if(S.part===2){ LV[2]=LV_LAB; LV[2].nav=null; startStealth(2); }
+    else if(S.part===3){ LV[2]=LV_APT3; LV[2].nav=null; startApt3(); }
     else startMansion();
   }
   else {
     if(S.part===2) startStoryAct();
+    else if(S.part===3){ startChase(false); actCard('АКТ III','ДВОЙНАЯ ПОГОНЯ'); }
     else { LV[3]=(S.part===2?LV_LAB:LV_TOWER); LV[3].nav=null; startStealth(3); }
   }
   applyPartVibe();
@@ -2206,9 +2211,13 @@ function chaseUpdate(dt){
   }
 }
 function finishAct1(){
-  Save.prog[S.part]=Math.max(Save.prog[S.part]||1,2); store.set('save',Save);
+  Save.prog[S.part]=Math.max(Save.prog[S.part]||1,S.part===3?3:2); store.set('save',Save);
   Sound.breakDoor(); Sound.stinger();
   addScore(1);
+  if(S.part===3){
+    showEnd('win','ФИНАЛ · ВОЛНА ПОБЕЖДЕНА','Ты врываешься в убежище, где стоит старый передатчик. Оба брата врываются следом — и тут частота 87.6 находит их.<br>Чёрный брат остановился. Белый брат опустил лапы. Впервые за годы мёртвая волна замолчала.<br><br>За окном встаёт солнце. Город оживает. Где-то вдалеке играет «Ёлочка» — новогодняя, настоящая.<br><br><span style="color:#4dff9a;letter-spacing:3px">СПАСИБО ЗА ИГРУ! 🎄</span>',{});
+    return;
+  }
   showEnd('win','АКТ I ПРОЙДЕН','Ты захлопнул тяжёлую дверь убежища перед мордой твари.<br>Но пути назад нет: ты вырвался в соседний подъезд и в панике врываешься в чужую квартиру...<br>Сегодня они придут снова.',{next:true});
 }
 
@@ -2765,6 +2774,79 @@ const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:61.5,yaw:0},clock:2
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:8},{x:195.5,z:20},{x:186,z:20},{x:195.5,z:20},{x:195.5,z:32},{x:186,z:32},{x:195.5,z:32},{x:195.5,z:44},{x:186,z:44},{x:195.5,z:44},{x:195.5,z:52},{x:200,z:56},{x:204.5,z:52},{x:204.5,z:44},{x:214,z:44},{x:204.5,z:44},{x:204.5,z:32},{x:214,z:32},{x:204.5,z:32},{x:204.5,z:20},{x:214,z:20},{x:204.5,z:20},{x:204.5,z:8},{x:214,z:8},{x:204.5,z:8},{x:204.5,z:4},{x:200,z:4}],
       patrolSpd:1.6,chaseSpd:4.2,hear:1.2,sight:1.1};
 const LV = { 3:LV_TOWER };
+const LV_AIR={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:23*60+55,spawn:{x:194,z:31},
+  patrol:[{x:200,z:4},{x:205,z:8},{x:205,z:14},{x:200,z:18},{x:195,z:14},{x:195,z:8},{x:200,z:12},{x:205,z:21},{x:205,z:28},{x:200,z:24},{x:195,z:21},{x:195,z:28},{x:200,z:31},{x:196,z:10},{x:204,z:24}],
+  patrolSpd:2.4,chaseSpd:5.1,hear:1.5,sight:1.25};
+const LV_APT3={g:'apt',env:'apt',amb:'apt',start:{x:5,z:-5,yaw:PI},clock:23*60+30,spawn:{x:-6,z:6},
+  patrol:[{x:-5,z:3},{x:-6,z:-5},{x:0,z:-6.5},{x:5,z:-4},{x:6.5,z:3},{x:3,z:6.5},{x:-1,z:1},{x:0,z:7.5}],
+  patrolSpd:1.35,chaseSpd:4.0,hear:1.45,sight:1.02};
+
+/* ---------- ЧАСТЬ 3 · АКТ I: ОБОРОНА ЭФИРА ---------- */
+function startAirDefense(){
+  resetCommon(); curG='act3'; showLevel('act3'); setEnv('act3'); Sound.setAmbience('studio');
+  const L=LV[1]; S.clockMin=L.clock; S.phase='play'; P.flashlight=true; $('flashBtn').classList.add('active');
+  P.x=L.start.x; P.z=L.start.z; P.y=1.65; P.yaw=L.start.yaw; P.pitch=0;
+  setupSpots('act3');
+  if(!L.nav) buildNav(L);
+  S.o={airT:180,airMax:180,ready:false};
+  addBatteries(a3.batt,'act3');
+  INT.push({g:'act3',x:200,z:33.6,r:2.4,label:'ВКЛЮЧИТЬ 87.6',enabled:()=>S.o.ready,use(){ finishAir(); }});
+  M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.wp=0; M.alert=0; M.grace=5;
+  M.group.visible=true; M.group.position.set(M.x,0,M.z);
+  W.x=206; W.z=31; W.yaw=PI; W.state='patrol'; W.wp=3; W.alert=0; W.grace=7; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
+  W.group.visible=true; W.group.position.set(W.x,0,W.z);
+  refreshUI(); actCard('АКТ I','ОБОРОНА ЭФИРА');
+  setTask('ЗАПИСЬ ЭФИРА: 03:00 · БРАТЬЯ ОХОТЯТСЯ');
+  say('Радиовышка. Оба брата пришли сюда за тобой. Пока идёт запись нового эфира — 3 минуты — держись в тени: прячься в шкафах и за генераторами. Потом включай 87.6 — и конец волны.',7);
+}
+function finishAir(){
+  if(S.phase==='dead') return;
+  Save.prog[3]=Math.max(Save.prog[3]||1,2); store.set('save',Save);
+  Sound.powerUp(); Sound.stinger(); addScore(1);
+  showEnd('win','АКТ I ПРОЙДЕН','Частота 87.6 вышла в город. Братья взвыли на два голоса и ушли в темноту — но волну это не убило. Она лишь разозлила их.<br>Осталось одно место: квартира №12.',{next:true});
+}
+
+/* ---------- ЧАСТЬ 3 · АКТ II: КВАРТИРА 12 ---------- */
+let aptOrn=null;
+function buildOrnaments(){
+  if(!aptOrn){ aptOrn=new THREE.Group(); GR.apt.add(aptOrn); aptOrn.userData.pts=[[-7.5,-7.3],[8.2,5.5],[-5,-2.6],[5.4,-7.4],[0,8.1],[-8,2.2]]; }
+  aptOrn.children.slice().forEach(m=>aptOrn.remove(m));
+  aptOrn.userData.list=[];
+  const cols=[0xff3050,0x30ff80,0x40a0ff,0xffd030,0xff60c0,0x30e0ff];
+  aptOrn.userData.pts.forEach((p,i)=>{
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.13,10,10),new THREE.MeshStandardMaterial({color:cols[i],emissive:cols[i],emissiveIntensity:.7,roughness:.4}));
+    m.position.set(p[0],.16,p[1]); aptOrn.add(m);
+    aptOrn.userData.list.push({m,x:p[0],z:p[1],taken:false});
+  });
+}
+function startApt3(){
+  resetCommon(); curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
+  const L=LV[2]; S.clockMin=L.clock; S.phase='play'; P.flashlight=false; $('flashBtn').classList.remove('active');
+  P.x=L.start.x; P.z=L.start.z; P.y=1.65; P.yaw=L.start.yaw; P.pitch=0;
+  buildOrnaments();
+  setupSpots('apt');
+  if(!L.nav) buildNav(L);
+  S.o={orn:0,ornMax:6};
+  aptOrn.userData.list.forEach(o=>INT.push({g:'apt',x:o.x,z:o.z,r:1.5,label:'ВЗЯТЬ ЁЛОЧНЫЙ ШАР',enabled:()=>!o.taken,
+    use(){ o.taken=true; o.m.visible=false; S.o.orn++; Sound.pickup(); P.shake=.1;
+      if(S.o.orn>=6){ setTask('ВЫХОДИ ЧЕРЕЗ ВХОДНУЮ ДВЕРЬ'); say('ВСЁ! К ДВЕРИ!',2); Sound.powerUp(); }
+      else { setTask('СОБЕРИ ШАРЫ: '+S.o.orn+' / 6 · ПРЯЧЬСЯ В ШКАФАХ'); say('ШАР '+S.o.orn+' / 6',1.6); }
+    }}));
+  INT.push({g:'apt',x:0,z:8.4,r:2.0,label:'ВЫЙТИ ИЗ КВАРТИРЫ',enabled:()=>S.o.orn>=6,use(){ finishApt3(); }});
+  M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.wp=0; M.alert=0; M.grace=5;
+  M.group.visible=true; M.group.position.set(M.x,0,M.z);
+  W.x=6; W.z=6; W.yaw=PI; W.state='patrol'; W.wp=2; W.alert=0; W.grace=7; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
+  W.group.visible=true; W.group.position.set(W.x,0,W.z);
+  refreshUI(); actCard('АКТ II','КВАРТИРА 12');
+  setTask('СОБЕРИ ЁЛОЧНЫЕ ШАРЫ: 0 / 6 · ПРЯЧЬСЯ В ШКАФАХ');
+  say('Ты вернулся в квартиру №12 — туда, где всё началось. ОБА брата ждут внутри. Собери 6 ёлочных шаров... и уходи через дверь. Тихо.',6.5);
+}
+function finishApt3(){
+  if(S.phase==='dead') return;
+  Save.prog[3]=Math.max(Save.prog[3]||1,3); store.set('save',Save);
+  Sound.powerUp(); Sound.stinger(); addScore(2);
+  showEnd('win','АКТ II ПРОЙДЕН','Шары больше не нужны им. Ты вышел из квартиры №12 — и услышал за спиной двойной рёв.<br>Они почуяли волну. Беги.',{next:true});
+}
 function startStealth(n){
   const L=LV[n]; resetCommon(); curG=L.g; showLevel(L.g); setEnv(L.env); Sound.setAmbience(L.amb);
   S.clockMin=L.clock; S.phase='play'; P.flashlight=true; $('flashBtn').classList.add('active');
@@ -2885,6 +2967,14 @@ function updateRadio(dt){
   if(diff<.07){ S.radioOk+=dt; if(S.radioOk>1.4){ if(S.part===2&&S.act===2) finishLab2(); else startStoryFinale(); } } else S.radioOk=0;
 }
 function levelUpdate(dt){
+  if(S.o&&typeof S.o.airT==='number'){
+    if(S.o.airT>0){
+      S.o.airT-=dt;
+      setTask('ЗАПИСЬ ЭФИРА: '+fmtTime(Math.max(0,S.o.airT))+' · НЕ ШУМИ');
+      if(S.o.airT<=0){ S.o.ready=true; setTask('ВКЛЮЧИ 87.6 НА КОНСОЛИ'); say('ЗАПИСЬ ГОТОВА! К КОНСОЛИ!',3); Sound.powerUp(); }
+    }
+    return;
+  }
   if(curG==='act5'){
     S.o.mallT-=dt;
     setTask('ПЕРЕСИДИ ДО ОТКРЫТИЯ: '+fmtTime(Math.max(0,S.o.mallT))+' · ПРЯЧЬСЯ В МАГАЗИНАХ');
@@ -3530,7 +3620,7 @@ function showEnd(kind,title,text,o={}){
 
 /* ===================== МЕНЮ / ПАУЗА ===================== */
 const PART_SUB={1:'ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ',2:'ЧАСТЬ 2 · БЕЛЫЙ БРАТ',3:'ЧАСТЬ 3 · ОБА БРАТА'};
-const ACT_NAMES={1:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']],2:[['АКТ I','ЗАКРЫТЫЙ ТЦ'],['АКТ II','ЛАБОРАТОРИЯ'],['АКТ III','ИСТОРИЯ']],3:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']]};
+const ACT_NAMES={1:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']],2:[['АКТ I','ЗАКРЫТЫЙ ТЦ'],['АКТ II','ЛАБОРАТОРИЯ'],['АКТ III','ИСТОРИЯ']],3:[['АКТ I','ОБОРОНА ЭФИРА'],['АКТ II','КВАРТИРА 12'],['АКТ III','ДВОЙНАЯ ПОГОНЯ']]};
 function refreshActButtons(){
   for(let p=1;p<=3;p++){
     const pb=$('partBtn'+p), unlocked=p===1||(Save.prog[p-1]||0)>=3;
@@ -3540,7 +3630,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.7'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.8'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -3828,7 +3918,7 @@ function update(dt){
   else if(ph==='search1'){ updatePlayer(dt); searchUpdate(dt); }
   else if(ph==='after1'){ updatePlayer(dt); after1Update(dt); }
   else if(ph==='chase'){ chaseUpdate(dt); }
-  else if(ph==='play'){ updatePlayer(dt); if(S.phase==='play'){ stealthMonster(dt); if(S.act===3&&S.part===3) stealthWhite(dt); levelUpdate(dt); updateRadio(dt); } }
+  else if(ph==='play'){ updatePlayer(dt); if(S.phase==='play'){ stealthMonster(dt); if(S.part===3) stealthWhite(dt); levelUpdate(dt); updateRadio(dt); } }
   else if(ph==='a2intro'){ a2introUpdate(dt); }
   else if(ph==='a2night'){ updatePlayer(dt); act2Update(dt); }
   else if(ph==='wave'){ updatePlayer(dt); waveUpdate(dt); }
