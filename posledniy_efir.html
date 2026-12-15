@@ -202,7 +202,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v4.6</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v4.7</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2360,6 +2360,9 @@ function startStealth(n){
   M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.wp=0; M.alert=0;
   M.grace=4;
   { let bd=1e9; L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-L.spawn.x,p.z-L.spawn.z); if(dd<bd){ bd=dd; M.wp=i; } }); } M.group.visible=true; M.group.position.set(M.x,0,M.z);
+  if(!L.patrolW) L.patrolW=L.patrol.slice().reverse();
+  W.x=195; W.z=32; W.yaw=PI; W.state='patrol'; W.wp=0; W.alert=0; W.grace=6; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
+  W.group.visible=true; W.group.position.set(W.x,0,W.z);
   setupAct3();
   refreshUI();
   actCard('АКТ III','ВЫШКА ЭФИРА');
@@ -2377,17 +2380,19 @@ function setupAct3(){
       use(){ gn.on=true; O.gens++; gn.lamp.material.color.setHex(0x40ff80); Sound.powerUp(); P.shake=.25;
         say('ГЕНЕРАТОР '+O.gens+' / 3 ЗАПУЩЕН',2.5);
         if(M.state!=='chase'){ M.state='investigate'; M.tx=gn.ix; M.tz=gn.z; M.stateT=0; M.alert=0; }
+        if(W.state!=='chase'){ W.state='investigate'; W.tx=gn.ix; W.tz=gn.z; W.alert=Math.max(W.alert||0,.3); }
         if(O.gens>=3){
           setTask('НАСТРОЙ ПЕРЕДАТЧИК НА ЧАСТОТУ 87.6 (КОНСОЛЬ В КОНЦЕ ЗАЛА)');
           say('ПИТАНИЕ ЕСТЬ! К ПЕРЕДАТЧИКУ!',3);
           if(M.state!=='chase'){ M.state='search'; M.stateT=24; M.alert=.7; M.lx=P.x; M.lz=P.z; M.tx=P.x; M.tz=P.z; M.pickT=0; }
+          if(W.state!=='chase'){ W.state='search'; W.stateT=20; W.alert=.6; W.lx=P.x; W.lz=P.z; W.tx=P.x; W.tz=P.z; W.pickT=0; }
         }
       }});
   });
   INT.push({g:'act3',x:200,z:33.6,r:2.4,label:'ПЕРЕДАТЧИК',use(){ if(O.gens<3) say('Нет питания. Запусти все 3 генератора ('+O.gens+'/3).',2.5); else openRadio(); }});
   addBatteries(a3.batt,'act3');
   setTask('ЗАПУСТИ 3 ГЕНЕРАТОРА (УДЕРЖИВАЙ [E])');
-  say('АКТ III: ВЫШКА ЭФИРА. Здесь хозяйничает ЧЁРНЫЙ БРАТ — старший и самый злой. Белый не пришёл: он сторожит особняк. Не шуми.',5);
+  say('АКТ III: ВЫШКА ЭФИРА. Пришли ОБА брата — чёрный и белый. Они охотятся вдвоём с разных сторон. Не шуми.',5);
 }
 function openRadio(){
   S.radio=true; S.radioOk=0; releaseInteract(); $('radioModal').classList.remove('hidden'); $('prompt').classList.add('hidden');
@@ -2634,6 +2639,65 @@ function stealthMonster(dt){
   P.heartT-=dt; if(S.fear>.3&&P.heartT<=0){ P.heartT=lerp(1,.42,S.fear); Sound.heartbeat(S.fear); }
 }
 
+/* ----- белый брат: охота в акте III ----- */
+function stealthWhite(dt){
+  const L=LV[S.act], DS=D().spd;
+  W.group.visible=true;
+  if(W.grace===undefined) W.grace=0;
+  if(W.grace>0) W.grace-=dt;
+  const grace=W.grace>0;
+  const dx=P.x-W.x,dz=P.z-W.z,d=Math.hypot(dx,dz)||.001;
+  const fx=-Math.sin(W.yaw),fz=-Math.cos(W.yaw), dot=(dx*fx+dz*fz)/d;
+  let vis=false;
+  if(!P.hidden){
+    const range=(P.flashlight?15:6.5)*(P.crouching?.7:1)*L.sight*D().sight*.92*(grace?.6:1);
+    if(d<range&&(dot>.3||d<2.2)&&hasLOS(W.x,W.z,P.x,P.z)) vis=true;
+  }
+  W.canSee=vis;
+  const hearR=P.noise*L.hear*.9*(grace?.5:1);
+  if(!grace&&!P.hidden&&d<hearR&&W.state!=='chase'){
+    if(W.state!=='investigate'||Math.hypot(W.tx-P.x,W.tz-P.z)>2){ W.state='investigate'; W.tx=P.x; W.tz=P.z; }
+  }
+  if(vis&&W.state!=='chase'){
+    W.alert+=dt*(d<4?2.6:d<8?1.4:.8)*(P.flashlight?1.3:1)*(grace?.35:1);
+    if(W.state==='patrol'||W.state==='look') W.yaw=lerpAngle(W.yaw,Math.atan2(-dx,-dz),Math.min(1,dt*3));
+    if(W.alert>=1){
+      if(grace){ W.alert=.85; W.state='investigate'; W.tx=P.x; W.tz=P.z; }
+      else { W.state='chase'; W.lostT=0; W.lx=P.x; W.lz=P.z; Sound.stinger(); Sound.growl(1.2,1); Sound.monsterVoice('hiss'); say('БЕЛЫЙ БРАТ ТЕБЯ УВИДЕЛ!',2.2); }
+    }
+  } else if(!vis&&W.state!=='chase') W.alert=Math.max(0,W.alert-dt*.35);
+  if(!L.patrolW) L.patrolW=L.patrol.slice().reverse();
+  switch(W.state){
+    case 'patrol':{
+      const wp=L.patrolW[W.wp%L.patrolW.length];
+      if(W.alert>.3){ W.moving=false; break; }
+      if(stepMonster(W,wp.x,wp.z,L.patrolSpd*.92*DS,dt)){ W.state='look'; W.stateT=rand(1.2,2.4); W.wp=(W.wp+1)%L.patrolW.length; }
+      break; }
+    case 'look':
+      W.moving=false; W.stateT-=dt; W.yaw+=Math.sin(S.elapsed*1.4+2)*dt*1.1; W.group.rotation.y=W.yaw;
+      if(W.stateT<=0) W.state='patrol';
+      break;
+    case 'investigate':
+      if(stepMonster(W,W.tx,W.tz,L.patrolSpd*1.6*DS,dt)){ W.state='look'; W.stateT=3; }
+      break;
+    case 'chase':{
+      if(vis){ W.lx=P.x; W.lz=P.z; W.lostT=0; } else W.lostT+=dt;
+      stepMonster(W,W.lx,W.lz,L.chaseSpd*.92*DS,dt);
+      if(!P.hidden&&d<1.05){ die('Белый брат настиг тебя.',W); return; }
+      if((!vis&&Math.hypot(W.x-W.lx,W.z-W.lz)<.6)||(!vis&&W.lostT>4)||(d>24&&W.lostT>2)){ W.state='search'; W.stateT=8; W.alert=.5; W.tx=W.lx; W.tz=W.lz; W.pickT=0; }
+      break; }
+    case 'search':{
+      W.stateT-=dt; W.pickT=(W.pickT||0)-dt;
+      if(P.hidden&&P.flashlight&&d<5){ die('Свет выдал тебя в укрытии.',W); return; }
+      if(W.pickT<=0){ W.pickT=2.4; const a=rand(0,PI*2),r=rand(1,4); const tx=W.lx+Math.sin(a)*r,tz=W.lz+Math.cos(a)*r; if(!blocked(tx,tz,.5)){ W.tx=tx; W.tz=tz; } }
+      stepMonster(W,W.tx,W.tz,L.patrolSpd*1.2*DS,dt);
+      if(W.stateT<=0){ W.state='patrol'; W.alert=0; say('Белый брат потерял тебя...',1.8); }
+      break; }
+  }
+  W.group.position.set(W.x,0,W.z); W.group.rotation.y=W.yaw;
+  if(!P.hidden&&d<.95&&W.state!=='chase') die('Ты столкнулся с белым братом.',W);
+}
+
 /* =====================================================================
    ИГРОК
    ===================================================================== */
@@ -2765,7 +2829,7 @@ function showEnd(kind,title,text,o={}){
 function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); b.classList.toggle('locked',i>Save.unlocked); b.classList.toggle('active',i===S.sel); }
   const prog=Save.won?3:(Save.unlocked-1);
-  $('saveInfo').textContent='АКТОВ ПРОЙДЕНО: '+clamp(prog,0,3)+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v4.6'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='АКТОВ ПРОЙДЕНО: '+clamp(prog,0,3)+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v4.7'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -2974,7 +3038,7 @@ function update(dt){
   else if(ph==='search1'){ updatePlayer(dt); searchUpdate(dt); }
   else if(ph==='after1'){ updatePlayer(dt); after1Update(dt); }
   else if(ph==='chase'){ chaseUpdate(dt); }
-  else if(ph==='play'){ updatePlayer(dt); if(S.phase==='play'){ stealthMonster(dt); levelUpdate(dt); updateRadio(dt); } }
+  else if(ph==='play'){ updatePlayer(dt); if(S.phase==='play'){ stealthMonster(dt); if(S.act===3) stealthWhite(dt); levelUpdate(dt); updateRadio(dt); } }
   else if(ph==='a2intro'){ a2introUpdate(dt); }
   else if(ph==='a2night'){ updatePlayer(dt); act2Update(dt); }
   else if(ph==='wave'){ updatePlayer(dt); waveUpdate(dt); }
