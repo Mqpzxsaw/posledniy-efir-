@@ -202,7 +202,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v4.4</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v4.5</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2259,7 +2259,7 @@ function camViewUpdate(){
   camApply();
   const c=a2m.cams[S.o.cam];
   let det='ПУСТО',col='#4dff9a';
-  [M,W].forEach(E=>{ if(E.group.visible&&Math.hypot(E.x-c.p[0],E.z-c.p[2])<12){ det='⚠ ДВИЖЕНИЕ: '+(E===M?'ЧЁРНАЯ':'БЕЛАЯ')+' ТВАРЬ'; col='#ff3344'; } });
+  [M,W].forEach(E=>{ if(E.group.visible&&E.moving&&Math.hypot(E.x-c.p[0],E.z-c.p[2])<13&&hasLOS(c.p[0],c.p[2],E.x,E.z)){ det='⚠ ДВИЖЕНИЕ: '+(E===M?'ЧЁРНАЯ':'БЕЛАЯ')+' ТВАРЬ'; col='#ff3344'; } });
   const de=$('camDetect');
   if(de.textContent!==det){ de.textContent=det; de.style.color=col; }
 }
@@ -2771,7 +2771,7 @@ function showEnd(kind,title,text,o={}){
 function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); b.classList.toggle('locked',i>Save.unlocked); b.classList.toggle('active',i===S.sel); }
   const prog=Save.won?3:(Save.unlocked-1);
-  $('saveInfo').textContent='АКТОВ ПРОЙДЕНО: '+clamp(prog,0,3)+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v4.4'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='АКТОВ ПРОЙДЕНО: '+clamp(prog,0,3)+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v4.5'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
