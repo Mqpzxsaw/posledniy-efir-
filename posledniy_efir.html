@@ -215,7 +215,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
   <div id="menuContent">
     <h1>ПОСЛЕДНИЙ ЭФИР</h1>
     <div id="partSub">ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ</div>
-    <div class="sub">частота 87.6 — мёртвая волна</div>
+    <div class="sub">частота 87.6 — мёртвая волна · 🎄 новогодний хоррор 🎄</div>
     <div class="warning-text">«Всё не так просто, как ты думаешь»</div>
     <p>Зимняя полночь. Ты один в холодной квартире.<br>Эфир новостей прервался, а за дверью раздались шаги...</p>
     <button class="main" id="playBtn" style="margin-top:20px">НАЧАТЬ ИГРУ</button>
@@ -226,11 +226,11 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v5.3</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.0</div>
   </div>
   <div id="ticker"><div class="tk">
-    <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
-    <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
+    <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
+    <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
   </div></div>
   <div id="modRow"><input id="modInput" type="password" placeholder="· · ·" autocomplete="off"><button id="modGo">→</button></div>
 </div>
@@ -716,6 +716,45 @@ const Sound = {
   powerUp(){ this.tone(150,1.2,.4,'sawtooth',520); this.noise(.6,.15,1500); this.tone(80,1.5,.2,'sine',300); },
   alarm(){ for(let i=0;i<6;i++) setTimeout(()=>{ this.tone(900,.25,.25,'square',500); this.tone(600,.2,.15,'sawtooth',300); },i*300); },
   scratch(v=1){ this.noise(.5,.16*v,5200,'bandpass'); this.tone(2400+Math.random()*600,.3,.06*v,'sawtooth',900); },
+  nyBells(n=6){
+    if(!this.ctx) return;
+    try{
+      const c=this.ctx;
+      for(let i=0;i<n;i++) setTimeout(()=>{
+        const t=c.currentTime;
+        [660,880,990,1320].forEach((f,k)=>{
+          const o=c.createOscillator(),g=c.createGain();
+          o.type='sine'; o.frequency.value=f*(1-Math.random()*.012);
+          g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.16/(k+1),t+.01);
+          g.gain.exponentialRampToValueAtTime(.0001,t+1.9);
+          o.connect(g); g.connect(this.master); o.start(t); o.stop(t+2);
+        });
+        this.noise(.06,.04,6500,'highpass');
+      },i*1050);
+    }catch(e){}
+  },
+  musicBox(){
+    if(!this.ctx) return;
+    try{
+      const c=this.ctx, mel=[[784,.5],[659,.5],[659,.5],[740,.5],[784,.5],[740,.5],[659,.5],[587,.5],[659,.5],[523,.5],[523,.5],[587,.5],[659,.5],[587,.5],[523,1.3]];
+      let t0=c.currentTime+.08;
+      mel.forEach(nt=>{
+        [1,2.013,4.02].forEach((m,k)=>{
+          const o=c.createOscillator(),g=c.createGain();
+          o.type=k?'sine':'triangle';
+          o.frequency.value=nt[0]*(k?m*.5:m)*(1-Math.random()*.006);
+          const v=k?.028/(k):.085;
+          g.gain.setValueAtTime(0,t0); g.gain.linearRampToValueAtTime(v,t0+.014);
+          g.gain.exponentialRampToValueAtTime(.0001,t0+nt[1]*.92);
+          o.connect(g); g.connect(this.master); o.start(t0); o.stop(t0+nt[1]);
+        });
+        t0+=nt[1]*.94;
+      });
+    }catch(e){}
+  },
+  jingle(){ for(let i=0;i<7;i++) setTimeout(()=>this.noise(.06,.09,7000+Math.random()*3000,'highpass'),i*85+Math.random()*60); },
+  howl(){ this.tone(330,2.8,.11,'sine',185); setTimeout(()=>this.tone(290,2.3,.08,'sine',150),750); },
+  page(){ this.noise(.35,.11,3000,'bandpass'); this.noise(.22,.07,1500,'bandpass'); },
   speak(text){
     if(!window.speechSynthesis) return;
     try{
@@ -949,6 +988,8 @@ function showLevel(k){
   if(GR.act5) GR.act5.visible = (k==='act5');
   if(chaseSnow) chaseSnow.visible = (k==='street');
   if(moon) moon.visible = (k==='street');
+  if(NY.mallSnow) NY.mallSnow.visible = (k==='act5');
+  if(NY.towerSnow) NY.towerSnow.visible = (k==='act3');
 }
 function addCol(g,cx,cz,w,d,tall=true){ const c={x0:cx-w/2,x1:cx+w/2,z0:cz-d/2,z1:cz+d/2,on:true,tall}; COL[g].push(c); return c; }
 function blocked(x,z,r){
@@ -1574,12 +1615,16 @@ function animCreature(E,dt){
   if(E.body){
     E.body.position.y=1.5+(moving?Math.abs(Math.sin(w))*.12:Math.sin(t*.6)*.04);
     E.body.rotation.z=Math.sin(t*.7)*.04;
+    E.body.rotation.x=lerp(E.body.rotation.x,(fast&&moving)?-.15:0,.1);
   }
   if(E.head){
     const jerkX=Math.random()>.996 ? (Math.random()-.5)*.5 : 0;
     const jerkZ=Math.random()>.996 ? (Math.random()-.5)*.4 : 0;
     E.head.rotation.z+=((Math.sin(t*.9)*.12+(S.phase==='dead'?Math.sin(t*60)*.18:0)+jerkZ)-E.head.rotation.z)*.15;
-    E.head.rotation.y+=((Math.sin(t*.5)*.2+(moving?Math.sin(w)*.1:0)+jerkX)-E.head.rotation.y)*.1;
+    let hTrk=0;
+    if(fast||E.canSee){ const a=Math.atan2(P.x-E.x,P.z-E.z); let pa=a+PI-E.yaw; pa=((pa+PI)%(2*PI)+2*PI)%(2*PI)-PI; hTrk=clamp(pa,-1,1)*.8; }
+    E.headTrk=lerp(E.headTrk||0,hTrk,.07);
+    E.head.rotation.y+=((Math.sin(t*.5)*.2+(moving?Math.sin(w)*.1:0)+E.headTrk+jerkX)-E.head.rotation.y)*.1;
     E.head.rotation.x=Math.sin(t*.4)*.06+(fast?-.12:0);
   }
   if(E.jawG) E.jawG.rotation.x=E.jaw*.8+(fast?Math.abs(Math.sin(t*8))*.15:0);
@@ -1801,7 +1846,7 @@ function startAct(n,retry){
 /* ===================== АКТ I ===================== */
 function startAct1(skip){
   resetCommon(); curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
-  S.clockMin=23*60+47; S.tvChannel=0; S.o={}; S._knock=false; S.gap=11;
+  S.clockMin=23*60+47; S.tvChannel=0; S.o={}; S._knock=false; S.gap=11; S.nyMid=false;
   layoutChase();
   setupSpots('apt');
   INT.push({g:'apt',x:5,z:-5.6,r:2.6,label:'ПЕРЕКЛЮЧИТЬ КАНАЛ',use(){ S.tvChannel=(S.tvChannel+1)%3; Sound.tvStatic(); say('КАНАЛ ПЕРЕКЛЮЧЁН',1.2); }});
@@ -1968,6 +2013,7 @@ function startChase(keepPos){
   setTask('БЕГИ К УБЕЖИЩУ! СЛЕДУЙ ЗА СИНИМ СВЕТОМ НА РАЗВИЛКАХ'); Sound.stinger(); Sound.growl(2,1.3); Sound.monsterVoice('roar');
 }
 function chaseUpdate(dt){
+  if(Math.random()<dt*.06) Sound.howl();
   P.prevZ=P.z;
   const k=Input.keys;
   const fwd=clamp(-Input.joyY+((k.KeyW||k.ArrowUp)?1:0)-((k.KeyS||k.ArrowDown)?1:0),0,1);
@@ -2123,7 +2169,7 @@ function act2Update(dt){
   const lighting = P.flashlight&&P.battery>0&&winDist<5&&facingWin;
   const canHurt=D().canCatch;
   if(O.nightT>=O.nightDur){
-    Sound.powerUp();
+    Sound.powerUp(); Sound.nyBells(4);
     M.group.visible=false; W.group.visible=false;
     if(O.night>=5){ finishAct2(); return; }
     say('НОЧЬ '+O.night+' ПЕРЕЖИТА. Но они вернутся...',3);
@@ -2209,7 +2255,7 @@ function act2Update(dt){
   if((blackActive||whiteActive)&&P.heartT<=0){ P.heartT=.55; Sound.heartbeat(1); }
 }
 function finishAct2(){
-  Save.prog[S.part]=Math.max(Save.prog[S.part]||1,3); store.set('save',Save); Sound.stinger();
+  Save.prog[S.part]=Math.max(Save.prog[S.part]||1,3); store.set('save',Save); Sound.nyBells(6); Sound.stinger();
   addScore(2);
   showEnd('win','АКТ II ПРОЙДЕН','Шесть утра. Твари ушли с первыми лучами — особняк опустел.<br>Из окна видно, как над крышами мигает красный огонь радиовышки: именно оттуда идёт мёртвая волна.<br>Ты знаешь, что должен сделать.',{next:true});
 }
@@ -2497,6 +2543,7 @@ function a2mUpdate(dt){
   O.nightT+=dt;
   S.clockMin=clamp(O.nightT/O.nightDur,0,1)*6*60;
   if(O.nightT>=O.nightDur){
+    Sound.nyBells(4);
     if(O.night>=5){ finishAct2(); return; }
     startNight(O.night+1); return;
   }
@@ -2578,7 +2625,7 @@ function startStealth(n){
     W.x=195; W.z=32; W.yaw=PI; W.state='patrol'; W.wp=0; W.alert=0; W.grace=6; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
     W.group.visible=true; W.group.position.set(W.x,0,W.z);
   }
-  if(S.part===2) setupLab(); else setupAct3();
+  if(S.part===2){ setupLab(); addNotes(NY_NOTES.lab,'act4'); } else setupAct3();
   refreshUI();
   const lvName=(S.part===2)?'ЛАБОРАТОРИЯ':'ВЫШКА ЭФИРА';
   actCard('АКТ '+['I','II','III'][S.act-1], lvName);
@@ -2595,6 +2642,7 @@ function startMall(){
   { let bd=1e9; L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-M.x,p.z-M.z); if(dd<bd){ bd=dd; M.wp=i; } }); }
   M.group.visible=true; M.group.position.set(M.x,0,M.z);
   addBatteries(a5.batt,'act5');
+  addNotes(NY_NOTES.mall,'act5');
   refreshUI(); actCard('АКТ I','ЗАКРЫТЫЙ ТЦ');
   setTask('ПЕРЕСИДИ ДО ОТКРЫТИЯ: 04:00 · ПРЯЧЬСЯ В МАГАЗИНАХ');
   say('ТЦ «ВОЛНА». Огромное здание, ты забежал внутрь за секунду до закрытия... и ты здесь не один. БЕЛЫЙ БРАТ обходит все магазины. Прячься в подсобках и за прилавками, сиди тихо — в 8 утра двери откроют. Держись 4 минуты.',6.5);
@@ -2620,6 +2668,7 @@ function addBatteries(list,g){
   });
 }
 function setupAct3(){
+  addNotes(NY_NOTES.tower,'act3');
   const O=S.o={gens:0,done:false};
   a3.gens.forEach((gn,i)=>{ gn.on=false; gn.lamp.material.color.setHex(0xff2020);
     INT.push({g:'act3',x:gn.ix,z:gn.z,r:1.8,hold:3.5,label:'ЗАПУСТИТЬ ГЕНЕРАТОР '+(i+1),enabled:()=>!gn.on,
@@ -2692,6 +2741,7 @@ function levelUpdate(dt){
   const LG=(curG==='act4')?a4:a3;
   const k=S.o.gens/3, col=new THREE.Color(0xff2a20).lerp(new THREE.Color(0x30e0ff),k);
   LG.lights.forEach(l=>{ l.color.copy(col); if(Math.random()>.95) l.intensity=Math.random()>.5?4:16; });
+  if(curG==='act5'&&Math.random()<dt*.045){ Sound.jingle(); if(Math.random()<.45) say('Где-то звенят колокольчики...',2.6); }
   S.creakT-=dt; if(S.creakT<=0){ S.creakT=rand(7,18); pick([
     ()=>Sound.creak(),()=>Sound.thud(),()=>Sound.noise(.6,.08,800,'bandpass'),
     ()=>Sound.ambientScare(),()=>Sound.ambientScare(),
@@ -3291,7 +3341,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v5.3'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.0'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -3501,6 +3551,11 @@ function update(dt){
   if(PLAYSET.has(S.phase)) S.actTime=(S.actTime||0)+dt;
   if(S.msgTimer>0){ S.msgTimer-=dt; if(S.msgTimer<=0) $('message').classList.remove('show'); }
   if(!['a2night','a2m','cams'].includes(S.phase)&&PLAYSET.has(S.phase)) S.clockMin+=dt/6;
+  if(S.act===1&&S.part!==2&&PLAYSET.has(S.phase)&&!S.nyMid&&S.clockMin>=24*60){
+    S.nyMid=true; Sound.nyBells(5); S.fear=Math.min(1,S.fear+.35);
+    say('ПОЛНОЧЬ. С НОВЫМ ГОДОМ, 1987-й... Он ненавидит этот праздник.',5);
+    if(M.group.visible) Sound.monsterVoice('whisper');
+  }
   const ph=S.phase;
   if(ph==='menu'){
     const mt=S.elapsed;
@@ -3550,6 +3605,8 @@ function update(dt){
   breathSprite.material.opacity=(PLAYSET.has(S.phase)&&!P.hidden)?(Math.sin(S.elapsed*1.8)>.4?.25:0):0;
   if(M.group.visible) animCreature(M,dt);
   if(W.group.visible) animCreature(W,dt);
+  updateNewYear(dt);
+  if(ph==='menu'){ S.mbT=(S.mbT===undefined?15:S.mbT-dt); if(S.mbT<=0){ S.mbT=54; Sound.musicBox(); } }
   updateHorrorFX(dt, S.fear);
   if(ph==='menu'||(ph!=='dead'&&!PLAYSET.has(ph)&&!ph.startsWith('cs1'))){ $('fearVignette').style.background='none'; }
 }
@@ -3570,6 +3627,99 @@ function loop(){
   renderer.render(scene,camera);
 }
 
+/* ===================== НОВЫЙ ГОД 1986 ===================== */
+const NY={garlands:[],snows:[],mallSnow:null,towerSnow:null};
+function nyTree(grp,g,x,z,s){
+  const trM=smat(0x3a2412,.9);
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.09*s,.13*s,.5*s,7),trM); tr.position.set(x,.25*s,z); tr.castShadow=true; grp.add(tr);
+  const cc=[0x14351e,0x1a4226,0x1f5030];
+  [[1.15,1.15],[.9,.95],[.58,.8]].forEach((l,i)=>{
+    const c=new THREE.Mesh(new THREE.ConeGeometry(l[0]*s,l[1]*s,9),smat(cc[i],.95));
+    c.position.set(x,(.45+l[1]/2+i*.42)*s,z); c.castShadow=true; grp.add(c);
+  });
+  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.15*s),new THREE.MeshBasicMaterial({color:0xffd84d,toneMapped:false}));
+  star.position.set(x,2.1*s,z); grp.add(star);
+  const gl=[], cols=[0xff3050,0x30ff80,0x40a0ff,0xffd030,0xff60c0];
+  for(let i=0;i<11;i++){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.05*s,6,6),new THREE.MeshBasicMaterial({color:cols[i%5],toneMapped:false}));
+    const a=i*2.51, r=(.4+(i%3)*.34)*s;
+    b.position.set(x+Math.sin(a)*r,(.5+(i%4)*.4)*s,z+Math.cos(a)*r); grp.add(b); gl.push(b);
+  }
+  NY.garlands.push(gl);
+  for(let i=0;i<3;i++){
+    const p=new THREE.Mesh(new THREE.BoxGeometry(.34*s,.24*s,.34*s),smat([0x7a1a28,0x1a3a6a,0x245a2a][i],.85));
+    p.position.set(x+rand(-.75,.75)*s,.12*s,z+rand(-.75,.75)*s); p.rotation.y=rand(0,PI); p.castShadow=true; grp.add(p);
+  }
+}
+function makeSnow(n,w,d,y0,driftX){
+  const sg=new THREE.BufferGeometry(), sp=[];
+  for(let i=0;i<n;i++) sp.push(rand(-w/2,w/2),rand(0,y0),rand(-d/2,d/2));
+  sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+  const pts=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.06,transparent:true,opacity:.72,depthWrite:false}));
+  NY.snows.push({pts,n,y0,driftX:driftX||0});
+  scene.add(pts); return pts;
+}
+const NY_NOTES={
+  mall:[
+    [194.3,10.4,'Записка охранника: «Кто-то включает музыку в магазине ночью. Дети клялись, что видели, как под ёлкой кто-то стоит. Если слышишь колокольчики — не выходи из укрытия.»'],
+    [206.4,37.2,'Объявление: «31 декабря ТЦ закрывается в 22:00! Персоналу: не оставаться в одиночестве у фонтана. В прошлом году пропуск... пропали двое.»']],
+  lab:[
+    [197.2,15.5,'Дневник, стр. 41: «Объект №2 замирает от звука музыкальной шкатулки. Он боится колокольчиков. Почему этот кошмар связан с Новым годом — не понимаю.»'],
+    [203.2,22.5,'Квитанция, 1986 г.: «Изъято из дома по адресу Зелёная, 7: музыкальная шкатулка, ёлочные игрушки, 13 шт. Владелец — ребёнок, 9 лет.»']],
+  tower:[
+    [196,12,'Блокнот оператора: «Волна 87.6 не глушилась с 1986 года. Каждое 31 декабря помехи усиливаются, приёмник ловит детский голос: “играй с нами”.»'],
+    [204,26,'Записка: «Если он машет тебе рукой — НЕ МАШИ В ОТВЕТ. Мама говорила: отвечать нельзя. Теперь я знаю, почему.»']]
+};
+function addNotes(list,g){
+  list.forEach(nn=>{
+    const pm=new THREE.Mesh(new THREE.PlaneGeometry(.3,.4),new THREE.MeshStandardMaterial({color:0xd8d2c0,roughness:.95,emissive:0x55503e,emissiveIntensity:.3}));
+    pm.rotation.x=-PI/2; pm.rotation.z=rand(0,PI); pm.position.set(nn[0],.03,nn[1]);
+    if(GR[g]) GR[g].add(pm);
+    INT.push({g,x:nn[0],z:nn[1],r:1.7,label:'ПРОЧИТАТЬ ЗАПИСКУ',enabled:()=>!nn[3],use(){
+      nn[3]=true; pm.visible=false; Save.notes=(Save.notes||0)+1; store.set('save',Save);
+      Sound.page(); say('«'+nn[2]+'»',8); refreshUI();
+    }});
+  });
+}
+function buildNewYear(){
+  nyTree(GR.apt,'apt',6.8,7.2,1);
+  addCol('apt',6.8,7.2,1.2,1.2,true);
+  const gl=[]; for(let i=0;i<8;i++){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color:[0xff3050,0x30ff80,0x40a0ff,0xffd030][i%4],toneMapped:false}));
+    b.position.set(-1.1+i*.31,2.97,8.88); GR.apt.add(b); gl.push(b);
+  } NY.garlands.push(gl);
+  nyTree(GR.act5,'act5',200,59,1.6);
+  addCol('act5',200,59,1.7,1.7,true);
+  NY.mallSnow=makeSnow(420,44,64,7,.35); NY.mallSnow.position.set(200,0,32);
+  const gl2=[]; for(let i=0;i<10;i++){
+    const b=new THREE.Mesh(new THREE.SphereGeometry(.05,6,6),new THREE.MeshBasicMaterial({color:[0xff3050,0x30ff80,0x40a0ff,0xffd030,0xff60c0][i%5],toneMapped:false}));
+    b.position.set(197.55+i*.53,3.05,6.79); GR.act2.add(b); gl2.push(b);
+  } NY.garlands.push(gl2);
+  nyTree(GR.act2,'act2',202.5,-.05,.72);
+  addCol('act2',202.5,-.05,1,1,true);
+  NY.towerSnow=makeSnow(360,26,34,11,.5); NY.towerSnow.position.set(200,0,18);
+}
+function updateNewYear(dt){
+  const t=S.elapsed;
+  NY.garlands.forEach((gl,gi)=>{ gl.forEach((b,i)=>{ b.visible=Math.sin(t*2.4+i*1.7+gi*2)>.12; }); });
+  if(Settings.quality!=='low'){
+    NY.snows.forEach(s=>{
+      if(!s.pts.visible) return;
+      const a=s.pts.geometry.attributes.position;
+      for(let i=0;i<s.n;i++){
+        const y=a.array[i*3+1]-dt*(.5+(i%5)*.14);
+        a.array[i*3+1]=y<0?s.y0:y;
+        a.array[i*3]+=Math.sin(t*.8+i)*dt*s.driftX;
+      }
+      a.needsUpdate=true;
+    });
+    if(chaseSnow&&chaseSnow.visible){
+      const a=chaseSnow.geometry.attributes.position;
+      for(let i=0;i<a.count;i++){ const y=a.array[i*3+1]-dt*(.55+(i%4)*.12); a.array[i*3+1]=y<0?6:y; }
+      a.needsUpdate=true;
+    }
+  }
+}
 function buildChips(){
   chipsHands=new THREE.Mesh(new THREE.PlaneGeometry(1.4,1.05),new THREE.MeshBasicMaterial({map:base('chips'),transparent:true,depthTest:false,toneMapped:false}));
   chipsHands.position.set(0,-.55,-.9); chipsHands.renderOrder=10; camera.add(chipsHands); chipsHands.visible=false;
@@ -3577,6 +3727,7 @@ function buildChips(){
 
 function init(){
   init3D(); buildApartment(); applyQuality(); buildChase(); buildAct2(); buildMansion(); buildAct3(); buildLab(); buildMall(); buildMonsters(); buildChips();
+  buildNewYear();
   setupInput(); setupUI(); refreshActButtons(); initHorrorFX(); drawBloodStains(); toMenu(); drawTV();
   requestAnimationFrame(loop);
 }
