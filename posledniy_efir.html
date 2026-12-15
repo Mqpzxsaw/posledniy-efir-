@@ -15,16 +15,16 @@ html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden;color:#
 canvas{display:block}
 .hidden{display:none!important}
 /* ---------- Оверлеи ---------- */
-#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 28%,rgba(0,0,0,.7) 72%,rgba(0,0,0,.98) 100%)}
+#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 36%,rgba(0,0,0,.5) 75%,rgba(0,0,0,.9) 100%)}
 #fearVignette{position:fixed;inset:0;z-index:2;pointer-events:none;transition:background .2s}
 #hurt{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,0,20,.08),rgba(190,0,10,.85));opacity:0;transition:opacity .2s}
 #aberration{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity .1s}
 #bloodCanvas{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity 1s}
 #staticFlash{position:fixed;inset:0;z-index:35;pointer-events:none;background:#fff;opacity:0;transition:opacity .05s}
 #whisperText{position:fixed;bottom:18%;left:0;right:0;text-align:center;z-index:17;pointer-events:none;font-size:clamp(10px,2.2vw,15px);letter-spacing:4px;color:rgba(180,30,40,.0);text-shadow:0 0 20px #a00018;font-style:italic;transition:color 2s,opacity 2s;font-family:'JetBrains Mono',monospace}
-#grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:4;pointer-events:none;opacity:.11;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.8'/></svg>");background-size:170px 170px;animation:grainMove .6s steps(6) infinite}
+#grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:4;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.8'/></svg>");background-size:170px 170px;animation:grainMove .6s steps(6) infinite}
 @keyframes grainMove{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
-#scanlines{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 1px,transparent 1px,transparent 3px)}
+#scanlines{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.1;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 1px,transparent 1px,transparent 3px)}
 #hideOv{position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 50% 50%,transparent 30%,rgba(0,0,0,.92) 100%);box-shadow:inset 0 0 120px 40px #000}
 #fade{position:fixed;inset:0;z-index:50;background:#000;opacity:0;pointer-events:none;transition:opacity .18s}
 #peephole{position:fixed;inset:0;z-index:30;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 17vmin,#000 18.5vmin,#000 100%)}
@@ -226,7 +226,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.1</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.2</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -461,7 +461,8 @@ const store = {
   get(k,d){ try{ const v = localStorage.getItem('le3_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem('le3_'+k, JSON.stringify(v)); }catch(e){} }
 };
-const Settings = Object.assign({ volume:.8, sensUI:6, vhs:true, invertY:false, touchUI:IS_TOUCH, diff:'normal', quality:(IS_TOUCH?'low':'high'), mSpd:1, pSpd:1 }, store.get('settings',{}));
+const Settings = Object.assign({ volume:.6, sensUI:6, vhs:true, invertY:false, touchUI:IS_TOUCH, diff:'normal', quality:(IS_TOUCH?'medium':'high'), mSpd:1, pSpd:1 }, store.get('settings',{}));
+if(store.get('qMig',false)&&!store.get('qMig2',false)){ Settings.volume=.6; Settings.quality=(IS_TOUCH?'medium':'high'); store.set('settings',Settings); store.set('qMig2',true); }
 const Save = Object.assign({ unlocked:1, won:false, deaths:0, name:'ИГРОК' }, store.get('save',{}));
 if(!Save.prog){ Save.prog={ 1:clamp(Save.unlocked||1,1,3), 2:0, 3:0 }; store.set('save',Save); }
 const MOD_CODE = 'mqpzxsaw x katana';
@@ -793,12 +794,12 @@ const Music={
       a.volume=base*Settings.volume;
       return a;
     };
-    this.t.menu=mk('music/menu.mp3',true,.6);
-    this.t.mall=mk('music/mall.mp3',true,.5);
-    this.t.ether=mk('music/ether.mp3',true,.6);
-    this.t.hide=mk('music/hide.mp3',true,.45);
-    this.t.chase=mk('music/chase.mp3',true,.8);
-    this.t.sting=mk('music/sting.mp3',false,.9);
+    this.t.menu=mk('music/menu.mp3',true,.42);
+    this.t.mall=mk('music/mall.mp3',true,.38);
+    this.t.ether=mk('music/ether.mp3',true,.45);
+    this.t.hide=mk('music/hide.mp3',true,.35);
+    this.t.chase=mk('music/chase.mp3',true,.55);
+    this.t.sting=mk('music/sting.mp3',false,.7);
   },
   play(name){
     this.init();
@@ -1002,12 +1003,12 @@ const SPOTS = {apt:[],act2:[],act3:[],act4:[],act5:[]};
 let curG = 'apt';
 let INT = [];
 const ENV = {
-  apt:{bg:0x030406,fog:.055,h:[0x303840,0x06040a,.18]},
-  street:{bg:0x060810,fog:.032,h:[0x405060,0x0a0c10,.4]},
-  act2:{bg:0x020302,fog:.07,h:[0x2a3528,0x060806,.15]},
-  act3:{bg:0x030204,fog:.065,h:[0x301828,0x0a0608,.14]},
-  lab:{bg:0x030609,fog:.06,h:[0x2a4a58,0x040a10,.17]},
-  mall:{bg:0x04070a,fog:.05,h:[0x2e4250,0x050a10,.22]}
+  apt:{bg:0x070a10,fog:.038,h:[0x3c4652,0x0a080c,.26]},
+  street:{bg:0x080c14,fog:.024,h:[0x4c5c6e,0x0c0e14,.5]},
+  act2:{bg:0x040604,fog:.05,h:[0x35432f,0x080a08,.22]},
+  act3:{bg:0x050408,fog:.045,h:[0x3c2036,0x0c080c,.2]},
+  lab:{bg:0x040810,fog:.042,h:[0x32586a,0x061018,.24]},
+  mall:{bg:0x080d14,fog:.028,h:[0x3c5468,0x080e16,.34]}
 };
 function setEnv(k){ const e=ENV[k]; scene.background.setHex(e.bg); scene.fog.color.setHex(e.bg); scene.fog.density=e.fog; hemi.color.setHex(e.h[0]); hemi.groundColor.setHex(e.h[1]); hemi.intensity=e.h[2]; }
 const PART_VIBES={
@@ -1076,13 +1077,13 @@ function mkCloset(grp,g,cx,cz,rot,w,d,h,mat,label){
    ===================================================================== */
 let chaseSnow=null, chaseLights=[], guideLights=[];
 function init3D(){
-  scene=new THREE.Scene(); scene.background=new THREE.Color(0x030406); scene.fog=new THREE.FogExp2(0x030406,.052);
+  scene=new THREE.Scene(); scene.background=new THREE.Color(0x030406); scene.fog=new THREE.FogExp2(0x030406,.038);
   camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.05,400); camera.rotation.order='YXZ'; scene.add(camera);
-  renderer=new THREE.WebGLRenderer({antialias:!IS_TOUCH,powerPreference:'high-performance'});
+  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(IS_TOUCH?1:Math.min(devicePixelRatio,1.5));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   renderer.shadowMap.enabled=!IS_TOUCH; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.85;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   $('game').appendChild(renderer.domElement);
   hemi=new THREE.HemisphereLight(0x506070,0x0a0608,.25); scene.add(hemi);
@@ -1482,7 +1483,7 @@ function buildMall(){
   const A='act5';
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(46,66),tmat('tile',23,33,.55)); fl.rotation.x=-PI/2; fl.position.set(200,0,32); fl.receiveShadow=true; g.add(fl);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(46,66),smat(0x0e141a,1)); ce.rotation.x=PI/2; ce.position.set(200,7,32); g.add(ce);
-  for(let z=8;z<60;z+=10){ const sk=new THREE.Mesh(new THREE.PlaneGeometry(8,5),new THREE.MeshBasicMaterial({color:0x1c3a4c,toneMapped:false})); sk.rotation.x=PI/2; sk.position.set(200,6.94,z+4); g.add(sk); }
+  for(let z=8;z<60;z+=10){ const sk=new THREE.Mesh(new THREE.PlaneGeometry(8,5),new THREE.MeshBasicMaterial({color:0x3a6078,toneMapped:false})); sk.rotation.x=PI/2; sk.position.set(200,6.94,z+4); g.add(sk); }
   wallBox(g,A,177.5,32,.3,66,7,'paint'); wallBox(g,A,222.5,32,.3,66,7,'paint');
   wallBox(g,A,200,-.4,45.4,.3,7,'paint'); wallBox(g,A,200,64.4,45.4,.3,7,'paint');
   const shopFront=(fx,z0,ga,gb)=>{
@@ -1541,7 +1542,7 @@ function buildMall(){
     const es=new THREE.Mesh(new THREE.BoxGeometry(4,.4,11.5),smat(0x33383f,.6,.4)); es.position.set(p[0],2.15,p[1]); es.rotation.x=-.36; g.add(es);
     addCol(A,p[0],p[1],4.4,10.5,true);
   });
-  a5.lights=[6,14,22,38,46,54].map(z=>{ const l=new THREE.PointLight(0xbfe2f2,16,20,2); l.position.set(200,6.4,z); g.add(l); return l; });
+  a5.lights=[6,14,22,38,46,54].map(z=>{ const l=new THREE.PointLight(0xcfeaf6,22,26,1.8); l.position.set(200,6.4,z); g.add(l); return l; });
   const fm=new THREE.MeshStandardMaterial({color:0x44ff88,emissive:0x22aa55,emissiveIntensity:.9});
   a5.batt=[{x:200,z:10},{x:186,z:21.5},{x:214,z:33.5},{x:200,z:47}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
 }
@@ -3424,7 +3425,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.1'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.2'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -3774,6 +3775,7 @@ function addNotes(list,g){
 function buildNewYear(){
   nyTree(GR.apt,'apt',6.8,7.2,1);
   addCol('apt',6.8,7.2,1.2,1.2,true);
+  { const wl=new THREE.PointLight(0xffb060,7,8,2); wl.position.set(6.8,1.9,7.2); GR.apt.add(wl); NY.warmLights=[wl]; }
   const gl=[]; for(let i=0;i<8;i++){
     const b=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color:[0xff3050,0x30ff80,0x40a0ff,0xffd030][i%4],toneMapped:false}));
     b.position.set(-1.1+i*.31,2.97,8.88); GR.apt.add(b); gl.push(b);
