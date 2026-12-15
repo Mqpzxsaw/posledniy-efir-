@@ -260,7 +260,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.4</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.5</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2960,12 +2960,37 @@ let H=null;
 function buildHuman(){
   if(H) return;
   const grp=new THREE.Group();
-  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.24,.85,4,10),smat(0x3a5a8a,.9));
-  body.position.y=1.05; grp.add(body);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.17,10,10),smat(0xd8b090,.9)); head.position.y=1.8; grp.add(head);
-  const lamp=new THREE.PointLight(0xffddaa,5,7,2); lamp.position.y=1.75; grp.add(lamp);
-  H={group:grp,x:7.6,z:-4,yaw:0,orn:0,goal:null,retarget:0,rideT:0,pendFloor:null,hideT:0,hideCd:0,bob:0};
+  const jacket=smat(0x35507a,.9),pants=smat(0x23252b,.9),skin=smat(0xd8b090,.9),red=smat(0xa02532,.9);
+  const mk=(geo,mat,x,y,z,parent)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); (parent||grp).add(m); return m; };
+  mk(new THREE.BoxGeometry(.4,.62,.24),jacket,0,1.06,0);
+  mk(new THREE.BoxGeometry(.34,.12,.2),smat(0x1b1d24,.9),0,.72,0);
+  const legL=new THREE.Group(); legL.position.set(-.11,.64,0); grp.add(legL);
+  mk(new THREE.BoxGeometry(.13,.6,.15),pants,0,-.3,0,legL);
+  mk(new THREE.BoxGeometry(.14,.09,.24),smat(0x14161a,.9),0,-.58,.04,legL);
+  const legR=new THREE.Group(); legR.position.set(.11,.64,0); grp.add(legR);
+  mk(new THREE.BoxGeometry(.13,.6,.15),pants,0,-.3,0,legR);
+  mk(new THREE.BoxGeometry(.14,.09,.24),smat(0x14161a,.9),0,-.58,.04,legR);
+  const armL=new THREE.Group(); armL.position.set(-.26,1.32,0); grp.add(armL);
+  mk(new THREE.BoxGeometry(.11,.5,.13),jacket,0,-.24,0,armL);
+  mk(new THREE.BoxGeometry(.1,.12,.12),skin,0,-.53,0,armL);
+  const armR=new THREE.Group(); armR.position.set(.26,1.32,0); grp.add(armR);
+  mk(new THREE.BoxGeometry(.11,.5,.13),jacket,0,-.24,0,armR);
+  mk(new THREE.BoxGeometry(.1,.12,.12),skin,0,-.53,0,armR);
+  mk(new THREE.SphereGeometry(.15,12,12),skin,0,1.56,0);
+  mk(new THREE.ConeGeometry(.165,.2,10),red,0,1.71,0);
+  mk(new THREE.BoxGeometry(.31,.09,.27),red,0,1.43,.02);
+  const bag=mk(new THREE.BoxGeometry(.26,.3,.14),smat(0x8a5a2a,.9),0,1.0,-.2);
+  const lamp=new THREE.PointLight(0xffddaa,7,9,2); lamp.position.set(.3,1.5,.25); grp.add(lamp);
+  H={group:grp,legL,legR,armL,armR,bag,x:7.6,z:-4,yaw:0,orn:0,goal:null,retarget:0,rideT:0,pendFloor:null,hideT:0,hideCd:0,bob:0};
   GR.apt3.add(grp);
+}
+function animateHuman(){
+  if(!H||!H.group.visible) return;
+  const s=Math.sin(H.bob*4.2);
+  H.legL.rotation.x=s*.7; H.legR.rotation.x=-s*.7;
+  H.armL.rotation.x=-s*.55; H.armR.rotation.x=s*.55;
+  H.group.position.y=Math.abs(s)*.06;
+  H.bag.scale.setScalar(1+H.orn*.05);
 }
 function stepActor(A,tx,tz,spd,dt,r){
   const dx=tx-A.x,dz=tz-A.z,d=Math.hypot(dx,dz);
@@ -2974,8 +2999,7 @@ function stepActor(A,tx,tz,spd,dt,r){
   for(const o0 of [0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4]){
     const a=base+o0,nx=A.x+Math.sin(a)*step,nz=A.z+Math.cos(a)*step;
     if(!blocked(nx,nz,r)){ A.x=nx; A.z=nz; A.yaw=lerpAngle(A.yaw,base,Math.min(1,dt*8));
-      A.group.position.set(A.x,0,A.z); A.group.rotation.y=A.yaw; A.bob+=step;
-      A.group.position.y=Math.abs(Math.sin(A.bob*4))*.05; return d<.35; }
+      A.group.position.set(A.x,0,A.z); A.group.rotation.y=A.yaw; A.bob+=step; return d<.35; }
   }
   return false;
 }
@@ -3003,9 +3027,10 @@ function botRide(to){ H.rideT=1.6; H.pendFloor=to; Sound.tone(140,.6,.1,'sawtoot
 function monsterModeUpdate(dt){
   P.y=lerp(P.y,2.15,Math.min(1,dt*10));
   const v=$('fearVignette');
-  v.style.background='radial-gradient(ellipse at 50% 50%,transparent 24%,rgba(0,0,0,.92) 70%,#000 100%)';
+  v.style.background='radial-gradient(ellipse at 50% 50%,transparent 7%,rgba(0,0,0,.96) 34%,#000 58%)';
   if(S.mAtkCd>0) S.mAtkCd-=dt;
   if(!H) return;
+  animateHuman();
   const d=Math.hypot(P.x-H.x,P.z-H.z),sameF=apt3Floor(H.x)===apt3Floor(P.x);
   setTask('ЧЕЛОВЕК: ШАРЫ '+H.orn+'/6 · '+
     (H.rideT>0?'ЛИФТ ДВИГАЕТСЯ...':(H.hideT>0?'ОН СПРЯТАЛСЯ!':(sameF?'ОН НА ТВОЁМ ЭТАЖЕ!':'ОН НА '+(apt3Floor(H.x)+1)+' ЭТАЖЕ · ЕЗЖАЙ ЛИФТОМ')))+' · АТАКА — КНОПКА ДЕЙСТВИЯ');
@@ -3062,6 +3087,7 @@ function startMonsterMode(){
   if(!H) buildHuman();
   H.x=74; H.z=2; H.orn=0; H.goal=null; H.retarget=0; H.rideT=0; H.pendFloor=null; H.hideT=0; H.hideCd=0;
   H.group.visible=true; H.group.position.set(H.x,0,H.z);
+  H.legL.rotation.x=0; H.legR.rotation.x=0; H.armL.rotation.x=0; H.armR.rotation.x=0; H.bag.scale.setScalar(1);
   INT=[];
   for(let f=0;f<3;f++){
     const ox=f*40;
@@ -3893,7 +3919,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.4'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.5'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
