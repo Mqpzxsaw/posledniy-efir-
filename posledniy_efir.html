@@ -273,7 +273,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v9.1</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v9.2</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -849,6 +849,19 @@ const Sound = {
     this.tone(110,.8,.12,'sawtooth',55); this.noise(.6,.08,900,'bandpass');
     this.tone(220,.5,.06,'square',90);
   },
+  thunder(){
+    if(!this.ctx) return;
+    const c=this.ctx;
+    this.noise(2.2,.35,240); this.noise(1.2,.25,140);
+    try{
+      const ws=c.createBufferSource(); ws.buffer=this.nbuf; ws.loop=true;
+      const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=85;
+      const g=c.createGain(); g.gain.setValueAtTime(.55,c.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001,c.currentTime+2.8);
+      ws.connect(f); f.connect(g); g.connect(this.master);
+      ws.start(); ws.stop(c.currentTime+2.9);
+    }catch(e){}
+  },
   thud(){ this.tone(50,.35,.5,'sine',20); this.noise(.25,.3,500); this.tone(35,.4,.25,'sine',15); },
   pickup(){ this.tone(700,.08,.2,'sine'); setTimeout(()=>this.tone(1050,.12,.2,'sine'),80); },
   powerUp(){ this.tone(150,1.2,.4,'sawtooth',520); this.noise(.6,.15,1500); this.tone(80,1.5,.2,'sine',300); },
@@ -1305,6 +1318,7 @@ function applyQuality(){
   if(lightNight) lightNight.visible=extra;
   if(lightKitchen) lightKitchen.visible=(q==='high');
   if(dust) dust.visible=extra;
+  if(winShaft) winShaft.parent.visible=extra;
   const vhsOn=Settings.vhs&&q!=='low';
   $('scanlines').style.display=vhsOn?'block':'none';
   $('grain').style.display=vhsOn?'block':'none';
@@ -1313,6 +1327,17 @@ function applyQuality(){
 
 /* ===================== КВАРТИРА ===================== */
 let doorMesh=null, doorCol=null, lightRoom, lightKitchen, lightWindow, lightNight;
+let aptWin=null, winShaft=null, clockDraw=null, clockTex=null, clockLast=-1, lightningT=24;
+const curtainsAll=[];
+function flashWindow(){
+  if(!aptWin) return;
+  const m=aptWin.material;
+  for(let i=0;i<3;i++){
+    setTimeout(()=>{ m.color.setRGB(2.4,2.6,3); if(lightWindow) lightWindow.intensity=32; },i*300);
+    setTimeout(()=>{ m.color.setRGB(1,1,1); if(lightWindow) lightWindow.intensity=6; },i*300+140);
+  }
+  setTimeout(()=>Sound.thunder(),600+Math.random()*900);
+}
 function roomDecor(grp,g,ox){
   const skM=smat(0x241609,.8);
   const seg=(x,z,w,d)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.16,d),skM); m.position.set(ox+x,.08,z); m.receiveShadow=true; grp.add(m); };
@@ -1323,7 +1348,7 @@ function roomDecor(grp,g,ox){
   msegs.forEach(s=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(s[2],.12,s[3]),mo); m.position.set(ox+s[0],3.12,s[1]); grp.add(m); });
   const rod=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,2.7,8),smat(0x3a2a18,.5,.5)); rod.rotation.z=PI/2; rod.position.set(ox-8.7,2.75,1); grp.add(rod);
   const curM=smat(0x5a2030,.95);
-  [-.95,.95].forEach(dz=>{ const c=new THREE.Mesh(new THREE.BoxGeometry(.09,2.1,.5),curM); c.position.set(ox-8.7,1.7,1+dz); c.castShadow=true; grp.add(c); });
+  [-.95,.95].forEach(dz=>{ const c=new THREE.Mesh(new THREE.BoxGeometry(.09,2.1,.5),curM); c.position.set(ox-8.7,1.7,1+dz); c.castShadow=true; grp.add(c); curtainsAll.push(c); });
   const radM=smat(0x9a948a,.55,.35);
   for(let i=0;i<7;i++){ const r=new THREE.Mesh(new THREE.BoxGeometry(.1,.52,.44),radM); r.position.set(ox-8.62,.36,1.28-i*.09); r.castShadow=true; grp.add(r); }
   [.45,1.55].forEach(pz=>{ const pp=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.5,6),radM); pp.position.set(ox-8.9,1.25,pz); grp.add(pp); });
@@ -1371,6 +1396,10 @@ function buildApartment(){
   // окно (ночной город за стеклом)
   const win=new THREE.Mesh(new THREE.PlaneGeometry(2,1.5),new THREE.MeshBasicMaterial({map:base('winNight'),toneMapped:false}));
   win.position.set(-8.88,1.8,1); win.rotation.y=PI/2; g.add(win);
+  aptWin=win;
+  const shg=new THREE.Group(); shg.position.set(-8.8,1.9,1); shg.rotation.y=PI/2; g.add(shg);
+  winShaft=new THREE.Mesh(new THREE.PlaneGeometry(2.2,4.6),new THREE.MeshBasicMaterial({color:0x9fc4ff,transparent:true,opacity:.06,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  winShaft.position.set(2.3,-1.9,0); winShaft.rotation.z=.5; shg.add(winShaft);
   mkBox(g,A,-8.85,1.8,1,.06,1.6,.06,wood,{col:false}); mkBox(g,A,-8.85,1.8,1,.06,.06,2.1,wood,{col:false});
   mkBox(g,A,-8.82,1.8,1,.08,.05,2.1,wood,{col:false});
   mkBox(g,A,-8.82,1.8,1,.08,1.6,.05,wood,{col:false});
@@ -1416,8 +1445,20 @@ function buildApartment(){
   // декор: растение, настенные часы, люстра над столом
   const pot=new THREE.Mesh(new THREE.CylinderGeometry(.22,.16,.4,10),smat(0x7a4a2a,.85)); pot.position.set(-8.2,.2,-7.9); g.add(pot);
   for(let i=0;i<6;i++){ const lf=new THREE.Mesh(new THREE.ConeGeometry(.15,.7,6),smat(0x2a6a30,.9)); lf.position.set(-8.2+rand(-.12,.12),.65+i*.09,-7.9+rand(-.12,.12)); lf.rotation.z=rand(-.45,.45); g.add(lf); }
-  const clk=ctex(128,128,(x)=>{ x.fillStyle='#ddd6c2'; x.beginPath(); x.arc(64,64,60,0,PI*2); x.fill(); x.strokeStyle='#1a1a1a'; x.lineWidth=6; x.beginPath(); x.arc(64,64,56,0,PI*2); x.stroke(); x.beginPath(); x.moveTo(64,64); x.lineTo(64,26); x.moveTo(64,64); x.lineTo(94,76); x.stroke(); x.fillStyle='#1a1a1a'; for(let i=0;i<12;i++){ const a=i/12*PI*2; x.beginPath(); x.arc(64+Math.cos(a)*46,64+Math.sin(a)*46,3,0,PI*2); x.fill(); } });
-  const clkm=new THREE.Mesh(new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:clk,toneMapped:false})); clkm.position.set(2.2,2.2,-8.85); g.add(clkm);
+  const clkC=document.createElement('canvas'); clkC.width=clkC.height=128; const clkX=clkC.getContext('2d');
+  clockTex=new THREE.CanvasTexture(clkC); clockTex.colorSpace=THREE.SRGBColorSpace;
+  clockDraw=()=>{
+    const x=clkX, h=Math.floor(S.clockMin/60)%24, mn=Math.floor(S.clockMin%60);
+    x.fillStyle='#ddd6c2'; x.beginPath(); x.arc(64,64,60,0,PI*2); x.fill();
+    x.strokeStyle='#1a1a1a'; x.lineWidth=6; x.beginPath(); x.arc(64,64,56,0,PI*2); x.stroke();
+    x.fillStyle='#1a1a1a'; for(let i=0;i<12;i++){ const a=i/12*PI*2; x.beginPath(); x.arc(64+Math.cos(a)*46,64+Math.sin(a)*46,3,0,PI*2); x.fill(); }
+    const ha=((h%12)+mn/60)/12*PI*2, mna=mn/60*PI*2;
+    x.strokeStyle='#1a1a1a'; x.lineWidth=5; x.beginPath(); x.moveTo(64,64); x.lineTo(64+Math.sin(ha)*28,64-Math.cos(ha)*28); x.stroke();
+    x.lineWidth=3; x.beginPath(); x.moveTo(64,64); x.lineTo(64+Math.sin(mna)*44,64-Math.cos(mna)*44); x.stroke();
+    clockTex.needsUpdate=true;
+  };
+  clockDraw();
+  const clkm=new THREE.Mesh(new THREE.PlaneGeometry(.72,.72),new THREE.MeshBasicMaterial({map:clockTex,toneMapped:false})); clkm.position.set(2.2,2.2,-8.85); g.add(clkm);
   const lampCord=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.5,6),smat(0x111111)); lampCord.position.set(5.2,2.95,5.2); g.add(lampCord);
   const lampSh=new THREE.Mesh(new THREE.ConeGeometry(.4,.3,10,1,true),smat(0x8a6a3a,.7)); lampSh.position.set(5.2,2.7,5.2); g.add(lampSh);
   const lampBulb=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshBasicMaterial({color:0xffe0a0,toneMapped:false})); lampBulb.position.set(5.2,2.62,5.2); g.add(lampBulb);
@@ -1811,6 +1852,7 @@ function buildCreature(pal){
   const eyeM=new THREE.MeshBasicMaterial({color:pal.eye,fog:false,toneMapped:false});
   const eyeGlow=new THREE.MeshBasicMaterial({color:pal.eyeGlow,fog:false,toneMapped:false,transparent:true,opacity:.6});
   const mesh=(geo,mat,x,y,z,p)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; (p||g).add(m); return m; };
+  E.skinMat=skin;
   E.body=mesh(new THREE.CapsuleGeometry(.28,1.4,8,16),skin,0,1.5,0); E.body.scale.set(.75,1,.7);
   for(let i=0;i<3;i++){ [-1,1].forEach(sd=>{ const rb=mesh(new THREE.CapsuleGeometry(.016,.26-i*.04,3,6),bone,sd*(.1+i*.02),1.95-i*.18,-.17); rb.rotation.z=sd*-.5; rb.rotation.x=.25; }); }
   for(let i=0;i<9;i++){
@@ -1848,6 +1890,8 @@ function buildCreature(pal){
   }
   E.jawG=new THREE.Group(); E.jawG.position.set(0,-.18,-.04); E.head.add(E.jawG);
   mesh(new THREE.SphereGeometry(.22,14,10),darkSkin,0,.02,.0,E.jawG); E.jawG.scale.set(1,.5,1);
+  E.mist=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x9fb4c4,transparent:true,opacity:0,depthWrite:false}));
+  E.mist.position.set(0,-.3,-.42); E.mist.scale.set(.3,.3,1); E.head.add(E.mist);
   for(let i=-3;i<=3;i++){
     const t=mesh(new THREE.ConeGeometry(.02+Math.random()*.01,.09+Math.random()*.06,4),bone,i*.038,.06,-.22,E.jawG);
     t.rotation.z=rand(-.15,.15);
@@ -1934,6 +1978,13 @@ function animCreature(E,dt){
     else E.head.position.x*=.8;
   }
   if(E.jawG) E.jawG.rotation.x=E.jaw*.8+(fast||E.state==='attack'?Math.abs(Math.sin(t*8))*.2:0);
+  if(E.skinMat) E.skinMat.emissiveIntensity=.12+Math.max(0,Math.sin(t*(fast?7:2.6)))*(fast?.28:.14);
+  if(E.mist){
+    const mk2=((t+(E===M?0:1.6))%3.6)/3.6;
+    E.mist.material.opacity=Math.sin(mk2*PI)*.22;
+    E.mist.scale.set(.25+mk2*1.1,.25+mk2*1.1,1);
+    E.mist.position.z=-.42-mk2*.4;
+  }
   if(E.state==='attack'&&E.body){ E.body.position.x=(Math.random()-.5)*.03; }
   const p=1+Math.sin(t*2.8)*.12+(fast||E.state==='attack'?.06:0); E.aura.scale.set(p,p,p);
   if(E.eyeLight){
@@ -4156,7 +4207,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v9.1'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v9.2'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -4476,6 +4527,13 @@ function update(dt){
     tvGlow.color.setHex(S.tvChannel===2?0xff3040:0x4080ff);
   }
   if(dust){ dust.position.y=Math.sin(S.elapsed*.3)*.14; dust.rotation.y=S.elapsed*.012; }
+  // гроза за окном, качающиеся шторы, живые часы
+  if(curG==='apt'&&lightRoom){
+    lightningT-=dt;
+    if(lightningT<=0){ lightningT=rand(18,42); flashWindow(); }
+  }
+  if(curtainsAll.length) curtainsAll.forEach((c,i)=>{ c.rotation.z=Math.sin(S.elapsed*.7+i*1.3)*.025; });
+  if(clockDraw&&GR.apt.visible){ const cm2=Math.floor(S.clockMin); if(cm2!==clockLast){ clockLast=cm2; clockDraw(); } }
   if(lightRoom&&GR.apt.visible){
     const flick=Math.random();
     if(flick>.996){ lightRoom.intensity=0; setTimeout(()=>{ if(lightRoom) lightRoom.intensity=18+Math.random()*4; },30+Math.random()*80); }
