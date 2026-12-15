@@ -260,7 +260,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.3</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.4</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2903,7 +2903,7 @@ function buildOrnaments(){
   });
 }
 function useElevator(f,to){
-  if(S.o.elev||S.mplay&&S.mAtkCd>0) return;
+  if(S.o.elev) return;
   S.o.elev={f,to,t:0,moved:false};
   Sound.tone(220,.5,.1,'sine',180); Sound.tone(110,1.6,.06,'sawtooth',60);
   say('ЛИФТ ЕДЕТ...',1.6);
@@ -2939,8 +2939,8 @@ function startApt3(){
   S.o={orn:0,ornMax:6,apt3T:70};
   for(let f=0;f<3;f++){
     const ox=f*40;
-    if(f<2) INT.push({g:'apt3',x:ox+7.4,z:7.2,r:1.05,label:'ЛИФТ: ЭТАЖ ВЫШЕ',enabled:()=>!P.hidden&&!(S.o.elev),use(){ useElevator(f,f+1); }});
-    if(f>0) INT.push({g:'apt3',x:ox+7.4,z:8.9,r:1.05,label:'ЛИФТ: ЭТАЖ НИЖЕ',enabled:()=>!P.hidden&&!(S.o.elev),use(){ useElevator(f,f-1); }});
+    if(f<2) INT.push({g:'apt3',x:ox+7.4,z:7.2,r:1.2,label:'ЛИФТ: ЭТАЖ ВЫШЕ',enabled:()=>!P.hidden&&!(S.o.elev),use(){ useElevator(f,f+1); }});
+    if(f>0) INT.push({g:'apt3',x:ox+7.4,z:8.9,r:1.2,label:'ЛИФТ: ЭТАЖ НИЖЕ',enabled:()=>!P.hidden&&!(S.o.elev),use(){ useElevator(f,f-1); }});
   }
   aptOrn.userData.list.forEach(o=>INT.push({g:'apt3',x:o.x,z:o.z,r:1.5,label:'ВЗЯТЬ ЁЛОЧНЫЙ ШАР',enabled:()=>!o.taken,
     use(){ o.taken=true; o.m.visible=false; S.o.orn++; Sound.pickup(); P.shake=.1;
@@ -3008,7 +3008,7 @@ function monsterModeUpdate(dt){
   if(!H) return;
   const d=Math.hypot(P.x-H.x,P.z-H.z),sameF=apt3Floor(H.x)===apt3Floor(P.x);
   setTask('ЧЕЛОВЕК: ШАРЫ '+H.orn+'/6 · '+
-    (H.rideT>0?'ЛИФТ ДВИГАЕТСЯ...':(H.hideT>0?'ОН СПРЯТАЛСЯ!':(sameF?'ОН НА ТВОЁМ ЭТАЖЕ!':'ОН ДРУГОМ ЭТАЖЕ')))+' · АТАКА — КНОПКА ДЕЙСТВИЯ');
+    (H.rideT>0?'ЛИФТ ДВИГАЕТСЯ...':(H.hideT>0?'ОН СПРЯТАЛСЯ!':(sameF?'ОН НА ТВОЁМ ЭТАЖЕ!':'ОН НА '+(apt3Floor(H.x)+1)+' ЭТАЖЕ · ЕЗЖАЙ ЛИФТОМ')))+' · АТАКА — КНОПКА ДЕЙСТВИЯ');
   if(H.rideT>0){
     H.rideT-=dt;
     if(H.rideT<=0&&H.pendFloor!=null){ H.x=H.pendFloor*40+7.6; H.z=7.8; H.group.position.set(H.x,0,H.z); H.pendFloor=null; H.goal=null; H.retarget=0; Sound.tone(180,.4,.1,'sine',120); }
@@ -3060,12 +3060,17 @@ function startMonsterMode(){
   P.x=80; P.z=-6; P.y=2.15; P.yaw=PI; P.pitch=0; P.crouching=false;
   buildOrnaments(); setupSpots('apt3');
   if(!H) buildHuman();
-  H.x=7.6; H.z=-4; H.orn=0; H.goal=null; H.retarget=0; H.rideT=0; H.pendFloor=null; H.hideT=0; H.hideCd=0;
+  H.x=74; H.z=2; H.orn=0; H.goal=null; H.retarget=0; H.rideT=0; H.pendFloor=null; H.hideT=0; H.hideCd=0;
   H.group.visible=true; H.group.position.set(H.x,0,H.z);
   INT=[];
+  for(let f=0;f<3;f++){
+    const ox=f*40;
+    if(f<2) INT.push({g:'apt3',x:ox+7.4,z:7.2,r:1.2,label:'ЛИФТ: ЭТАЖ ВЫШЕ',enabled:()=>!P.hidden&&!(S.o.elev),use(){ useElevator(f,f+1); }});
+    if(f>0) INT.push({g:'apt3',x:ox+7.4,z:8.9,r:1.2,label:'ЛИФТ: ЭТАЖ НИЖЕ',enabled:()=>!P.hidden&&!(S.o.elev),use(){ useElevator(f,f-1); }});
+  }
   refreshUI(); actCard('РЕЖИМ МОНСТРА','КВАРТИРА 12');
   setTask('ЧЕЛОВЕК: ШАРЫ 0/6 · АТАКА — КНОПКА ДЕЙСТВИЯ');
-  say('Ты — ЧЁРНЫЙ БРАТ. В подъезд зашёл человек: он собирает ёлочные шары и попробует уйти через входную дверь. Зрение у тебя слабое — смотри за его фонариком, слушай лифт. Атакуй кнопкой ДЕЙСТВИЕ, когда он близко.',8);
+  say('Ты — ЧЁРНЫЙ БРАТ. Человек уже в подъезде НА ТВОЁМ ЭТАЖЕ: он собирает ёлочные шары и попробует уйти через входную дверь. Зрение у тебя слабое — смотри за его фонариком. Он может уехать лифтом с этажа на этаж — лифт работает и у тебя, стой у железных дверей. Атакуй кнопкой ДЕЙСТВИЕ, когда он близко.',8);
 }
 function finishApt3(){
   if(S.phase==='dead') return;
@@ -3888,7 +3893,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.3'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.4'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
