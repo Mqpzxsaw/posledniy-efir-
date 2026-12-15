@@ -227,7 +227,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.3</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.4</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1665,23 +1665,28 @@ function animCreature(E,dt){
     E.body.rotation.x=lerp(E.body.rotation.x,(fast&&moving)?-.15:0,.1);
   }
   if(E.head){
-    const jerkX=Math.random()>.996 ? (Math.random()-.5)*.5 : 0;
-    const jerkZ=Math.random()>.996 ? (Math.random()-.5)*.4 : 0;
-    E.head.rotation.z+=((Math.sin(t*.9)*.12+(S.phase==='dead'?Math.sin(t*60)*.18:0)+jerkZ)-E.head.rotation.z)*.15;
+    const jerkX=Math.random()>.99 ? (Math.random()-.5)*.6 : 0;
+    const jerkZ=Math.random()>.99 ? (Math.random()-.5)*.5 : 0;
+    const atk=(E.state==='attack'||E.state==='atdoor'||E.state==='enter');
+    const creepTilt=(!moving&&!fast)?Math.sin(t*.23)*.3+.18:0;
+    E.head.rotation.z+=((Math.sin(t*.9)*.12+(S.phase==='dead'?Math.sin(t*60)*.18:0)+jerkZ+(atk?creepTilt:0))-E.head.rotation.z)*.15;
     let hTrk=0;
-    if(fast||E.canSee){ const a=Math.atan2(P.x-E.x,P.z-E.z); let pa=a+PI-E.yaw; pa=((pa+PI)%(2*PI)+2*PI)%(2*PI)-PI; hTrk=clamp(pa,-1,1)*.8; }
+    if(fast||E.canSee||atk){ const a=Math.atan2(P.x-E.x,P.z-E.z); let pa=a+PI-E.yaw; pa=((pa+PI)%(2*PI)+2*PI)%(2*PI)-PI; hTrk=clamp(pa,-1,1)*.8; }
     E.headTrk=lerp(E.headTrk||0,hTrk,.07);
     E.head.rotation.y+=((Math.sin(t*.5)*.2+(moving?Math.sin(w)*.1:0)+E.headTrk+jerkX)-E.head.rotation.y)*.1;
-    E.head.rotation.x=Math.sin(t*.4)*.06+(fast?-.12:0);
+    E.head.rotation.x=Math.sin(t*.4)*.06+(fast||atk?-.14:0);
+    if(atk&&Math.random()>.9) E.head.position.x=(Math.random()-.5)*.06;
+    else E.head.position.x*=.8;
   }
-  if(E.jawG) E.jawG.rotation.x=E.jaw*.8+(fast?Math.abs(Math.sin(t*8))*.15:0);
-  const p=1+Math.sin(t*2.8)*.12+(fast?.06:0); E.aura.scale.set(p,p,p);
+  if(E.jawG) E.jawG.rotation.x=E.jaw*.8+(fast||E.state==='attack'?Math.abs(Math.sin(t*8))*.2:0);
+  if(E.state==='attack'&&E.body){ E.body.position.x=(Math.random()-.5)*.03; }
+  const p=1+Math.sin(t*2.8)*.12+(fast||E.state==='attack'?.06:0); E.aura.scale.set(p,p,p);
   if(E.eyeLight){
     const dist=Math.hypot(P.x-E.x, P.z-E.z);
     E.eyeLight.intensity=(E.state==='chase'||S.phase==='chase')?(3+Math.sin(t*8)*1.5):(1+Math.sin(t*3)*.5);
     if(dist<6) S.fear=Math.max(S.fear, clamp(1-dist/6,0,1)*.9);
   }
-  E.eyes.forEach((e,i)=>{ if(e.material && i%2===0 && Math.random()>.998) { e.scale.y=0.1; setTimeout(()=>{ if(e.scale) e.scale.y=1; },60+Math.random()*80); } });
+  E.eyes.forEach((e,i)=>{ if(e.material && i%2===0 && Math.random()>.994) { e.scale.y=0.1; setTimeout(()=>{ if(e.scale) e.scale.y=1; },60+Math.random()*120); } });
 }
 
 /* =====================================================================
@@ -2218,8 +2223,8 @@ function nextNight(){
   S.o.night++;
   if(S.o.night>5){ finishAct2(); return; }
   S.o.nightT=0; S.o.nightDur=52+S.o.night*9;
-  S.o.doorHP=100; S.o.winHP=100; S.o.nextT=rand(6,9); S.o.dangerText=''; S.o.dangerCol='';
-  P.battery=Math.min(100,P.battery+40);
+  S.o.doorHP=100; S.o.winHP=100; S.o.nextT=rand(6,9); S.o.dangerText=''; S.o.dangerCol=''; S.o.flick=0;
+  P.battery=Math.min(100,P.battery+25);
   M.group.visible=false; W.group.visible=false; M.state='idle'; W.state='idle';
   S.phase='a2night'; S.phaseTimer=0;
   actCard('НОЧЬ '+S.o.night+' / 5 · 12:00 AM',S.o.night===5?'ПОСЛЕДНЯЯ НОЧЬ':'ПРОДЕРЖИСЬ ДО 6 УТРА',S.o.night===2||S.o.night===4);
@@ -2247,7 +2252,7 @@ function act2Update(dt){
   const winDist=Math.hypot(P.x+8.3,P.z-1);
   const facingWin=(()=>{ const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw); const dx=-8.88-P.x,dz=1-P.z,l=Math.hypot(dx,dz)||1; return (dx*fx+dz*fz)/l>.55; })();
   const braced = P.holding&&P.holding.isDoor&&doorDist<2.6;
-  const lighting = P.flashlight&&P.battery>0&&winDist<5&&facingWin;
+  const lighting = P.flashlight&&P.battery>0&&winDist<5&&facingWin&&!(O.flick>0);
   const canHurt=D().canCatch;
   if(O.nightT>=O.nightDur){
     Sound.powerUp(); Sound.nyBells(4);
@@ -2265,38 +2270,60 @@ function act2Update(dt){
     const useBlack=Math.random()<.55;
     const E=useBlack?M:W;
     const doorSide=useBlack?true:Math.random()<.4;
-    E.state='approach'; E.stateT=rand(2.2,3.6)-night*.12; E.targetDoor=doorSide; E.sndT=0; E.holdSum=0;
-    O.nextT=rand(11,16)-night*.9;
+    E.state='approach'; E.stateT=rand(1.8,3.0)-night*.15; E.targetDoor=doorSide; E.sndT=0; E.holdSum=0;
+    E.fakeOut=(night>=2&&Math.random()<.22);
+    O.nextT=rand(8.5,13)-night;
     if(doorSide){ O.dangerText='ШАГИ У ДВЕРИ...'; O.dangerCol='#ffaa33'; }
     else { O.dangerText='ШОРОХ У ОКНА...'; O.dangerCol='#ffaa33'; }
+  }
+  if(night>=4&&!O.flick&&Math.random()<dt*.03){
+    O.flick=rand(1.2,2.2); P.shake=Math.max(P.shake,.35); S.fear=Math.min(1,S.fear+.5);
+    Sound.tone(110,.5,.22,'sawtooth',55); Sound.noise(.6,.1,300);
+    if(lightRoom) lightRoom.intensity=1;
+  }
+  if(O.flick>0){
+    O.flick-=dt;
+    if(lightRoom) lightRoom.intensity=1+Math.random()*2;
+    if(O.flick<=0&&lightRoom) lightRoom.intensity=18;
   }
   [M,W].forEach(E=>{
     if(E.state==='approach'){
       E.stateT-=dt; E.sndT-=dt;
       if(E.sndT<=0){ E.sndT=.55; Sound.monsterStep(clamp(.5+(3.6-E.stateT)*.2,.3,1)); }
       if(E.stateT<=0){
-        E.state='attack'; E.attackT=0; E.hitT=0;
+        E.state='attack'; E.attackT=0; E.hitT=0; E.fakeT=E.fakeOut?rand(.9,1.4):0; E.fakeOut=false;
         a2CreatureAt(E,E.targetDoor);
-        if(E.targetDoor){ Sound.knock(); O.dangerText='⚠ ЧЁРНАЯ ЛОМИТСЯ В ДВЕРЬ! ДЕРЖИ [E]!'; O.dangerCol='#ff2233'; say('ЧЁРНАЯ ТВАРЬ У ДВЕРИ! ДЕРЖИ ЕЁ! [E]',2.5); Sound.growl(1.4,1); }
-        else { Sound.scratch(1); O.dangerText='⚠ БЕЛАЯ СКРЕБЁТ ОКНО! СВЕТИ [F]!'; O.dangerCol='#ff2233'; say('БЕЛАЯ ТВАРЬ У ОКНА! ОСВЕТИ ЕЁ! [F]',2.5); Sound.monsterVoice('hiss'); }
+        if(E.targetDoor){ Sound.knock(); O.dangerText='⚠ ЧТО-ТО ЛОМИТСЯ В ДВЕРЬ!'; O.dangerCol='#ff2233'; if(night<=2) say('ЧЁРНАЯ ТВАРЬ У ДВЕРИ! ДЕРЖИ ЕЁ! [E]',2.5); Sound.growl(1.4,1); }
+        else { Sound.scratch(1); O.dangerText='⚠ СКРЕЖЕТ У ОКНА!'; O.dangerCol='#ff2233'; if(night<=2) say('БЕЛАЯ ТВАРЬ У ОКНА! ОСВЕТИ ЕЁ! [F]',2.5); Sound.monsterVoice('hiss'); }
         P.shake=Math.max(P.shake,.3);
       }
     } else if(E.state==='attack'){
       E.attackT+=dt; E.hitT-=dt;
       const tgtX=E.targetDoor?0:-8.88, tgtZ=E.targetDoor?9:1;
       E.group.position.set(E.x,0,E.z); E.group.rotation.y=E.yaw;
-      E.jaw=Math.min(1,E.attackT);
+      E.jaw=1;
+      if(E.fakeT>0){
+        E.fakeT-=dt;
+        if(E.hitT<=0){ E.hitT=.9; if(E.targetDoor) Sound.knock(); else Sound.scratch(1); P.shake=Math.max(P.shake,.25); }
+        if(E.fakeT<=0){
+          a2CreatureRetreat(E);
+          Sound.monsterVoice('whisper');
+          O.dangerText='ОТСТУПИЛА... ПОКА ЧТО'; O.dangerCol='#ffaa33';
+        }
+        return;
+      }
       if(E.targetDoor){
-        if(E.hitT<=0){ E.hitT=1.15; Sound.bang(); P.shake=.4; doorMesh.position.z=8.85; setTimeout(()=>{ doorMesh.position.z=9; },120); }
+        if(E.hitT<=0){ E.hitT=1.05; Sound.bang(); P.shake=.45; doorMesh.position.z=8.85; setTimeout(()=>{ doorMesh.position.z=9; },120); }
         if(braced){
           E.holdSum+=dt;
-          if(E.holdSum>2.6+Math.random()){
+          if(E.holdSum>3.2+night*.25+Math.random()){
             a2CreatureRetreat(E);
-            Sound.monsterVoice('hiss'); say('Она отступила от двери!',1.8);
+            Sound.monsterVoice('hiss');
+            O.doorHP=Math.min(100,O.doorHP+12);
             O.dangerText='ДВЕРЬ ДЕРЖИТСЯ'; O.dangerCol='#4dff9a';
           }
         } else if(canHurt){
-          O.doorHP-=(7+night*2.2)*dt;
+          O.doorHP-=(9+night*3)*dt;
           if(O.doorHP<45&&O.dangerText.indexOf('ТРЕЩИТ')<0){ O.dangerText='ДВЕРЬ ТРЕЩИТ! ДЕРЖИ [E]!'; O.dangerCol='#ff2233'; }
           if(O.doorHP<=0){
             E.x=P.x+(P.x<3?-1.4:1.4)*-1; E.z=P.z-1.6;
@@ -2305,17 +2332,18 @@ function act2Update(dt){
           }
         }
       } else {
-        if(E.hitT<=0){ E.hitT=1.3; Sound.scratch(1); }
+        if(E.hitT<=0){ E.hitT=1.2; Sound.scratch(1); }
         if(lighting){
           E.holdSum+=dt;
-          P.battery=Math.max(0,P.battery-dt*2.2);
-          if(E.holdSum>1.6+Math.random()*.8){
+          P.battery=Math.max(0,P.battery-dt*3.2);
+          if(E.holdSum>2.0+night*.18+Math.random()*.8){
             a2CreatureRetreat(E);
-            Sound.monsterVoice('whisper'); say('Белая тварь скрылась от света...',1.8);
+            Sound.monsterVoice('whisper');
+            O.winHP=Math.min(100,O.winHP+10);
             O.dangerText='ОКНО ЧИСТО'; O.dangerCol='#4dff9a';
           }
         } else if(canHurt){
-          O.winHP-=(6+night*2)*dt;
+          O.winHP-=(8+night*2.6)*dt;
           if(O.winHP<45&&O.dangerText.indexOf('ЛОПНЕТ')<0){ O.dangerText='ОКНО ЛОПНЕТ! СВЕТИ [F]!'; O.dangerCol='#ff2233'; }
           if(O.winHP<=0){
             E.x=P.x-1.2; E.z=P.z-1.4;
@@ -2331,7 +2359,11 @@ function act2Update(dt){
     O.dangerCol=O.nextT<4?'#ffaa33':'#6a7280';
   }
   S.creakT-=dt;
-  if(S.creakT<=0){ S.creakT=rand(6,14); pick([()=>Sound.creak(),()=>Sound.ambientScare(),()=>Sound.thud()])(); }
+  if(S.creakT<=0){
+    S.creakT=rand(6,14)-Math.min(4,night*.8);
+    pick([()=>Sound.creak(),()=>Sound.ambientScare(),()=>Sound.thud(),night>=3?()=>Sound.monsterVoice('whisper'):()=>Sound.creak()])();
+    if(Math.random()<.2){ S.fear=Math.min(1,S.fear+.15); P.shake=Math.max(P.shake,.12); }
+  }
   P.heartT-=dt;
   if((blackActive||whiteActive)&&P.heartT<=0){ P.heartT=.55; Sound.heartbeat(1); }
 }
@@ -3467,7 +3499,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.3'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.4'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
