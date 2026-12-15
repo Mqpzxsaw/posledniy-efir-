@@ -43,13 +43,27 @@ button:active{transform:scale(.97)}
 button.main{background:linear-gradient(180deg,#a02532,#6a1520);border-color:#bd2635;padding:16px 38px;font-size:14px;letter-spacing:5px;color:#fff;animation:pulse 2.5s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 0 rgba(189,38,53,0)}50%{box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 30px rgba(189,38,53,.5)}}
 button.main:hover{background:linear-gradient(180deg,#c73043,#8a1a28);border-color:#ff3344;animation:none}
-#menu{display:grid;grid-template-columns:230px 1fr;padding:0;gap:0}
-#actsPanel{background:rgba(0,0,0,.7);border-right:1px solid #1a1a22;padding:24px 0;display:flex;flex-direction:column;gap:8px;height:100%;justify-content:center}
-.actBtn{background:transparent!important;border:none!important;border-left:3px solid transparent!important;text-align:left;padding:16px 18px;margin:0;border-radius:0;letter-spacing:1px;font-size:12px;color:#6a7280;line-height:1.5;box-shadow:none!important}
-.actBtn.active{border-left-color:#bd2635!important;color:#fff;background:rgba(180,30,50,.15)!important}
-.actBtn:hover:not(.locked){color:#eee}
+#menu{display:grid;grid-template-columns:236px 1fr;padding:0;gap:0;background:rgba(3,4,7,.9)}
+#menu::before{content:'';position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(ellipse 60% 45% at 55% 30%,rgba(160,20,40,.16),transparent 70%),
+  radial-gradient(ellipse 50% 40% at 30% 80%,rgba(30,50,90,.10),transparent 70%);
+  animation:menuGlow 7s ease-in-out infinite alternate}
+@keyframes menuGlow{from{opacity:.55}to{opacity:1}}
+#actsPanel{position:relative;z-index:2;background:linear-gradient(180deg,rgba(8,9,14,.94),rgba(5,6,10,.97));border-right:1px solid #23242e;padding:22px 0;display:flex;flex-direction:column;gap:6px;height:100%;justify-content:center;box-shadow:inset -18px 0 30px -22px #000}
+#actsPanel::before{content:'87.6';display:block;text-align:center;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:6px;color:#5a2028;padding-bottom:14px;margin-bottom:6px;border-bottom:1px solid #1c1d26;text-shadow:0 0 14px rgba(190,40,60,.45)}
+#actsPanel::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,transparent,#bd2635 30%,#bd2635 70%,transparent);box-shadow:0 0 18px rgba(189,38,53,.7)}
+.actBtn{position:relative;background:transparent!important;border:none!important;border-left:3px solid transparent!important;text-align:left;padding:15px 18px;margin:0;border-radius:0;letter-spacing:1px;font-size:12px;color:#6a7280;line-height:1.5;box-shadow:none!important;transition:.2s}
+.actBtn::after{content:'';position:absolute;left:0;bottom:8px;width:0;height:1px;background:#bd2635;transition:width .25s;box-shadow:0 0 8px rgba(189,38,53,.8)}
+.actBtn.active::after{width:56px}
+.actBtn.active{border-left-color:#bd2635!important;color:#fff;background:linear-gradient(90deg,rgba(180,30,50,.20),rgba(180,30,50,.04) 70%,transparent)!important;text-shadow:0 0 12px rgba(255,80,100,.5)}
+.actBtn:hover:not(.locked){color:#eee;background:rgba(255,255,255,.03)!important}
 .actBtn.locked{opacity:.35;cursor:not-allowed}
-#menuContent{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px 20px 52px;overflow:auto}
+#menuContent{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;padding:30px 20px 52px;overflow:auto}
+#menuContent::before,#menuContent::after{content:'';position:absolute;width:46px;height:46px;pointer-events:none;opacity:.55}
+#menuContent::before{left:22px;top:20px;border-left:2px solid #7a2932;border-top:2px solid #7a2932;box-shadow:-2px -2px 14px rgba(160,20,40,.25)}
+#menuContent::after{right:22px;bottom:46px;border-right:2px solid #7a2932;border-bottom:2px solid #7a2932;box-shadow:2px 2px 14px rgba(160,20,40,.25)}
+#menu h1{background:linear-gradient(180deg,#ff4d5e 0%,#c2273a 45%,#7c1322 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(200,30,55,.55)) drop-shadow(0 0 60px rgba(140,10,30,.5));animation:titleBreathe 3.6s ease-in-out infinite}
+@keyframes titleBreathe{0%,100%{filter:drop-shadow(0 0 16px rgba(200,30,55,.5)) drop-shadow(0 0 55px rgba(140,10,30,.45))}50%{filter:drop-shadow(0 0 26px rgba(255,60,85,.7)) drop-shadow(0 0 80px rgba(170,15,40,.6))}}
 #menuHint{height:18px;font-size:12px;color:#ed6262;margin-top:8px;letter-spacing:1px}
 /* ---------- HUD ---------- */
 #hud{position:fixed;top:14px;left:14px;z-index:15;pointer-events:none;font-size:12px;text-shadow:0 2px 6px #000;color:#e0e4ea}
@@ -156,6 +170,9 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 #officeBtns button.active{background:linear-gradient(180deg,#a02532,#6a1520);border-color:#ff4d5e;color:#fff}
 @media(max-width:700px){
   #menu{grid-template-columns:112px 1fr}
+  #actsPanel::before{font-size:10px;letter-spacing:3px;padding-bottom:8px}
+  #menuContent::before,#menuContent::after{width:30px;height:30px;opacity:.35}
+  #menuBtnRow button{padding:9px 13px;font-size:11px}
   #partRow{flex-direction:column;gap:4px;padding:0 6px 8px}
   .partBtn{font-size:8px!important;padding:7px 4px!important}
   .actBtn{font-size:10px;padding:12px 8px;letter-spacing:0}
@@ -169,12 +186,19 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
   #holdWrap{bottom:30%}
 }
 /* ---------- Части ---------- */
-#partRow{display:flex;gap:6px;padding:0 14px 10px;border-bottom:1px solid #1a1a22;margin-bottom:10px}
-.partBtn{flex:1;background:rgba(18,20,28,.7)!important;border:1px solid #2a2a34!important;padding:10px 6px;margin:0;border-radius:4px;font-family:'Unbounded',sans-serif;font-size:9px!important;letter-spacing:.5px!important;color:#8a93a3;line-height:1.45;text-align:center;box-shadow:none!important}
-.partBtn.active{border-color:#bd2635!important;color:#fff;background:rgba(180,30,50,.18)!important}
-.partBtn:hover:not(.locked){color:#eee}
-.partBtn.locked{opacity:.35;cursor:not-allowed}
-#partSub{color:#6a7280;font-size:10px;letter-spacing:3px;margin:-4px 0 10px;text-transform:uppercase}
+#partRow{display:flex;gap:6px;padding:0 12px 12px;border-bottom:1px solid #1c1d26;margin-bottom:8px}
+.partBtn{position:relative;flex:1;background:linear-gradient(180deg,rgba(26,28,40,.85),rgba(14,15,22,.9))!important;border:1px solid #2a2c3a!important;padding:11px 6px 9px;margin:0;border-radius:6px;font-family:'Unbounded',sans-serif;font-size:9px!important;letter-spacing:.5px!important;color:#8a93a3;line-height:1.45;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)!important;transition:.2s;overflow:hidden}
+.partBtn::before{content:'';position:absolute;left:20%;right:20%;top:0;height:2px;background:#3a3c4a;border-radius:2px;transition:.2s}
+.partBtn.active::before{background:#ff4d5e;box-shadow:0 0 10px rgba(255,60,85,.9);left:8%;right:8%}
+.partBtn.active{border-color:#bd2635!important;color:#fff;background:linear-gradient(180deg,rgba(140,25,45,.42),rgba(60,12,22,.5))!important;box-shadow:0 3px 14px rgba(0,0,0,.5),0 0 22px rgba(189,38,53,.35),inset 0 1px 0 rgba(255,255,255,.08)!important;transform:translateY(-1px)}
+.partBtn:hover:not(.locked){color:#eee;border-color:#4a3c44!important;transform:translateY(-1px)}
+.partBtn.locked{opacity:.4;cursor:not-allowed;filter:saturate(.4)}
+.partBtn.locked::after{content:'🔒';position:absolute;top:3px;right:4px;font-size:8px;opacity:.8}
+#menuBtnRow{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#menuBtnRow button{border-radius:22px;padding:11px 20px;background:linear-gradient(180deg,rgba(28,30,42,.9),rgba(13,14,20,.95));border:1px solid #33343f;box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+#menuBtnRow button:hover{border-color:#a03040;box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 16px rgba(189,38,53,.28)}
+#saveInfo{background:rgba(10,11,16,.7);border:1px solid #23242e;border-radius:16px;padding:6px 16px;letter-spacing:3px!important}
+#partSub{color:#c76a76;font-size:10px;letter-spacing:3px;margin:-4px 0 10px;text-transform:uppercase;text-shadow:0 0 10px rgba(190,40,60,.4)}
 /* ---------- История (кат-сцены) ---------- */
 #storyOv{position:fixed;inset:0;z-index:48;background:#000;display:flex;align-items:center;justify-content:center}
 #storyOv.hidden{display:none!important}
@@ -219,15 +243,15 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
     <div class="sub">частота 87.6 — мёртвая волна · 🎄 новогодний хоррор 🎄</div>
     <div class="warning-text">«Всё не так просто, как ты думаешь»</div>
     <p>Зимняя полночь. Ты один в холодной квартире.<br>Эфир новостей прервался, а за дверью раздались шаги...</p>
-    <button class="main" id="playBtn" style="margin-top:20px">НАЧАТЬ ИГРУ</button>
-    <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+    <button class="main" id="playBtn" style="margin-top:20px;border-radius:6px">▶ &nbsp;НАЧАТЬ ИГРУ</button>
+    <div id="menuBtnRow">
       <button id="settingsBtn">⚙ НАСТРОЙКИ</button>
       <button id="creditsBtn">ℹ УПРАВЛЕНИЕ</button>
       <button id="qualityBtn">🖼 ГРАФИКА: СРЕДНЯЯ</button>
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.4</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.5</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -3499,7 +3523,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.4'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.5'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
