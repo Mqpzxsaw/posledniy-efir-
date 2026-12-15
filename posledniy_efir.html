@@ -226,7 +226,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v5.2</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v5.3</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1394,53 +1394,75 @@ function buildLab(){
   a4.batt=[{x:200,z:6},{x:196.5,z:18},{x:203.5,z:21},{x:200,z:31}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm2); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
 }
 
-/* ===================== ЧАСТЬ 2 АКТ I: ЗАКРЫТЫЙ ТЦ ===================== */
+/* ===================== ЧАСТЬ 2 АКТ I: ЗАКРЫТЫЙ ТЦ «ВОЛНА» ===================== */
 let a5={};
 function buildMall(){
   const g=GR.act5=new THREE.Group(); scene.add(g);
   const A='act5';
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(24,42),tmat('tile',12,21,.55)); fl.rotation.x=-PI/2; fl.position.set(200,0,21); fl.receiveShadow=true; g.add(fl);
-  const ce=new THREE.Mesh(new THREE.PlaneGeometry(24,42),smat(0x11161c,1)); ce.rotation.x=PI/2; ce.position.set(200,5,21); g.add(ce);
-  wallBox(g,A,189,21,.3,42,5,'paint'); wallBox(g,A,211,21,.3,42,5,'paint');
-  wallBox(g,A,200,1.9,22.6,.3,5,'paint'); wallBox(g,A,200,40.1,22.6,.3,5,'paint');
-  const shopFront=(fx,z0,z1,ga,gb)=>{
-    if(ga>z0) wallBox(g,A,fx,(z0+ga)/2,.25,ga-z0,3.6,'paint');
-    if(gb<z1) wallBox(g,A,fx,(gb+z1)/2,.25,z1-gb,3.6,'paint');
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(46,66),tmat('tile',23,33,.55)); fl.rotation.x=-PI/2; fl.position.set(200,0,32); fl.receiveShadow=true; g.add(fl);
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(46,66),smat(0x0e141a,1)); ce.rotation.x=PI/2; ce.position.set(200,7,32); g.add(ce);
+  for(let z=8;z<60;z+=10){ const sk=new THREE.Mesh(new THREE.PlaneGeometry(8,5),new THREE.MeshBasicMaterial({color:0x1c3a4c,toneMapped:false})); sk.rotation.x=PI/2; sk.position.set(200,6.94,z+4); g.add(sk); }
+  wallBox(g,A,177.5,32,.3,66,7,'paint'); wallBox(g,A,222.5,32,.3,66,7,'paint');
+  wallBox(g,A,200,-.4,45.4,.3,7,'paint'); wallBox(g,A,200,64.4,45.4,.3,7,'paint');
+  const shopFront=(fx,z0,ga,gb)=>{
+    wallBox(g,A,fx,(z0+ga)/2,.25,ga-z0,3.6,'paint');
+    wallBox(g,A,fx,(gb+z0+8)/2,.25,z0+8-gb,3.6,'paint');
   };
-  [[4,6.5,8.5],[16,18.5,20.5],[28,30.5,32.5]].forEach(s=>{ shopFront(196,s[0],s[0]+6,s[1],s[2]); shopFront(204,s[0],s[0]+6,s[1],s[2]); });
-  wallBox(g,A,192.5,13,7,.25,3.6,'paint'); wallBox(g,A,192.5,25,7,.25,3.6,'paint');
-  wallBox(g,A,207.5,13,7,.25,3.6,'paint'); wallBox(g,A,207.5,25,7,.25,3.6,'paint');
-  const neon=[0x4dd2ff,0xff5a7a,0x7affc0,0xffd24d,0xb08aff,0x7affc0];
-  [[196,7.5,0],[196,19.5,1],[196,31.5,2],[204,7.5,3],[204,19.5,4],[204,31.5,5]].forEach(p=>{
-    const s=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),new THREE.MeshBasicMaterial({color:neon[p[2]],toneMapped:false}));
-    s.position.set(p[0]+(p[0]<200?.14:-.14),3.1,p[1]); s.rotation.y=p[0]<200?PI/2:-PI/2; g.add(s);
+  [[4,7,9],[16,19,21],[28,31,33],[40,43,45]].forEach(s=>{ shopFront(192,s[0],s[1],s[2]); shopFront(208,s[0],s[1],s[2]); });
+  [[186.5,14],[186.5,26],[186.5,38],[213.5,14],[213.5,26],[213.5,38]].forEach(p=>wallBox(g,A,p[0],p[1],11,.25,3.6,'paint'));
+  wallBox(g,A,181,26,.25,52,7,'paint'); wallBox(g,A,219,26,.25,52,7,'paint');
+  const neon=[0x4dd2ff,0xff5a7a,0x7affc0,0xffd24d,0xb08aff,0x7affc0,0x4dd2ff,0xff5a7a];
+  let ni=0;
+  [[192,8],[192,20],[192,32],[192,44],[208,8],[208,20],[208,32],[208,44]].forEach(p=>{
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.7),new THREE.MeshBasicMaterial({color:neon[ni++],toneMapped:false}));
+    s.position.set(p[0]+(p[0]<200?.16:-.16),3.2,p[1]); s.rotation.y=p[0]<200?PI/2:-PI/2; g.add(s);
   });
+  const signC=document.createElement('canvas'); signC.width=512; signC.height=96;
+  const sc2=signC.getContext('2d'); sc2.fillStyle='#06141c'; sc2.fillRect(0,0,512,96);
+  sc2.fillStyle='#4dd2ff'; sc2.font='bold 64px Arial'; sc2.textAlign='center'; sc2.shadowColor='#4dd2ff'; sc2.shadowBlur=22;
+  sc2.fillText('ТЦ «ВОЛНА»',256,70);
+  const signT=new THREE.CanvasTexture(signC);
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(14,2.6),new THREE.MeshBasicMaterial({map:signT,toneMapped:false}));
+  sign.position.set(200,5.6,.4); g.add(sign);
   const shM=smat(0x3a3f46,.7,.5), ctM=smat(0x4a3b2e,.85,.4);
-  [[193.5,5.5],[193.5,17.5],[193.5,29.5]].forEach(p=>mkBox(g,A,p[0],.55,p[1],2.4,1.1,1,ctM,{tall:true}));
-  [[206.5,5.5],[206.5,17.5],[206.5,29.5]].forEach(p=>mkBox(g,A,p[0],.55,p[1],2.4,1.1,1,ctM,{tall:true}));
-  [[190.8,6.5],[190.8,18.5],[190.8,30.5],[209.2,6.5],[209.2,18.5],[209.2,30.5]].forEach(p=>mkBox(g,A,p[0],.9,p[1],.8,1.8,2.4,shM,{tall:true}));
+  [[4],[16],[28],[40]].forEach(s0=>{
+    const z0=s0[0];
+    mkBox(g,A,185.5,.55,z0+2,3,1.1,1.1,ctM,{tall:true});
+    mkBox(g,A,215.5,.55,z0+2,3,1.1,1.1,ctM,{tall:true});
+    mkBox(g,A,182.6,.9,z0+4.5,.9,1.8,2.6,shM,{tall:true});
+    mkBox(g,A,182.6,.9,z0+6.9,.9,1.8,2.2,shM,{tall:true});
+    mkBox(g,A,217.4,.9,z0+4.5,.9,1.8,2.6,shM,{tall:true});
+    mkBox(g,A,217.4,.9,z0+6.9,.9,1.8,2.2,shM,{tall:true});
+  });
   const cm=smat(0x2a3038,.6,.5);
-  mkCloset(g,A,190.9,8.8,0,1.2,.9,2.4,cm,'ПРИМЕРОЧНАЯ');
-  mkCloset(g,A,209.1,8.8,0,1.2,.9,2.4,cm,'СКЛАД МАГАЗИНА');
-  mkCloset(g,A,190.9,20.8,0,1.2,.9,2.4,cm,'КАССА');
-  mkCloset(g,A,209.1,20.8,0,1.2,.9,2.4,cm,'ПРИМЕРОЧНАЯ');
-  mkCloset(g,A,190.9,32.8,0,1.2,.9,2.4,cm,'СКЛАД МАГАЗИНА');
-  mkCloset(g,A,209.1,32.8,0,1.2,.9,2.4,cm,'КАССА');
+  const lbl=['ПРИМЕРОЧНАЯ','СКЛАД','ПРИМЕРОЧНАЯ','СКЛАД'];
+  [[184,10.8],[184,22.8],[184,34.8],[184,46.8]].forEach((p,i)=>mkCloset(g,A,p[0],p[1],PI,1.3,.95,2.5,cm,lbl[i]));
+  [[216,10.8],[216,22.8],[216,34.8],[216,46.8]].forEach((p,i)=>mkCloset(g,A,p[0],p[1],PI,1.3,.95,2.5,cm,['КАССА','СКЛАД МАГАЗИНА','ПРИМЕРОЧНАЯ','КАССА'][i]));
   const plM=smat(0x24301e,.9), grM=smat(0x2e5a2a,.95);
-  [[196.4,14],[203.6,14],[196.4,28],[203.6,28]].forEach(p=>{
-    mkBox(g,A,p[0],.45,p[1],1,.9,1,plM,{tall:false});
-    const tr=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),grM); tr.position.set(p[0],1.15,p[1]); tr.scale.y=.8; g.add(tr);
+  [[194,14],[206,14],[194,40],[206,40],[194,52],[206,52]].forEach(p=>{
+    mkBox(g,A,p[0],.45,p[1],1.1,1,1.1,plM,{tall:false});
+    const tr=new THREE.Mesh(new THREE.SphereGeometry(.6,8,6),grM); tr.position.set(p[0],1.2,p[1]); tr.scale.y=.85; g.add(tr);
   });
-  [[196.9,21],[203.1,21]].forEach(p=>mkBox(g,A,p[0],.3,p[1],1.6,.6,.5,ctM,{tall:false}));
+  [[197.2,24],[202.8,24],[197.2,46],[202.8,46]].forEach(p=>mkBox(g,A,p[0],.3,p[1],1.8,.6,.6,ctM,{tall:false}));
   const fM=smat(0x2a3a44,.5,.6);
-  [[200,8],[200,34]].forEach(p=>{
-    const f=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.2,.5,16),fM); f.position.set(p[0],.25,p[1]); g.add(f);
-    const w=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.1,16),new THREE.MeshStandardMaterial({color:0x3a6a8a,transparent:true,opacity:.7,roughness:.1})); w.position.set(p[0],.52,p[1]); g.add(w);
-    addCol(A,p[0],p[1],2.4,2.4,true);
+  const fb=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.4,.7,20),fM); fb.position.set(200,.35,32); g.add(fb);
+  const fw=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,20),new THREE.MeshStandardMaterial({color:0x3a7a9a,transparent:true,opacity:.75,roughness:.1})); fw.position.set(200,.74,32); g.add(fw);
+  const st=new THREE.Mesh(new THREE.ConeGeometry(.7,2.6,10),smat(0x8a9aa8,.5,.6)); st.position.set(200,2.2,32); g.add(st);
+  const fg=new THREE.PointLight(0x6fd8ff,8,9,2); fg.position.set(200,2.4,32); g.add(fg);
+  addCol(A,200,32,6.8,6.8,true);
+  const foM=smat(0x3a2f22,.85,.4);
+  [[189,54],[191.5,58],[209,54],[211,58]].forEach(p=>mkBox(g,A,p[0],.4,p[1],1.8,.8,1.1,foM,{tall:true}));
+  mkBox(g,A,200,.6,50.5,6,1.2,1.2,foM,{tall:true});
+  const meM=smat(0x22262e,.6,.5);
+  const mez=new THREE.Mesh(new THREE.BoxGeometry(34,.35,10),meM); mez.position.set(200,4.3,58.6); g.add(mez);
+  [[184,54],[216,54],[184,63],[216,63],[200,54],[200,63]].forEach(p=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,4.3,8),meM); c.position.set(p[0],2.15,p[1]); g.add(c); });
+  [[192,58],[208,58]].forEach(p=>{
+    const es=new THREE.Mesh(new THREE.BoxGeometry(4,.4,11.5),smat(0x33383f,.6,.4)); es.position.set(p[0],2.15,p[1]); es.rotation.x=-.36; g.add(es);
+    addCol(A,p[0],p[1],4.4,10.5,true);
   });
-  a5.lights=[6,12,18,24,30,36].map(z=>{ const l=new THREE.PointLight(0xbfe2f2,15,16,2); l.position.set(200,4.6,z); g.add(l); return l; });
+  a5.lights=[6,14,22,38,46,54].map(z=>{ const l=new THREE.PointLight(0xbfe2f2,16,20,2); l.position.set(200,6.4,z); g.add(l); return l; });
   const fm=new THREE.MeshStandardMaterial({color:0x44ff88,emissive:0x22aa55,emissiveIntensity:.9});
-  a5.batt=[{x:193.5,z:9.5},{x:206.5,z:21.5},{x:200,z:37.5}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
+  a5.batt=[{x:200,z:10},{x:186,z:21.5},{x:214,z:33.5},{x:200,z:47}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
 }
 
 /* ===================== ТВАРИ (чёрная и белая) ===================== */
@@ -2538,8 +2560,8 @@ const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},cloc
 const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:203,z:31},
       patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2}],
       patrolSpd:1.9,chaseSpd:4.4,hear:1.25,sight:1.12};
-const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:38.5,yaw:PI},clock:22*60+10,spawn:{x:200,z:4},
-      patrol:[{x:197.5,z:5},{x:197.5,z:12},{x:197.5,z:19},{x:197.5,z:26},{x:197.5,z:33},{x:200,z:35.5},{x:202.5,z:33},{x:202.5,z:26},{x:202.5,z:19},{x:202.5,z:12},{x:202.5,z:5},{x:200,z:7}],
+const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:61.5,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
+      patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:8},{x:195.5,z:20},{x:186,z:20},{x:195.5,z:20},{x:195.5,z:32},{x:186,z:32},{x:195.5,z:32},{x:195.5,z:44},{x:186,z:44},{x:195.5,z:44},{x:195.5,z:52},{x:200,z:56},{x:204.5,z:52},{x:204.5,z:44},{x:214,z:44},{x:204.5,z:44},{x:204.5,z:32},{x:214,z:32},{x:204.5,z:32},{x:204.5,z:20},{x:214,z:20},{x:204.5,z:20},{x:204.5,z:8},{x:214,z:8},{x:204.5,z:8},{x:204.5,z:4},{x:200,z:4}],
       patrolSpd:1.6,chaseSpd:4.2,hear:1.2,sight:1.1};
 const LV = { 3:LV_TOWER };
 function startStealth(n){
@@ -2558,7 +2580,7 @@ function startStealth(n){
   }
   if(S.part===2) setupLab(); else setupAct3();
   refreshUI();
-  const lvName=(S.part===2)?(S.act===2?'ЗАБРОШЕННАЯ ЛАБОРАТОРИЯ':'ЛАБОРАТОРИЯ «ЦЕНТР»'):'ВЫШКА ЭФИРА';
+  const lvName=(S.part===2)?'ЛАБОРАТОРИЯ':'ВЫШКА ЭФИРА';
   actCard('АКТ '+['I','II','III'][S.act-1], lvName);
 }
 function startMall(){
@@ -2575,7 +2597,7 @@ function startMall(){
   addBatteries(a5.batt,'act5');
   refreshUI(); actCard('АКТ I','ЗАКРЫТЫЙ ТЦ');
   setTask('ПЕРЕСИДИ ДО ОТКРЫТИЯ: 04:00 · ПРЯЧЬСЯ В МАГАЗИНАХ');
-  say('ЗАКРЫТЫЙ ТЦ. Ты не успел выйти до закрытия... и ты здесь не один. БЕЛЫЙ БРАТ ходит между магазинов. Прячься в магазинах, сиди тихо — в 8 утра ТЦ откроют. Держись 4 минуты.',6.5);
+  say('ТЦ «ВОЛНА». Огромное здание, ты забежал внутрь за секунду до закрытия... и ты здесь не один. БЕЛЫЙ БРАТ обходит все магазины. Прячься в подсобках и за прилавками, сиди тихо — в 8 утра двери откроют. Держись 4 минуты.',6.5);
 }
 function finishMall(){
   if(S.phase==='dead') return;
@@ -3259,16 +3281,17 @@ function showEnd(kind,title,text,o={}){
 
 /* ===================== МЕНЮ / ПАУЗА ===================== */
 const PART_SUB={1:'ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ',2:'ЧАСТЬ 2 · БЕЛЫЙ БРАТ',3:'ЧАСТЬ 3 · ОБА БРАТА'};
+const ACT_NAMES={1:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']],2:[['АКТ I','ЗАКРЫТЫЙ ТЦ'],['АКТ II','ЛАБОРАТОРИЯ'],['АКТ III','ИСТОРИЯ']],3:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']]};
 function refreshActButtons(){
   for(let p=1;p<=3;p++){
     const pb=$('partBtn'+p), unlocked=p===1||(Save.prog[p-1]||0)>=3;
     pb.classList.toggle('locked',!unlocked); pb.classList.toggle('active',p===S.partSel);
   }
   const up=Save.prog[S.partSel]||0;
-  for(let i=1;i<=3;i++){ const b=$('actBtn'+i); b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
+  for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v5.2'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v5.3'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
