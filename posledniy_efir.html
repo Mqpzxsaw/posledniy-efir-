@@ -258,7 +258,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.1</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.2</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1795,6 +1795,7 @@ function doSkip(){
     done=true;
   }
   else if(curG==='act5'&&S.o&&S.o.mallT>1){ S.o.mallT=.4; done=true; }
+  else if(S.o&&typeof S.o.apt3T==='number'&&S.o.apt3T>1){ S.o.apt3T=.4; done=true; }
   else if(S.o&&typeof S.o.airT==='number'&&S.o.airT>1){ S.o.airT=.4; done=true; }
   else if(S.o&&typeof S.o.orn==='number'&&S.o.orn<6&&aptOrn){ aptOrn.userData.list.forEach(o=>{ if(!o.taken){ o.taken=true; o.m.visible=false; S.o.orn++; } }); setTask('ВЫХОДИ ЧЕРЕЗ ВХОДНУЮ ДВЕРЬ'); done=true; }
   else if((curG==='act3'||curG==='act4')&&S.o&&typeof S.o.gens==='number'&&S.o.gens<3){
@@ -2774,74 +2775,74 @@ const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4
 const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:61.5,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:8},{x:195.5,z:20},{x:186,z:20},{x:195.5,z:20},{x:195.5,z:32},{x:186,z:32},{x:195.5,z:32},{x:195.5,z:44},{x:186,z:44},{x:195.5,z:44},{x:195.5,z:52},{x:200,z:56},{x:204.5,z:52},{x:204.5,z:44},{x:214,z:44},{x:204.5,z:44},{x:204.5,z:32},{x:214,z:32},{x:204.5,z:32},{x:204.5,z:20},{x:214,z:20},{x:204.5,z:20},{x:204.5,z:8},{x:214,z:8},{x:204.5,z:8},{x:204.5,z:4},{x:200,z:4}],
       patrolSpd:1.6,chaseSpd:4.2,hear:1.2,sight:1.1};
-/* ===================== БОЛЬШАЯ КВАРТИРА (ЧАСТЬ 3 · АКТ II) ===================== */
+/* ===================== ДОМ №12: 3 ЭТАЖА (ЧАСТЬ 3 · АКТ II) =====================
+   Каждый этаж — та же квартира, что в акте I (одинаковые комнаты).
+   Этажи стоят рядом в пространстве (сдвиг 40 м), лестница = телепорт. */
 function buildApt3(){
   const g=GR.apt3=new THREE.Group(); scene.add(g);
   const A='apt3';
-  const floorM=tmat('floor',7,6,.65), ceilM=smat(0xd9d2bc,1);
+  for(let f=0;f<3;f++) buildApt3Floor(g,A,f*40,f);
+  // невидимые стены в «пустоте» между этажами (чтобы твари не гуляли между домами)
+  addCol(A,20,0,22,70,true); addCol(A,60,0,22,70,true);
+}
+function buildApt3Floor(g,A,ox,f){
+  const floorM=tmat('floor',3,3,.65);
   const dark=smat(0x25160e,.85), wood=smat(0x482a18,.85), fabric=smat(0x2a2230,1), fabric2=smat(0x3a2a2a,1);
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(30,24),floorM); fl.rotation.x=-PI/2; fl.receiveShadow=true; g.add(fl);
-  const cp=new THREE.Mesh(new THREE.PlaneGeometry(4,5),new THREE.MeshStandardMaterial({map:base('carpet'),roughness:1})); cp.rotation.x=-PI/2; cp.position.set(-9,.012,-5); cp.receiveShadow=true; g.add(cp);
-  const ce=new THREE.Mesh(new THREE.PlaneGeometry(30,24),ceilM); ce.rotation.x=PI/2; ce.position.y=3.2; g.add(ce);
-  wallBox(g,A,-15,0,.3,24,3.2,'wall'); wallBox(g,A,15,0,.3,24,3.2,'wall'); wallBox(g,A,0,-12,30,.3,3.2,'wall');
-  wallBox(g,A,-8.6,12,12.8,.3,3.2,'wall'); wallBox(g,A,8.6,12,12.8,.3,3.2,'wall');
-  // перегородки с проходами
-  wallBox(g,A,-3,-7,.3,10,3.2,'wall'); wallBox(g,A,-3,2,.3,4,3.2,'wall');
-  wallBox(g,A,3,-9.25,.3,5.5,3.2,'wall'); wallBox(g,A,3,-.75,.3,5.5,3.2,'wall');
-  wallBox(g,A,-11.5,4,7,.3,3.2,'wall'); wallBox(g,A,-4.5,4,3,.3,3.2,'wall');
-  wallBox(g,A,10,2,10,.3,3.2,'wall');
-  // окна
-  [[-14.83,-6,PI/2],[-14.83,8,PI/2],[14.83,-6,-PI/2],[-6,11.83,0],[9,11.83,PI]].forEach(p=>{
-    const w=new THREE.Mesh(new THREE.PlaneGeometry(2,1.5),new THREE.MeshBasicMaterial({color:0x1c3050,toneMapped:false}));
-    w.position.set(p[0],1.8,p[1]); w.rotation.y=p[2]; g.add(w);
-  });
-  // входная дверь
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(18,18),floorM); fl.rotation.x=-PI/2; fl.position.set(ox,.01*f,0); fl.receiveShadow=true; g.add(fl);
+  const cp=new THREE.Mesh(new THREE.PlaneGeometry(3.6,5.2),new THREE.MeshStandardMaterial({map:base('carpet'),roughness:1})); cp.rotation.x=-PI/2; cp.position.set(ox-4.6,.012,.8); cp.receiveShadow=true; g.add(cp);
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(18,18),smat(0xd9d2bc,1)); ce.rotation.x=PI/2; ce.position.set(ox,3.2,0); g.add(ce);
+  wallBox(g,A,ox-9,0,.2,18,3.2,'wall'); wallBox(g,A,ox+9,0,.2,18,3.2,'wall'); wallBox(g,A,ox,-9,18,.2,3.2,'wall');
+  wallBox(g,A,ox-5.1,9,7.8,.2,3.2,'wall'); wallBox(g,A,ox+5.1,9,7.8,.2,3.2,'wall');
+  wallBox(g,A,ox-3,-4,.15,9,3.2,'wall'); wallBox(g,A,ox+3,-6,.15,2,3.2,'wall'); wallBox(g,A,ox+3,4,.15,4,3.2,'wall');
   const door=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.4,.12),new THREE.MeshStandardMaterial({map:base('door'),roughness:.8}));
-  door.position.set(0,1.2,11.9); door.castShadow=true; g.add(door);
-  addCol(A,0,12,2.2,.3,true);
-  // гостиная (запад)
-  mkBox(g,A,-9,.25,-4,2.8,.5,1.1,fabric);
-  mkBox(g,A,-9,.75,-3.4,2.8,.9,.25,fabric);
-  mkBox(g,A,-12,.3,-3.1,.5,.6,.5,dark);
-  mkBox(g,A,-9,.3,-11,2.4,.6,.6,dark);
-  mkBox(g,A,-9,1.5,-11.4,2.75,1.75,.15,smat(0x07080a,.3),{col:false});
-  mkBox(g,A,-14.2,.9,-2,1,1.8,3.5,tmat('rack',1,1,.6),{tall:true});
-  // кухня (восток)
-  mkBox(g,A,13.5,.45,-4,1.2,.9,8,smat(0x6a6a62,.6));
-  mkBox(g,A,13.5,1.9,-4,.6,.8,8,smat(0x4a4a44,.7),{col:false});
-  mkBox(g,A,8,.4,-6,1.8,.8,1.1,wood);
-  mkBox(g,A,6.8,.25,-6,.45,.5,.45,wood); mkBox(g,A,9.2,.25,-6,.45,.5,.45,wood);
-  mkBox(g,A,12.6,.9,-1.2,1.1,1.8,1.1,smat(0xc8c8c4,.4,.2));
-  // спальня СЗ
-  mkBox(g,A,-12,.3,7,2.2,.5,3,fabric2); mkBox(g,A,-12,.65,8.6,2.2,.5,.3,fabric2);
-  // спальня СВ
-  mkBox(g,A,11,.4,5,2.4,.6,1.2,wood);
-  mkBox(g,A,14.2,.9,10.5,1,1.8,2.2,tmat('rack',1,1,.6),{tall:true});
-  // прихожая
-  mkBox(g,A,2.2,.45,8,.8,.9,1.1,smat(0x2e3a34,.7,.4),{col:false});
-  // шкафы-укрытия
-  mkCloset(g,A,-13.8,-2,PI/2,1.4,1.2,2.6,dark,'ШКАФ');
-  mkCloset(g,A,-5.2,10.2,0,1.4,1.2,2.6,dark,'ШКАФ');
-  mkCloset(g,A,6.2,10.2,0,1.4,1.2,2.6,dark,'ШКАФ');
-  mkCloset(g,A,13.9,-11,0,1.4,1.2,2.6,wood,'КЛАДОВКА');
-  // ёлка
-  nyTree(g,A,-11.5,-8,1.3);
-  // свет
-  const la=new THREE.PointLight(0xff9944,20,13,2); la.position.set(-9,2.7,-4); g.add(la);
-  const lb=new THREE.PointLight(0xff9944,16,11,2); lb.position.set(9,2.7,-5); g.add(lb);
-  const lc=new THREE.PointLight(0xff9944,16,11,2); lc.position.set(0,2.7,3); g.add(lc);
-  const ld=new THREE.PointLight(0xffa050,12,9,2); ld.position.set(-9,2.7,8); g.add(ld);
-  const le=new THREE.PointLight(0xffa050,12,9,2); le.position.set(9,2.7,7); g.add(le);
-  const ln=new THREE.PointLight(0x1a2a4a,5,6,2); ln.position.set(0,1.2,11); g.add(ln);
+  door.position.set(ox,1.2,9); g.add(door);
+  addCol(A,ox,9,2.2,.3,true);
+  mkBox(g,A,ox+5,.25,-3.0,2.8,.5,1.1,fabric);
+  mkBox(g,A,ox+5,.75,-2.4,2.8,.9,.25,fabric);
+  mkBox(g,A,ox+3.5,.3,-3.1,.5,.6,.5,dark);
+  mkBox(g,A,ox+5,.3,-7.6,2.4,.6,.6,dark);
+  mkBox(g,A,ox+5,1.5,-7.6,2.75,1.75,.15,smat(0x07080a,.3),{col:false});
+  mkBox(g,A,ox-5,.4,3,3,.7,1.2,fabric2); mkBox(g,A,ox-5,.8,3.7,3,.8,.25,fabric2);
+  mkBox(g,A,ox-5,.2,-.5,1.6,.4,1,wood);
+  mkBox(g,A,ox-6,1,-8.7,2.6,2,.4,wood);
+  mkBox(g,A,ox+8.3,.45,4,1.2,.9,5,smat(0x6a6a62,.6));
+  mkBox(g,A,ox+8.3,1.9,4,.6,.8,5,smat(0x4a4a44,.7),{col:false});
+  mkBox(g,A,ox+5.2,.4,5.2,1.6,.8,1,wood);
+  mkBox(g,A,ox+4.1,.25,5.2,.45,.5,.45,wood); mkBox(g,A,ox+6.3,.25,5.2,.45,.5,.45,wood);
+  mkBox(g,A,ox-6.8,.3,6.2,2.2,.5,2.6,fabric2);
+  mkBox(g,A,ox-6.8,.65,7.6,2.2,.35,.3,wood);
+  mkBox(g,A,ox-5.2,.3,7.6,.5,.6,.5,wood);
+  if(f!==2) mkBox(g,A,ox+7.2,.3,-7.6,2.2,.5,1.6,fabric2);
+  if(f!==0) mkBox(g,A,ox-7.5,1.3,-3,1.4,2.6,1.4,dark);
+  if(f!==1) mkBox(g,A,ox+7.5,1.3,-7.5,1.4,2.6,1.4,dark);
+  const win=new THREE.Mesh(new THREE.PlaneGeometry(2,1.5),new THREE.MeshBasicMaterial({color:0x1c3050,toneMapped:false}));
+  win.position.set(ox-8.88,1.8,1); win.rotation.y=PI/2; g.add(win);
+  nyTree(g,A,ox,0,1);
+  const l1=new THREE.PointLight(0xff9944,16,11,2); l1.position.set(ox-4,2.7,2); g.add(l1);
+  const l2=new THREE.PointLight(0xff9944,12,9,2); l2.position.set(ox+6,2.7,4); g.add(l2);
+  const l3=new THREE.PointLight(0xff9944,10,9,2); l3.position.set(ox,2.7,-4); g.add(l3);
+  for(let i=0;i<6;i++) mkBox(g,A,ox+7.9,.12+i*.28,8.5-i*.3,1.4,.24,.35,wood,{col:false});
+  // 3 реальные нычки: 2 шкафа + 1 кровать
+  if(f===0) mkCloset(g,A,ox-7.5,-3,0,1.4,1.4,2.6,dark,'ШКАФ');
+  if(f===1) mkCloset(g,A,ox+7.5,-7.5,0,1.4,1.4,2.6,dark,'ШКАФ');
+  if(f===2) SPOTS.apt3.push({g:'apt3',label:'ПОД КРОВАТЬ',cx:ox-6.8,cz:6.2,yaw:PI,
+    enter:{x:ox-5.1,z:6.2},inside:{x:ox-6.8,z:6.2,y:.5}});
 }
 
 const LV = { 3:LV_TOWER };
 const LV_AIR={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:23*60+55,spawn:{x:194,z:31},
   patrol:[{x:200,z:4},{x:205,z:8},{x:205,z:14},{x:200,z:18},{x:195,z:14},{x:195,z:8},{x:200,z:12},{x:205,z:21},{x:205,z:28},{x:200,z:24},{x:195,z:21},{x:195,z:28},{x:200,z:31},{x:196,z:10},{x:204,z:24}],
   patrolSpd:2.4,chaseSpd:5.1,hear:1.5,sight:1.25};
-const LV_APT3={g:'apt3',env:'apt',amb:'apt',start:{x:0,z:9.5,yaw:PI},clock:23*60+30,spawn:{x:-9,z:-4},
-  patrol:[{x:-9,z:-4},{x:-12,z:-9},{x:-5,z:-1},{x:0,z:0},{x:0,z:-5},{x:9,z:-6},{x:13,z:-2},{x:0,z:7},{x:-9,z:8},{x:9,z:7}],
+const LV_APT3={g:'apt3',env:'apt',amb:'apt',start:{x:0,z:7,yaw:PI},clock:23*60+30,
+  patrolF:[
+    [{x:-9,z:-4},{x:-6,z:-8},{x:-4,z:1.5},{x:0,z:0},{x:0,z:-6},{x:5,z:-1},{x:7,z:1},{x:5,z:4.2},{x:7.5,z:6.8},{x:0,z:7}],
+    [{x:31,z:-4},{x:34,z:-8},{x:36,z:1.5},{x:40,z:0},{x:40,z:-6},{x:45,z:-1},{x:47,z:1},{x:45,z:4.2},{x:47.5,z:6.8},{x:40,z:7}],
+    [{x:71,z:-4},{x:74,z:-8},{x:76,z:1.5},{x:80,z:0},{x:80,z:-6},{x:85,z:-1},{x:87,z:1},{x:85,z:4.2},{x:87.5,z:6.8},{x:80,z:7}]
+  ],
   patrolSpd:1.1,chaseSpd:3.5,hear:.6,sight:.6};
+const apt3Floor=x=>clamp(Math.round(x/40),0,2);
+Object.defineProperty(LV_APT3,'patrol',{get(){ return this.patrolF[apt3Floor(M.x)]; }});
+Object.defineProperty(LV_APT3,'patrolW',{get(){ return this.patrolF[apt3Floor(W.x)].slice().reverse(); }});
 
 /* ---------- ЧАСТЬ 3 · АКТ I: ОБОРОНА ЭФИРА ---------- */
 function startAirDefense(){
@@ -2874,7 +2875,9 @@ function buildOrnaments(){
   if(!aptOrn){ aptOrn=new THREE.Group(); }
   aptOrn.parent&&aptOrn.parent.remove(aptOrn);
   GR.apt3.add(aptOrn);
-  aptOrn.userData.pts=[[-13.5,-10.5],[-6.5,-11],[13.6,-9.8],[1.4,-11],[-13.5,10.5],[13.5,10.5]];
+  const per=[[[-6.5,-8.2],[5.5,-5.5]],[[-4,4.6],[8.3,1]],[[-4.4,7.8],[0,-7.8]]];
+  const pts=[]; per.forEach((arr,f)=>arr.forEach(p=>pts.push([p[0]+f*40,p[1]])));
+  aptOrn.userData.pts=pts;
   aptOrn.children.slice().forEach(m=>aptOrn.remove(m));
   aptOrn.userData.list=[];
   const cols=[0xff3050,0x30ff80,0x40a0ff,0xffd030,0xff60c0,0x30e0ff];
@@ -2884,30 +2887,39 @@ function buildOrnaments(){
     aptOrn.userData.list.push({m,x:p[0],z:p[1],taken:false});
   });
 }
+function goFloor(t){
+  blink(); P.x=t*40+7.6; P.z=7.8; Sound.woodStep(1); Sound.creak();
+  say('ЭТАЖ '+(t+1),1.4);
+}
 function startApt3(){
   resetCommon(); curG='apt3'; showLevel('apt3'); setEnv('apt'); Sound.setAmbience('apt');
   const L=LV[2]; S.clockMin=L.clock; S.phase='play'; P.flashlight=false; $('flashBtn').classList.remove('active');
   P.x=L.start.x; P.z=L.start.z; P.y=1.65; P.yaw=L.start.yaw; P.pitch=0;
   buildOrnaments();
   setupSpots('apt3');
-  if(!L.nav) buildNav(L);
-  S.o={orn:0,ornMax:6};
+  if(!L.nav){
+    const all=[].concat(L.patrolF[0],L.patrolF[1],L.patrolF[2]);
+    const tmp={patrol:all}; buildNav(tmp); L.nav=tmp.nav;
+  }
+  S.o={orn:0,ornMax:6,apt3T:70};
+  for(let f=0;f<3;f++){
+    const ox=f*40;
+    if(f<2) INT.push({g:'apt3',x:ox+5.9,z:8.4,r:1.3,label:'ЛЕСТНИЦА: ЭТАЖ ВЫШЕ',enabled:()=>!P.hidden,use(){ goFloor(f+1); }});
+    if(f>0) INT.push({g:'apt3',x:ox+7.9,z:8.4,r:1.3,label:'ЛЕСТНИЦА: ЭТАЖ НИЖЕ',enabled:()=>!P.hidden,use(){ goFloor(f-1); }});
+  }
   aptOrn.userData.list.forEach(o=>INT.push({g:'apt3',x:o.x,z:o.z,r:1.5,label:'ВЗЯТЬ ЁЛОЧНЫЙ ШАР',enabled:()=>!o.taken,
     use(){ o.taken=true; o.m.visible=false; S.o.orn++; Sound.pickup(); P.shake=.1;
       M.grace=Math.max(M.grace||0,2.5); W.grace=Math.max(W.grace||0,2.5);
       if(M.state==='chase'){ M.state='search'; M.stateT=5; M.alert=.4; M.lx=o.x; M.lz=o.z; }
       if(W.state==='chase'){ W.state='investigate'; W.tx=o.x; W.tz=o.z; W.alert=0; }
-      if(S.o.orn>=6){ setTask('ВЫХОДИ ЧЕРЕЗ ВХОДНУЮ ДВЕРЬ'); say('ВСЁ! К ДВЕРИ!',2); Sound.powerUp(); }
-      else { setTask('СОБЕРИ ШАРЫ: '+S.o.orn+' / 6 · ПРЯЧЬСЯ В ШКАФАХ'); say('ШАР '+S.o.orn+' / 6',1.6); }
+      if(S.o.orn>=6){ setTask('ВНИЗ ПО ЛЕСТНИЦЕ И К ДВЕРИ ПОДЪЕЗДА'); say('ВСЁ! К ВЫХОДУ!',2); Sound.powerUp(); }
+      else { setTask('СОБЕРИ ШАРЫ: '+S.o.orn+' / 6 · НЫЧКИ: 2 ШКАФА И КРОВАТЬ НА 3 ЭТАЖЕ'); say('ШАР '+S.o.orn+' / 6',1.6); }
     }}));
-  INT.push({g:'apt3',x:0,z:11.2,r:2.2,label:'ВЫЙТИ ИЗ КВАРТИРЫ',enabled:()=>S.o.orn>=6,use(){ finishApt3(); }});
-  M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.wp=0; M.alert=0; M.grace=5;
-  M.group.visible=true; M.group.position.set(M.x,0,M.z);
-  W.x=9; W.z=-6; W.yaw=PI; W.state='patrol'; W.wp=5; W.alert=0; W.grace=7; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
-  W.group.visible=true; W.group.position.set(W.x,0,W.z);
+  INT.push({g:'apt3',x:0,z:8.2,r:2.0,label:'ВЫЙТИ ИЗ ПОДЪЕЗДА',enabled:()=>S.o.orn>=6&&!P.hidden,use(){ finishApt3(); }});
+  M.group.visible=false; W.group.visible=false;
   refreshUI(); actCard('АКТ II','КВАРТИРА 12');
-  setTask('СОБЕРИ ЁЛОЧНЫЕ ШАРЫ: 0 / 6 · ПРЯЧЬСЯ В ШКАФАХ');
-  say('Квартира №12 — теперь ты видишь, какая она большая. Гостиная, кухня, две спальни, длинный коридор. ОБА брата бродят внутри, но в тесноте видят только вблизи: приседай и гаси свет. Собери 6 ёлочных шаров и уходи через дверь.',7);
+  setTask('ОНИ ВОЙДУТ ЧЕРЕЗ 70 СЕК · СПРЯЧЬСЯ!');
+  say('Твой подъезд. Твоя квартира — три этажа, и на каждом всё как у тебя дома. Они уже вошли в подъезд: 70 секунд, чтобы спрятаться. Нычки — два шкафа и кровать на 3 этаже. Собери 6 ёлочных шаров и уходи. Ёлочка в центре — как положено.',8);
 }
 function finishApt3(){
   if(S.phase==='dead') return;
@@ -3035,6 +3047,35 @@ function updateRadio(dt){
   if(diff<.07){ S.radioOk+=dt; if(S.radioOk>1.4){ if(S.part===2&&S.act===2) finishLab2(); else startStoryFinale(); } } else S.radioOk=0;
 }
 function levelUpdate(dt){
+  if(S.o&&typeof S.o.apt3T==='number'){
+    if(S.o.apt3T>0){
+      S.o.apt3T-=dt;
+      setTask('ОНИ ВОЙДУТ ЧЕРЕЗ: '+Math.ceil(Math.max(0,S.o.apt3T))+' СЕК · СПРЯЧЬСЯ!');
+      if(S.o.apt3T<=0){
+        M.group.visible=true; M.x=0; M.z=-6; M.yaw=PI; M.state='patrol'; M.wp=0; M.alert=0; M.grace=2; M.moving=false; M.group.position.set(M.x,0,M.z);
+        W.group.visible=true; W.x=40; W.z=-6; W.yaw=PI; W.state='patrol'; W.wp=0; W.alert=0; W.grace=4; W.moving=false; W.group.position.set(W.x,0,W.z);
+        setTask('СОБЕРИ ШАРЫ: '+S.o.orn+' / 6');
+        say('ДВЕРЬ ПОДЪЕЗДА ОТКРЫЛАСЬ. ОНИ ВНУТРИ.',3);
+        Sound.stinger(); Sound.growl(1.6,1); P.shake=.4;
+      }
+      return;
+    }
+    const pf=apt3Floor(P.x);
+    [[M,3.5],[W,5.5]].forEach(([E,delay])=>{
+      if(!E.group.visible||S.phase!=='play') return;
+      if(apt3Floor(E.x)!==pf){
+        if(E.state==='chase'){ E.x=pf*40+7.6; E.z=7; E.lx=P.x; E.lz=P.z; E.group.position.set(E.x,0,E.z); Sound.monsterStep(.8); say('ШАГИ НА ЛЕСТНИЦЕ!',1.6); }
+        else{
+          E.followT=(E.followT||0)+dt;
+          if(E.followT>delay){
+            E.followT=0; E.x=pf*40+7.6; E.z=7; E.state='patrol'; E.alert=Math.max(E.alert,.2);
+            E.group.position.set(E.x,0,E.z); Sound.creak(); say('ШАГИ НА ЛЕСТНИЦЕ...',1.6);
+          }
+        }
+      } else E.followT=0;
+    });
+    return;
+  }
   if(S.o&&typeof S.o.airT==='number'){
     if(S.o.airT>0){
       S.o.airT-=dt;
@@ -3383,6 +3424,7 @@ function startMonsterChase(){
 }
 function stealthMonster(dt){
   if(D().noMonster){ M.group.visible=false; S.fear=0; return; }
+  if(S.o&&S.o.apt3T>0){ M.group.visible=false; return; }
   const L=LV[S.act], DS=D().spd;
   M.group.visible=true;
   if(M.grace>0) M.grace-=dt;
@@ -3498,6 +3540,7 @@ function stealthMonster(dt){
 
 /* ----- белый брат: охота в акте III ----- */
 function stealthWhite(dt){
+  if(S.o&&S.o.apt3T>0){ W.group.visible=false; return; }
   const L=LV[S.act], DS=D().spd;
   W.group.visible=true;
   if(W.grace===undefined) W.grace=0;
@@ -3698,7 +3741,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.1'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.2'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
