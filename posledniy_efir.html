@@ -126,6 +126,14 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 #camBtns button.active{background:linear-gradient(180deg,#1d6a40,#0d3a22);border-color:#4dff9a;color:#fff}
 #camExit{position:absolute;bottom:70px;right:14px;pointer-events:auto;padding:10px 16px;font-size:11px;margin:0;background:rgba(60,16,16,.9);border-color:#7a2932;color:#ff8a92}
 @keyframes camJit{0%{transform:translateY(0)}50%{transform:translateY(1px)}100%{transform:translateY(0)}}
+/* ---------- Панель офиса (FNAF) ---------- */
+#officeUI{position:fixed;left:0;right:0;bottom:0;z-index:14;pointer-events:none;font-family:'JetBrains Mono',monospace}
+#pwrWrap{position:absolute;top:-78px;left:14px;display:flex;flex-direction:column;gap:3px;text-shadow:0 1px 4px #000}
+#pwrTxt{font-size:13px;letter-spacing:1px;color:#e5c453;font-weight:700}
+#pwrBars{font-size:14px;color:#4dff9a;letter-spacing:3px}
+#officeBtns{position:relative;display:flex;justify-content:center;gap:6px;padding:10px;pointer-events:auto;flex-wrap:wrap}
+#officeBtns button{pointer-events:auto;padding:12px 14px;font-size:11px;margin:0;min-width:76px;background:rgba(14,16,24,.88);border-color:#3a2a30}
+#officeBtns button.active{background:linear-gradient(180deg,#a02532,#6a1520);border-color:#ff4d5e;color:#fff}
 @media(max-width:700px){
   #menu{grid-template-columns:112px 1fr}
   .actBtn{font-size:10px;padding:12px 8px;letter-spacing:0}
@@ -225,11 +233,23 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
   <button id="camExit">✕ ВЫЙТИ</button>
   <div id="camBtns">
     <button id="camB1" class="active">1 ЗАЛ</button>
-    <button id="camB2">2 ДВЕРЬ</button>
-    <button id="camB3">3 ЗАП.КРЫЛО</button>
-    <button id="camB4">4 ВОСТ.КРЫЛО</button>
-    <button id="camB5">5 ЮГ</button>
+    <button id="camB2">2 ЗАП.КОРИДОР</button>
+    <button id="camB3">3 ВОСТ.КОРИДОР</button>
+    <button id="camB4">4 ЗАП.КРЫЛО</button>
+    <button id="camB5">5 ВОСТ.КРЫЛО</button>
     <button id="camB6">6 ВХОД</button>
+  </div>
+</div>
+
+<!-- ПАНЕЛЬ ОФИСА -->
+<div id="officeUI" class="hidden">
+  <div id="pwrWrap"><span id="pwrTxt">ЭНЕРГИЯ: 100%</span><span id="pwrBars">▮</span></div>
+  <div id="officeBtns">
+    <button id="obDoorL">◀ ДВЕРЬ</button>
+    <button id="obLightL">◀ СВЕТ</button>
+    <button id="obCams">📹 КАМЕРЫ</button>
+    <button id="obLightR">СВЕТ ▶</button>
+    <button id="obDoorR">ДВЕРЬ ▶</button>
   </div>
 </div>
 
@@ -1316,12 +1336,14 @@ function actCard(num,name,white){
   actCard._t2=setTimeout(()=>{ c.classList.add('hidden'); c.classList.add('off'); },2700);
 }
 const PLAYSET = new Set(['hide1','breaking','search1','after1','wave','chase','play','a2intro','a2night','a2m','cams']);
-const WALKSET = new Set(['hide1','breaking','search1','after1','wave','play','a2night','a2m']);
+const WALKSET = new Set(['hide1','breaking','search1','after1','wave','play','a2night']);
 function refreshUI(){
   const playing = PLAYSET.has(S.phase), chase = S.phase==='chase';
+  const office = S.phase==='a2m'||S.phase==='cams';
   $('hud').classList.toggle('hidden',!playing);
   $('pauseBtn').classList.toggle('hidden',!playing);
-  $('controls').classList.toggle('hidden',!(playing&&Settings.touchUI));
+  $('controls').classList.toggle('hidden',!(playing&&Settings.touchUI&&!office));
+  $('officeUI').classList.toggle('hidden',!(playing&&office));
   const show=(id,v)=>{ $(id).style.display=v?'flex':'none'; };
   show('jumpBtn',chase);
   show('flashBtn',playing&&!chase);
@@ -1341,13 +1363,17 @@ function updateHud(dt){
   $('noiseBar').style.width=clamp(P.noise/11*100,0,100)+'%';
   const dn=$('danger');
   if(S.act===2&&(S.phase==='a2m'||S.phase==='cams')){
+    const O=S.o;
     let txt='ТИХО...',col='#6a7280';
-    const hunter=[M,W].find(E=>E.state==='hunt'||E.state==='atdoor'||E.state==='enter');
-    if(hunter){
-      if(hunter.state==='enter'){ txt='⚠ ОНО В ОФИСЕ!'; col='#ff2233'; }
-      else if(hunter.state==='atdoor'){ txt=a2m.doorCol.on?'ДЕРЖИ ДВЕРЬ ЗАКРЫТОЙ':'⚠ У ДВЕРИ! ЗАКРОЙ [E]!'; col='#ff2233'; }
-      else { txt='ОНО ИДЁТ К ДВЕРИ...'; col='#ffaa33'; }
-    } else if(S.o.power<25){ txt='МАЛО ПИТАНИЯ: '+Math.round(S.o.power)+'%'; col='#ff8833'; }
+    const atDoor=[M,W].find(E=>E.state==='atdoor'||E.state==='enter');
+    const approaching=[M,W].some(E=>E.state==='walk'&&E.pi>=4);
+    if(atDoor){
+      if(atDoor.state==='enter'){ txt='⚠ ОНО ВОШЛО!'; col='#ff2233'; }
+      else { txt=(atDoor.side==='L'?'◀ ':'▶ ')+(atDoor===M?'ЧЁРНАЯ':'БЕЛАЯ')+' У ДВЕРИ!'; col='#ff2233'; }
+    }
+    else if(approaching){ txt='КТО-ТО БЛИЗКО...'; col='#ffaa33'; }
+    else if(O.powerOut){ txt='ЭНЕРГИЯ КОНЧИЛАСЬ'; col='#ff2233'; }
+    else if(O.power<20){ txt='МАЛО ЭНЕРГИИ: '+Math.round(O.power)+'%'; col='#ff8833'; }
     else if(S.phase==='cams'){ txt='ПРОСМОТР КАМЕР'; col='#4dff9a'; }
     dn.textContent=txt; dn.style.color=col;
     return;
@@ -1442,7 +1468,7 @@ function resetCommon(){
   M.group.visible=false; W.group.visible=false; releaseInteract();
   S.fear=0; S.paused=false; S.radio=false; S.deadT=0; S.creakT=12; S.throwCd=0;
   $('radioModal').classList.add('hidden'); Sound.radioStop();
-  $('camsUI').classList.add('hidden');
+  $('camsUI').classList.add('hidden'); $('officeUI').classList.add('hidden');
   $('pause').classList.add('hidden'); $('end').classList.add('hidden'); $('menu').classList.add('hidden');
   $('scareText').style.display='none'; $('hurt').style.opacity=0; $('timer').style.display='none'; $('peephole').classList.add('hidden');
   $('phoneFrame').style.display='none'; $('phoneFrame').querySelector('.pf-rec').style.display='block'; $('phoneFrame').querySelector('.pf-dead').style.display='none';
@@ -1873,72 +1899,127 @@ function finishAct2(){
 
 /* ===================== АКТ II: ОСОБНЯК (КОМНАТА ОХРАНЫ + КАМЕРЫ) ===================== */
 let a2m={};
-const A2M_WPS=[{x:194,z:12},{x:206,z:12},{x:194,z:19},{x:206,z:19},{x:194,z:27},{x:206,z:27},{x:200,z:24},{x:200,z:31},{x:191,z:16},{x:209,z:16}];
-const CAM_NAMES=['ЗАЛ','ДВЕРЬ ОФИСА','ЗАПАДНОЕ КРЫЛО','ВОСТОЧНОЕ КРЫЛО','ЮГ ЗАЛА','ВХОД'];
+const A2M_WPS=[{x:194.5,z:14},{x:205.5,z:14},{x:194.5,z:27},{x:205.5,z:27},{x:200,z:24},{x:200,z:31},{x:191,z:20},{x:209,z:20}];
+const A2M_PATH_W=[{x:194,z:30},{x:194,z:24},{x:194,z:17},{x:194,z:12},{x:194,z:8.5},{x:194.6,z:5},{x:196.1,z:3.6}];
+const A2M_PATH_E=[{x:206,z:30},{x:206,z:24},{x:206,z:17},{x:206,z:12},{x:206,z:8.5},{x:205.4,z:5},{x:203.9,z:3.6}];
+const CAM_NAMES=['ЗАЛ','ЗАПАДНЫЙ КОРИДОР','ВОСТОЧНЫЙ КОРИДОР','ЗАПАДНОЕ КРЫЛО','ВОСТОЧНОЕ КРЫЛО','ВХОД'];
+const A2M_NIGHTS={
+  1:{black:false,white:false,wait:[3,6],  doorWait:[4,6],  spd:1.4},
+  2:{black:true, white:false,wait:[3.5,6.5],doorWait:[4,6],  spd:1.7},
+  3:{black:true, white:false,wait:[2.6,5], doorWait:[3.4,5],spd:2.0},
+  4:{black:true, white:true, wait:[3.2,6], doorWait:[3.8,5.5],spd:1.9},
+  5:{black:true, white:true, wait:[2.4,4.4],doorWait:[3,4.4],spd:2.3}
+};
+const A2M_NIGHT_TEXT=[
+  'Первая ночь. Пока тихо — просто осмотрись.',
+  'Вторая ночь. Камеры поймали чёрную тварь. Она активна.',
+  'Третья ночь. Чёрная стала быстрее. Экономь энергию.',
+  'Четвёртая ночь. Проснулась и белая. Две двери — два фронта.',
+  'Пятая ночь. Обе голодны. Продержись до 6 утра.'
+];
+const A2M_TASKS=[
+  'ОСВОЙСЯ: КАМЕРЫ [C], ДВЕРИ [A/D], СВЕТ [Q/E]',
+  'ЧЁРНАЯ АКТИВНА: СЛЕДИ ЗА КАМЕРАМИ, ЗАКРЫВАЙ ДВЕРИ',
+  'ОНА БЫСТРЕЕ: ЭКОНОМЬ ЭНЕРГИЮ',
+  'БЕЛАЯ ТОЖЕ ВЫШЛА: ДВЕ ДВЕРИ — ДВА ФРОНТА',
+  'ПОСЛЕДНЯЯ НОЧЬ: ПРОДЕРЖАТЬСЯ ДО 6 УТРА'
+];
+function a2mParams(){ return A2M_NIGHTS[S.o.night]||A2M_NIGHTS[5]; }
 function buildMansion(){
   const g=GR.act2, A='act2';
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(26,40),tmat('tile',13,20,.6)); fl.rotation.x=-PI/2; fl.position.set(200,0,18); fl.receiveShadow=true; g.add(fl);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(26,40),smat(0x1c1812,1)); ce.rotation.x=PI/2; ce.position.set(200,3.6,18); g.add(ce);
   wallBox(g,A,187,18,.3,40,3.6,'paint'); wallBox(g,A,213,18,.3,40,3.6,'paint');
   wallBox(g,A,200,-1,26.6,.3,3.6,'paint'); wallBox(g,A,200,37,26.6,.3,3.6,'paint');
-  wallBox(g,A,197,3.5,.3,7,3.6,'paint');
-  wallBox(g,A,203,3.5,.3,7,3.6,'paint');
-  wallBox(g,A,197.9,7,1.8,.3,3.6,'paint');
-  wallBox(g,A,202.1,7,1.8,.3,3.6,'paint');
-  mkBox(g,A,200,3.3,7,2.4,.7,.3,tmat('paint',1,.2),{col:false,tall:true});
-  [[194,13],[206,13],[194,25],[206,25]].forEach(p=>{ mkBox(g,A,p[0],1.7,p[1],.9,3.4,.9,tmat('concrete',1,3,.85)); });
+  wallBox(g,A,197,1.4,.3,2.8,3.6,'paint'); wallBox(g,A,197,5.7,.3,2.6,3.6,'paint');
+  wallBox(g,A,203,1.4,.3,2.8,3.6,'paint'); wallBox(g,A,203,5.7,.3,2.6,3.6,'paint');
+  wallBox(g,A,200,7,6.4,.3,3.6,'paint');
+  wallBox(g,A,191,7.8,.3,8.4,3.6,'paint'); wallBox(g,A,209,7.8,.3,8.4,3.6,'paint');
+  [[192.5,14],[207.5,14],[192.5,25],[207.5,25]].forEach(p=>{ mkBox(g,A,p[0],1.7,p[1],.9,3.4,.9,tmat('concrete',1,3,.85)); });
   const woodM=smat(0x3a281a,.8), redM=smat(0x4a1620,.7);
-  mkBox(g,A,194.5,.3,17,3,.6,1.4,woodM);
-  mkBox(g,A,205.5,.35,29,2.6,.7,1.2,woodM);
+  mkBox(g,A,192,.3,18,2.6,.6,1.2,woodM);
+  mkBox(g,A,208,.35,28,2.6,.7,1.2,woodM);
   mkBox(g,A,200,1.6,36.7,1.6,3.2,.2,tmat('door',1,2,.85),{col:false});
-  [[193,20],[207,20]].forEach(p=>{ mkBox(g,A,p[0],1.7,p[1],.1,2.2,1.4,redM,{col:false}); });
+  [[192.6,21],[207.4,21]].forEach(p=>{ mkBox(g,A,p[0],1.7,p[1],.1,2.2,1.4,redM,{col:false}); });
   const deskM=smat(0x23262c,.5,.5);
-  mkBox(g,A,200,.55,2.6,3.4,1.1,1.3,deskM);
+  mkBox(g,A,200,.55,4.6,3.4,1.1,1.2,deskM);
   const scrM=new THREE.MeshBasicMaterial({color:0x1d4d38,toneMapped:false});
-  [[199.1,1.75],[200.9,1.75]].forEach(p=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.72),scrM); m.position.set(p[0],p[1],2.15); g.add(m); });
-  a2m.consLight=new THREE.PointLight(0x3fae7f,5,6,2); a2m.consLight.position.set(200,1.9,2.8); g.add(a2m.consLight);
-  a2m.door=new THREE.Mesh(new THREE.BoxGeometry(2.4,3.1,.16),new THREE.MeshStandardMaterial({map:base('door'),roughness:.8}));
-  a2m.door.position.set(200,4.35,7); g.add(a2m.door);
-  a2m.doorCol=addCol(A,200,7,2.4,.4,true);
-  a2m.doorLamp=new THREE.PointLight(0xff2020,0,7,2); a2m.doorLamp.position.set(200,3,8.4); g.add(a2m.doorLamp);
-  a2m.lights=[11,20,29].map(z=>{ const l=new THREE.PointLight(0xffc890,11,15,2); l.position.set(200,3.2,z); g.add(l); return l; });
-  a2m.officeLight=new THREE.PointLight(0xffd9a0,9,9,2); a2m.officeLight.position.set(200,3.1,3.6); g.add(a2m.officeLight);
-  const fm=new THREE.MeshStandardMaterial({color:0x44ff88,emissive:0x22aa55,emissiveIntensity:.9});
-  a2m.batt=[{x:198.2,z:4.6},{x:201.8,z:5.2}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm); m.position.set(p.x,.9,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
+  [[199.1,1.75],[200.9,1.75]].forEach(p=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.72),scrM); m.position.set(p[0],p[1],4.05); m.rotation.y=PI; g.add(m); });
+  a2m.consLight=new THREE.PointLight(0x3fae7f,4,5,2); a2m.consLight.position.set(200,1.9,4.4); g.add(a2m.consLight);
+  const doorMat=new THREE.MeshStandardMaterial({map:base('door'),roughness:.8});
+  a2m.doorL=new THREE.Mesh(new THREE.BoxGeometry(.16,3.1,1.7),doorMat); a2m.doorL.position.set(197,4.7,3.6); g.add(a2m.doorL);
+  a2m.doorR=new THREE.Mesh(new THREE.BoxGeometry(.16,3.1,1.7),doorMat.clone()); a2m.doorR.position.set(203,4.7,3.6); g.add(a2m.doorR);
+  a2m.doorColL=addCol(A,197,3.6,.6,1.8,true);
+  a2m.doorColR=addCol(A,203,3.6,.6,1.8,true);
+  a2m.lightL=new THREE.PointLight(0xfff2cc,0,7,2); a2m.lightL.position.set(194.5,2.6,3.8); g.add(a2m.lightL);
+  a2m.lightR=new THREE.PointLight(0xfff2cc,0,7,2); a2m.lightR.position.set(205.5,2.6,3.8); g.add(a2m.lightR);
+  a2m.lights=[12,20,29].map(z=>{ const l=new THREE.PointLight(0xffc890,11,15,2); l.position.set(200,3.2,z); g.add(l); return l; });
+  a2m.officeLight=new THREE.PointLight(0xffd9a0,9,9,2); a2m.officeLight.position.set(200,3.1,3); g.add(a2m.officeLight);
   a2m.cams=[
     {p:[200,2.9,32.5],l:[200,1,12]},
-    {p:[200,2.9,11],l:[200,1.4,7]},
-    {p:[193.4,2.9,18],l:[201,0.5,18]},
-    {p:[206.6,2.9,18],l:[199,0.5,18]},
-    {p:[200,2.9,9.6],l:[200,0.5,30]},
-    {p:[200,2.9,35],l:[200,0.5,22]}
+    {p:[194,2.9,9],l:[194,.8,3.6]},
+    {p:[206,2.9,9],l:[206,.8,3.6]},
+    {p:[191.8,2.9,20],l:[200,.5,20]},
+    {p:[208.2,2.9,20],l:[200,.5,20]},
+    {p:[200,2.9,35],l:[200,.5,22]}
   ];
 }
 function startMansion(){
   resetCommon(); curG='act2'; showLevel('act2'); setEnv('act2'); Sound.setAmbience('hall');
-  S.clockMin=0;
-  S.o={power:100,nightT:0,nightDur:185,cam:0,doorClosed:false,huntT:12,won:false};
-  P.x=200; P.z=4.6; P.y=1.65; P.yaw=PI; P.pitch=0;
+  startNight(1);
+}
+function startNight(n){
+  S.o={power:100,night:n,nightT:0,nightDur:240,cam:0,doorL:false,doorR:false,lightL:false,lightR:false,powerOut:false,blackout:0,blackoutDone:false,bars:1,won:false};
+  S.clockMin=0; P.x=200; P.z=2.0; P.y=1.62; P.yaw=PI; P.pitch=0;
   INT=[];
-  a2m.batt.forEach(b=>{ b.taken=false; b.m.visible=true;
-    INT.push({g:'act2',x:b.x,z:b.z,r:1.5,label:'ВЗЯТЬ БАТАРЕЮ',enabled:()=>!b.taken,use(){ b.taken=true; b.m.visible=false; P.battery=Math.min(100,P.battery+50); Sound.pickup(); say('БАТАРЕЯ +50%',1.5); }});
+  [M,W].forEach((E,i)=>{
+    const path=i?A2M_PATH_E:A2M_PATH_W;
+    E.path=path; E.pi=0; E.side=i?'R':'L'; E.state='wait'; E.t=rand(2,5);
+    E.x=path[0].x; E.z=path[0].z; E.tx=E.x; E.tz=E.z;
+    E.group.visible=true; E.group.position.set(E.x,0,E.z); E.reach=false; E.moving=false; E.jaw=0;
   });
-  INT.push({g:'act2',x:200,z:3.2,r:1.9,label:'КАМЕРЫ НАБЛЮДЕНИЯ',use(){ if(S.o.power<=0){ say('Нет питания.',1.5); return; } openCams(); }});
-  INT.push({g:'act2',x:200,z:6,r:1.7,label:'ДВЕРЬ ОФИСА',use(){ toggleMansionDoor(); }});
-  [M,W].forEach((E,i)=>{ E.group.visible=true; E.state='roam'; E.x=i?206.5:193.5; E.z=30-i*2; E.tx=E.x; E.tz=E.z; E.wp=0; E.t=0; E.doorT=0; E.bangT=0; E.grace=8;
-    E.group.position.set(E.x,0,E.z); });
-  S.o.doorClosed=false; a2m.door.position.y=4.35; a2m.doorCol.on=false;
+  a2m.doorL.position.y=4.7; a2m.doorR.position.y=4.7;
+  a2m.doorColL.on=false; a2m.doorColR.on=false;
+  a2m.lightL.intensity=0; a2m.lightR.intensity=0;
   a2m.lights.forEach(l=>l.intensity=11); a2m.officeLight.intensity=9;
-  S.phase='a2m'; refreshUI();
-  actCard('АКТ II','ОСОБНЯК');
-  setTask('ПРОДЕРЖИСЬ ДО 6:00 · КАМЕРЫ У СТОЛА · ДВЕРЬ [E]');
-  say('Комната охраны: камеры, дверь и... они уже внутри.',4);
+  closeCamsUI(); S.phase='a2m'; refreshUI(); updateOfficeUI();
+  actCard('НОЧЬ '+n+' / 5','ОСОБНЯК', n===5);
+  setTask(A2M_TASKS[n-1]);
+  say(A2M_NIGHT_TEXT[n-1],4.5);
 }
-function toggleMansionDoor(){
-  if(S.o.power<=0){ say('Питания нет — дверь не двигается.',2); return; }
-  S.o.doorClosed=!S.o.doorClosed;
-  Sound.thud(); Sound.tone(S.o.doorClosed?180:260,.15,.2,'square');
+function toggleOfficeDoor(side){
+  const O=S.o;
+  if(O.power<=0){ say('Энергия кончилась.',1.5); return; }
+  if(side==='L') O.doorL=!O.doorL; else O.doorR=!O.doorR;
+  Sound.thud(); Sound.tone(180,.15,.2,'square');
+  updateOfficeUI();
 }
+function toggleOfficeLight(side){
+  const O=S.o;
+  if(O.power<=0) return;
+  if(side==='L') O.lightL=!O.lightL; else O.lightR=!O.lightR;
+  Sound.click(); updateOfficeUI();
+}
+function updateOfficeUI(){
+  const O=S.o;
+  const bars=1+(O.doorL?1:0)+(O.doorR?1:0)+(O.lightL?1:0)+(O.lightR?1:0)+(S.phase==='cams'?1:0);
+  O.bars=bars;
+  $('obDoorL').classList.toggle('active',O.doorL);
+  $('obDoorR').classList.toggle('active',O.doorR);
+  $('obLightL').classList.toggle('active',O.lightL);
+  $('obLightR').classList.toggle('active',O.lightR);
+  const pt='ЭНЕРГИЯ: '+Math.max(0,Math.round(O.power))+'%';
+  if($('pwrTxt').textContent!==pt) $('pwrTxt').textContent=pt;
+  const pb='▮'.repeat(bars);
+  if($('pwrBars').textContent!==pb) $('pwrBars').textContent=pb;
+}
+function officeCamera(){
+  P.yaw=clamp(P.yaw,1.2,5.08); P.pitch=clamp(P.pitch,-.5,.5);
+  camera.position.set(200,1.62+Math.sin(S.elapsed*.7)*.008,2.0);
+  camera.rotation.set(P.pitch,P.yaw,0);
+  flashlight.intensity=0;
+}
+function closeCamsUI(){ $('camsUI').classList.add('hidden'); }
 function openCams(){
   S.phase='cams'; $('camsUI').classList.remove('hidden');
   setCamName(); releaseInteract(); $('prompt').classList.add('hidden');
@@ -1946,7 +2027,7 @@ function openCams(){
   Sound.tvStatic(); refreshUI();
 }
 function closeCams(){
-  S.phase='a2m'; $('camsUI').classList.add('hidden');
+  S.phase='a2m'; closeCamsUI();
   Sound.tvStatic(); refreshUI();
 }
 function setCam(i){
@@ -1971,70 +2052,90 @@ function camViewUpdate(){
   if(de.textContent!==det){ de.textContent=det; de.style.color=col; }
 }
 function a2mUpdate(dt){
-  const O=S.o;
-  let drain=.16;
-  if(S.phase==='cams') drain+=1.05;
-  if(O.doorClosed) drain+=1.4;
-  O.power=Math.max(0,O.power-drain*dt);
-  const targetY=(O.doorClosed&&O.power>0)?1.5:4.35;
-  a2m.door.position.y=lerp(a2m.door.position.y,targetY,Math.min(1,dt*6));
-  a2m.doorCol.on=O.doorClosed&&O.power>0;
-  a2m.doorLamp.intensity=([M,W].some(E=>E.state==='atdoor'||E.state==='enter')?(2.5+Math.sin(S.elapsed*10)*1.5):0);
-  if(O.power<=0){
-    if(!O.powerOut){ O.powerOut=true; O.doorClosed=false; Sound.alarm(); say('ПИТАНИЕ КОНЧИЛОСЬ! ДВЕРЬ ОТКРЫТА!',3.5); }
-    a2m.lights.forEach(l=>l.intensity=2); a2m.officeLight.intensity=2;
+  const O=S.o, prm=a2mParams();
+  updateOfficeUI();
+  const bars=O.bars||1;
+  O.power=Math.max(0,O.power-dt*.135*bars);
+  if(O.power<=0&&!O.powerOut){
+    O.powerOut=true; O.doorL=O.doorR=false; O.lightL=O.lightR=false;
+    closeCamsUI(); if(S.phase==='cams') S.phase='a2m';
+    a2m.doorColL.on=false; a2m.doorColR.on=false;
+    a2m.lightL.intensity=0; a2m.lightR.intensity=0;
+    a2m.lights.forEach(l=>l.intensity=1.2); a2m.officeLight.intensity=1.2;
+    Sound.alarm(); say('ЭНЕРГИЯ КОНЧИЛАСЬ!',3);
+    O.blackout=rand(6,12);
   }
+  if(O.powerOut&&!O.blackoutDone){
+    O.blackout-=dt;
+    if(O.blackout<=0){
+      O.blackoutDone=true;
+      const killer=prm.black?M:(prm.white?W:null);
+      if(killer){ killer.x=200; killer.z=5.5; killer.group.position.set(200,0,5.5); die('Энергия кончилась... оно пришло в темноте.',killer); return; }
+    }
+  }
+  a2m.doorL.position.y=lerp(a2m.doorL.position.y,(O.doorL&&O.power>0)?1.5:4.7,Math.min(1,dt*7));
+  a2m.doorR.position.y=lerp(a2m.doorR.position.y,(O.doorR&&O.power>0)?1.5:4.7,Math.min(1,dt*7));
+  a2m.doorColL.on=O.doorL&&O.power>0;
+  a2m.doorColR.on=O.doorR&&O.power>0;
+  a2m.lightL.intensity=(O.lightL&&O.power>0)?14:0;
+  a2m.lightR.intensity=(O.lightR&&O.power>0)?14:0;
   O.nightT+=dt;
-  const prog=clamp(O.nightT/O.nightDur,0,1);
-  S.clockMin=prog*6*60;
-  if(O.nightT>=O.nightDur){ finishAct2(); return; }
-  if(S.phase==='cams') camViewUpdate();
-  O.huntT-=dt;
-  const hunter=[M,W].find(E=>E.state==='hunt'||E.state==='atdoor'||E.state==='enter');
-  if(!hunter&&O.huntT<=0&&O.power>0){
-    const E=pick([M,W]);
-    E.state='hunt'; E.tx=200; E.tz=8.6; E.bangT=0; E.doorT=0;
-    O.huntT=rand(11,15)-prog*4;
-    Sound.monsterStep(.55);
+  S.clockMin=clamp(O.nightT/O.nightDur,0,1)*6*60;
+  if(O.nightT>=O.nightDur){
+    if(O.night>=5){ finishAct2(); return; }
+    startNight(O.night+1); return;
   }
-  const spd=1.25*D().spd;
-  [M,W].forEach(E=>{
-    if(E.state==='roam'){
-      if(Math.hypot(E.tx-E.x,E.tz-E.z)<.6){ const wp=pick(A2M_WPS); E.tx=wp.x; E.tz=wp.z; }
-      stepMonster(E,E.tx,E.tz,spd,dt);
-      if(E.grace>0) E.grace-=dt;
-    } else if(E.state==='hunt'){
-      if(stepMonster(E,200,8.6,3.2*D().spd,dt)){ E.state='atdoor'; E.t=rand(5,8); E.bangT=.4; E.doorT=0; Sound.knock(); }
+  if(S.phase==='cams') camViewUpdate();
+  [M,W].forEach((E,i)=>{
+    const active=i?prm.white:prm.black;
+    if(!active){
+      if(Math.hypot(E.tx-E.x,E.tz-E.z)<.8){ const wp=pick(A2M_WPS); E.tx=wp.x; E.tz=wp.z; }
+      stepMonster(E,E.tx,E.tz,1.2,dt);
+      return;
+    }
+    if(E.state==='wait'){
+      E.moving=false; E.reach=false; E.t-=dt;
+      if(E.t<=0){
+        if(Math.random()<.25&&E.pi>0) E.pi--; else E.pi=Math.min(E.pi+1,E.path.length-1);
+        E.state='walk';
+      }
+    } else if(E.state==='walk'){
+      const wp=E.path[E.pi];
+      if(stepMonster(E,wp.x,wp.z,prm.spd,dt)){
+        if(E.pi>=E.path.length-1){
+          E.state='atdoor'; E.t=rand(prm.doorWait[0],prm.doorWait[1]); E.bangT=.3;
+          Sound.knock();
+        } else { E.state='wait'; E.t=rand(prm.wait[0],prm.wait[1]); }
+      }
     } else if(E.state==='atdoor'){
       E.moving=false; E.reach=true;
       E.group.position.set(E.x,0,E.z);
-      E.group.rotation.y=Math.atan2(-(200-E.x),-(7.4-E.z));
-      E.jaw=Math.min(1,E.jaw+dt);
-      E.bangT-=dt;
-      if(E.bangT<=0){ E.bangT=rand(1.2,2); Sound.bang(); P.shake=Math.max(P.shake,.15); }
-      if(a2m.doorCol.on){
-        E.doorT+=dt;
-        if(E.doorT>3.2){ E.state='roam'; E.tx=E.x; E.tz=E.z; E.reach=false; Sound.monsterVoice('hiss'); say('Ушла от закрытой двери...',1.8); }
+      E.group.rotation.y=Math.atan2(-(200-E.x),-(3.0-E.z));
+      const closed=(E.side==='L')?O.doorL:O.doorR;
+      if(closed&&O.power>0){
+        E.t-=dt*1.4;
+        if(E.t<=0){ E.state='walk'; E.pi=0; Sound.monsterVoice('hiss'); say('Ушла от закрытой двери...',1.5); }
       } else {
         E.t-=dt;
+        E.bangT-=dt;
+        if(E.bangT<=0){ E.bangT=rand(1,1.8); Sound.bang(); P.shake=Math.max(P.shake,.12); }
         if(E.t<=0){
-          E.state='enter'; E.tx=200; E.tz=3.4;
+          E.state='enter';
           Sound.monsterVoice('roar'); Sound.stinger();
-          if(S.phase==='cams') closeCams();
+          if(S.phase==='cams'){ S.phase='a2m'; closeCamsUI(); }
           say('ОНО ВОШЛО!',2);
         }
       }
     } else if(E.state==='enter'){
-      if(!D().canCatch){ E.state='roam'; E.tx=E.x; E.tz=E.z; E.reach=false; return; }
-      if(a2m.doorCol.on&&E.z>7.6){ E.state='atdoor'; E.t=3; E.doorT=0; return; }
-      stepMonster(E,200,3.4,2.1*D().spd,dt,true);
-      if(Math.hypot(P.x-E.x,P.z-E.z)<1.2||E.z<4.4){ die('Тварь добралась до комнаты охраны.',E); }
+      if(stepMonster(E,200,3.1,2.3,dt,true)||Math.hypot(P.x-E.x,P.z-E.z)<1.2){
+        die('Тварь добралась до комнаты охраны.',E);
+      }
     }
     const d=Math.hypot(P.x-E.x,P.z-E.z);
     if(d<9) S.fear=Math.max(S.fear,clamp(1-d/9,0,1)*.8);
   });
   P.heartT-=dt; if(S.fear>.3&&P.heartT<=0){ P.heartT=.55; Sound.heartbeat(S.fear); }
-  S.creakT-=dt; if(S.creakT<=0){ S.creakT=rand(6,13); pick([()=>Sound.creak(),()=>Sound.ambientScare(),()=>Sound.thud()])(); }
+  S.creakT-=dt; if(S.creakT<=0){ S.creakT=rand(6,13); pick([()=>Sound.creak(),()=>Sound.ambientScare()])(); }
 }
 
 /* ===================== АКТ III (СТЕЛС) ===================== */
@@ -2410,7 +2511,7 @@ function die(reason,killer){
   S.deadReason=reason||''; S.phase='dead'; S.deadT=0; S.screamed=false; S.endShown=false;
   Save.deaths=(Save.deaths||0)+1; store.set('save',Save);
   const sf=$('staticFlash'); sf.style.background='#ff0010'; sf.style.opacity='.8'; setTimeout(()=>sf.style.opacity=0,120);
-  ['prompt','taskBox','hud','controls','pauseBtn','crosshair'].forEach(i=>$(i).classList.add('hidden'));
+  ['prompt','taskBox','hud','controls','pauseBtn','crosshair','officeUI'].forEach(i=>$(i).classList.add('hidden'));
   $('timer').style.display='none'; $('message').classList.remove('show');
   let yaw=(P.hidden&&P.hideSpot)?P.hideSpot.yaw:Math.atan2(-(M.x-P.x),-(M.z-P.z));
   if(!isFinite(yaw)||Math.hypot(M.x-P.x,M.z-P.z)<.1) yaw=P.yaw;
@@ -2535,8 +2636,15 @@ function setupInput(){
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>br.addEventListener(ev,()=>{ Input.breath=false; br.classList.remove('active'); }));
   addEventListener('keydown',e=>{
     if(S.radio&&e.code==='Escape'){ closeRadio(); return; }
+    if(S.phase==='a2m'){
+      if(e.code==='KeyA'){ toggleOfficeDoor('L'); return; }
+      if(e.code==='KeyD'){ toggleOfficeDoor('R'); return; }
+      if(e.code==='KeyQ'){ toggleOfficeLight('L'); return; }
+      if(e.code==='KeyE'){ toggleOfficeLight('R'); return; }
+      if((e.code==='KeyC'||e.code==='Space')&&S.o.power>0){ openCams(); return; }
+    }
     if(S.phase==='cams'){
-      if(e.code==='KeyE'||e.code==='Escape'){ closeCams(); return; }
+      if(e.code==='KeyE'||e.code==='Escape'||e.code==='KeyC'||e.code==='Space'){ closeCams(); return; }
       const cm=/^Digit([1-6])$/.exec(e.code); if(cm){ setCam(+cm[1]-1); return; }
     }
     if(e.target&&e.target.tagName==='INPUT'&&e.target.type==='range') return;
@@ -2579,6 +2687,11 @@ function setupUI(){
   $('qualitySel').addEventListener('change',e=>setQuality(e.target.value));
   [1,2,3,4,5,6].forEach(i=>{ const b=$('camB'+i); if(b) b.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); setCam(i-1); }); });
   const camExitBtn=$('camExit'); if(camExitBtn) camExitBtn.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); closeCams(); });
+  [['obDoorL',()=>toggleOfficeDoor('L')],['obLightL',()=>toggleOfficeLight('L')],
+   ['obCams',()=>{ if(S.phase==='a2m'&&S.o.power>0) openCams(); else if(S.phase==='cams') closeCams(); }],
+   ['obLightR',()=>toggleOfficeLight('R')],['obDoorR',()=>toggleOfficeDoor('R')]].forEach(p=>{
+    const b=$(p[0]); if(b) b.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); p[1](); });
+  });
   $('settingsBtn').onclick=()=>$('settingsModal').classList.remove('hidden');
   $('pauseSettingsBtn').onclick=()=>$('settingsModal').classList.remove('hidden');
   $('closeSettingsBtn').onclick=()=>$('settingsModal').classList.add('hidden');
@@ -2623,7 +2736,7 @@ function update(dt){
   else if(ph==='a2intro'){ a2introUpdate(dt); }
   else if(ph==='a2night'){ updatePlayer(dt); act2Update(dt); }
   else if(ph==='wave'){ updatePlayer(dt); waveUpdate(dt); }
-  else if(ph==='a2m'){ updatePlayer(dt); a2mUpdate(dt); }
+  else if(ph==='a2m'){ a2mUpdate(dt); officeCamera(); }
   else if(ph==='cams'){ a2mUpdate(dt); }
   else if(ph==='outro'){ outroUpdate(dt); }
   else if(ph==='dead'){ deadUpdate(dt); }
