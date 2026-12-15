@@ -258,7 +258,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.8</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.9</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2796,14 +2796,14 @@ function startAirDefense(){
   W.x=206; W.z=31; W.yaw=PI; W.state='patrol'; W.wp=3; W.alert=0; W.grace=7; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
   W.group.visible=true; W.group.position.set(W.x,0,W.z);
   refreshUI(); actCard('АКТ I','ОБОРОНА ЭФИРА');
-  setTask('ЗАПИСЬ ЭФИРА: 03:00 · БРАТЬЯ ОХОТЯТСЯ');
-  say('Радиовышка. Оба брата пришли сюда за тобой. Пока идёт запись нового эфира — 3 минуты — держись в тени: прячься в шкафах и за генераторами. Потом включай 87.6 — и конец волны.',7);
+  setTask('ПЛЁНКА КРУТИТСЯ: 03:00 · ЗАЩИТИ ЗАПИСЬ');
+  say('Радиовышка. В аппаратной до сих пор лежит плёнка ПОСЛЕДНЕГО настоящего эфира — того самого, 31 декабря. Оба брата пришли её найти и стереть. Держись в тени 3 минуты, пока она крутится на бобинах, — прячься в шкафах и за генераторами. Потом выведи последний эфир на 87.6 — и волна умрёт.',7.5);
 }
 function finishAir(){
   if(S.phase==='dead') return;
   Save.prog[3]=Math.max(Save.prog[3]||1,2); store.set('save',Save);
   Sound.powerUp(); Sound.stinger(); addScore(1);
-  showEnd('win','АКТ I ПРОЙДЕН','Частота 87.6 вышла в город. Братья взвыли на два голоса и ушли в темноту — но волну это не убило. Она лишь разозлила их.<br>Осталось одно место: квартира №12.',{next:true});
+  showEnd('win','АКТ I ПРОЙДЕН','Ты нажал «ПУСК» — и последний эфир 31 декабря снова вышел в город. Голос диктора, шум моря, «Ёлочка» в конце... Братья взвыли на два голоса и ушли в темноту: волна ненавидит память.<br>Осталось одно место: квартира №12.',{next:true});
 }
 
 /* ---------- ЧАСТЬ 3 · АКТ II: КВАРТИРА 12 ---------- */
@@ -2970,8 +2970,8 @@ function levelUpdate(dt){
   if(S.o&&typeof S.o.airT==='number'){
     if(S.o.airT>0){
       S.o.airT-=dt;
-      setTask('ЗАПИСЬ ЭФИРА: '+fmtTime(Math.max(0,S.o.airT))+' · НЕ ШУМИ');
-      if(S.o.airT<=0){ S.o.ready=true; setTask('ВКЛЮЧИ 87.6 НА КОНСОЛИ'); say('ЗАПИСЬ ГОТОВА! К КОНСОЛИ!',3); Sound.powerUp(); }
+      setTask('ПЛЁНКА КРУТИТСЯ: '+fmtTime(Math.max(0,S.o.airT))+' · ЗАЩИТИ ЗАПИСЬ · НЕ ШУМИ');
+      if(S.o.airT<=0){ S.o.ready=true; setTask('ВКЛЮЧИ 87.6 — ВЫВЕДИ ПОСЛЕДНИЙ ЭФИР В ГОРОД'); say('ПЛЁНКА ДОКРУТИЛАСЬ! ВЫВОДИ ПОСЛЕДНИЙ ЭФИР В ГОРОД!',3); Sound.powerUp(); }
     }
     return;
   }
@@ -3630,7 +3630,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.8'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.9'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
