@@ -260,7 +260,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.7</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.8</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2988,8 +2988,8 @@ function buildHuman(){
 let mLamp=null;
 function setMonsterBlindness(on){
   if(on){
-    scene.fog.density=.22; hemi.intensity=.1;
-    GR.apt3.traverse(o=>{ if(o.isPointLight&&!o.userData.noDim){ o.userData.baseI=o.userData.baseI||o.intensity; o.intensity=o.userData.baseI*.35; } });
+    scene.fog.density=.28; hemi.intensity=.08;
+    GR.apt3.traverse(o=>{ if(o.isPointLight&&!o.userData.noDim){ o.userData.baseI=o.userData.baseI||o.intensity; o.intensity=o.userData.baseI*.27; } });
     if(!mLamp){ mLamp=new THREE.PointLight(0xff7048,3,7,2); mLamp.position.set(0,0,.3); camera.add(mLamp); }
     mLamp.visible=true;
   } else {
@@ -3040,7 +3040,7 @@ function botRide(to){ H.rideT=1.6; H.pendFloor=to; Sound.tone(140,.6,.1,'sawtoot
 function monsterModeUpdate(dt){
   P.y=lerp(P.y,2.15,Math.min(1,dt*10));
   const v=$('fearVignette');
-  v.style.background='radial-gradient(ellipse at 50% 50%,transparent 14%,rgba(0,0,0,.94) 46%,#000 74%)';
+  v.style.background='radial-gradient(ellipse at 50% 50%,transparent 11%,rgba(0,0,0,.95) 42%,#000 70%)';
   if(S.mAtkCd>0) S.mAtkCd-=dt;
   if(!H) return;
   animateHuman();
@@ -3933,7 +3933,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.7'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.8'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
