@@ -163,7 +163,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="qualityBtn">🖼 ГРАФИКА: СРЕДНЯЯ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v3.3</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v3.4</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -256,6 +256,13 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
         <option value="normal">ОБЫЧНАЯ</option>
         <option value="hard">КОШМАР — быстрее и зорче</option>
         <option value="ghost">НЕВИДИМЫЙ — монстр не ловит</option>
+      </select>
+    </div>
+    <div class="setting-row"><span>Качество графики</span>
+      <select id="qualitySel">
+        <option value="high">ВЫСОКАЯ</option>
+        <option value="medium">СРЕДНЯЯ</option>
+        <option value="low">НИЗКАЯ — для слабых устройств</option>
       </select>
     </div>
     <div style="text-align:right;margin-top:20px"><button id="closeSettingsBtn" class="main" style="padding:10px 24px">ЗАКРЫТЬ</button></div>
@@ -2307,11 +2314,16 @@ function setupUI(){
   $('diffSel').value=Settings.diff;
   $('diffSel').addEventListener('change',e=>{ Settings.diff=e.target.value; sv(); });
   refreshQualityBtn();
+  const setQuality=q=>{
+    Settings.quality=q; store.set('settings',Settings); applyQuality();
+    const sel=$('qualitySel'); if(sel) sel.value=q;
+  };
   $('qualityBtn').addEventListener('click',()=>{
-    Settings.quality=Settings.quality==='high'?'medium':(Settings.quality==='medium'?'low':'high');
-    store.set('settings',Settings); applyQuality();
+    setQuality(Settings.quality==='high'?'medium':(Settings.quality==='medium'?'low':'high'));
     Sound.click();
   });
+  $('qualitySel').value=Settings.quality||'medium';
+  $('qualitySel').addEventListener('change',e=>setQuality(e.target.value));
   $('settingsBtn').onclick=()=>$('settingsModal').classList.remove('hidden');
   $('pauseSettingsBtn').onclick=()=>$('settingsModal').classList.remove('hidden');
   $('closeSettingsBtn').onclick=()=>$('settingsModal').classList.add('hidden');
