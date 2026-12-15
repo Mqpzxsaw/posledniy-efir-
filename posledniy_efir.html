@@ -171,10 +171,11 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 @media(max-width:700px){
   #menu{grid-template-columns:112px 1fr}
   #actsPanel::before{font-size:10px;letter-spacing:3px;padding-bottom:8px}
+  #actsPanel{overflow-y:auto}
   #menuContent::before,#menuContent::after{width:30px;height:30px;opacity:.35}
   #menuBtnRow button{padding:9px 13px;font-size:11px}
-  #partRow{flex-direction:column;gap:4px;padding:0 6px 8px}
-  .partBtn{font-size:8px!important;padding:7px 4px!important}
+  #partCovers{gap:5px;padding:0 6px 8px}
+  .coverBtn .cvT{font-size:7px;padding:4px 2px}
   .actBtn{font-size:10px;padding:12px 8px;letter-spacing:0}
   #btns{grid-template-columns:repeat(3,54px)}
   #btns button{font-size:8px;min-height:44px}
@@ -185,15 +186,16 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
   #prompt{bottom:34%}
   #holdWrap{bottom:30%}
 }
-/* ---------- Части ---------- */
-#partRow{display:flex;gap:6px;padding:0 12px 12px;border-bottom:1px solid #1c1d26;margin-bottom:8px}
-.partBtn{position:relative;flex:1;background:linear-gradient(180deg,rgba(26,28,40,.85),rgba(14,15,22,.9))!important;border:1px solid #2a2c3a!important;padding:11px 6px 9px;margin:0;border-radius:6px;font-family:'Unbounded',sans-serif;font-size:9px!important;letter-spacing:.5px!important;color:#8a93a3;line-height:1.45;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)!important;transition:.2s;overflow:hidden}
-.partBtn::before{content:'';position:absolute;left:20%;right:20%;top:0;height:2px;background:#3a3c4a;border-radius:2px;transition:.2s}
-.partBtn.active::before{background:#ff4d5e;box-shadow:0 0 10px rgba(255,60,85,.9);left:8%;right:8%}
-.partBtn.active{border-color:#bd2635!important;color:#fff;background:linear-gradient(180deg,rgba(140,25,45,.42),rgba(60,12,22,.5))!important;box-shadow:0 3px 14px rgba(0,0,0,.5),0 0 22px rgba(189,38,53,.35),inset 0 1px 0 rgba(255,255,255,.08)!important;transform:translateY(-1px)}
-.partBtn:hover:not(.locked){color:#eee;border-color:#4a3c44!important;transform:translateY(-1px)}
-.partBtn.locked{opacity:.4;cursor:not-allowed;filter:saturate(.4)}
-.partBtn.locked::after{content:'🔒';position:absolute;top:3px;right:4px;font-size:8px;opacity:.8}
+/* ---------- Части (обложки) ---------- */
+#partCovers{display:flex;flex-direction:column;gap:8px;padding:0 12px 10px;border-bottom:1px solid #1c1d26;margin-bottom:8px}
+.coverBtn{position:relative;display:block;width:100%;padding:0;margin:0;border-radius:8px;overflow:hidden;border:1px solid #2a2c3a!important;background:#0a0b10!important;box-shadow:0 3px 10px rgba(0,0,0,.5)!important;transition:.2s}
+.coverBtn canvas{display:block;width:100%;height:auto}
+.coverBtn .cvT{display:block;padding:6px 4px;font-family:'Unbounded',sans-serif;font-size:9px;letter-spacing:.6px;color:#8a93a3;border-top:1px solid #1c1d26;text-align:center;transition:.2s}
+.coverBtn.active{border-color:#bd2635!important;box-shadow:0 0 20px rgba(189,38,53,.4),0 3px 12px rgba(0,0,0,.5)!important;transform:translateY(-1px)}
+.coverBtn.active .cvT{color:#fff;background:linear-gradient(90deg,rgba(180,30,50,.28),transparent);text-shadow:0 0 8px rgba(255,80,100,.5)}
+.coverBtn:hover:not(.locked){border-color:#4a3c44!important}
+.coverBtn.locked{opacity:.45;cursor:not-allowed;filter:saturate(.35)}
+.coverBtn.locked::after{content:'🔒';position:absolute;top:5px;right:7px;font-size:10px}
 #menuBtnRow{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #menuBtnRow button{border-radius:22px;padding:11px 20px;background:linear-gradient(180deg,rgba(28,30,42,.9),rgba(13,14,20,.95));border:1px solid #33343f;box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
 #menuBtnRow button:hover{border-color:#a03040;box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 16px rgba(189,38,53,.28)}
@@ -228,10 +230,10 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 <!-- МЕНЮ -->
 <div id="menu" class="screen">
   <div id="actsPanel">
-    <div id="partRow">
-      <button class="partBtn active" id="partBtn1">ЧАСТЬ 1<br>ЧЁРНЫЙ БРАТ</button>
-      <button class="partBtn locked" id="partBtn2">ЧАСТЬ 2<br>БЕЛЫЙ БРАТ</button>
-      <button class="partBtn locked" id="partBtn3">ЧАСТЬ 3<br>ОБА БРАТА</button>
+    <div id="partCovers">
+      <button class="coverBtn active" id="partBtn1"><canvas width="190" height="84"></canvas><span class="cvT">ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ</span></button>
+      <button class="coverBtn locked" id="partBtn2"><canvas width="190" height="84"></canvas><span class="cvT">ЧАСТЬ 2 · БЕЛЫЙ БРАТ</span></button>
+      <button class="coverBtn locked" id="partBtn3"><canvas width="190" height="84"></canvas><span class="cvT">ЧАСТЬ 3 · ОБА БРАТА</span></button>
     </div>
     <button class="actBtn active" id="actBtn1" data-act="1">АКТ I<br>ПОСЛЕДНИЙ ЭФИР</button>
     <button class="actBtn locked" id="actBtn2" data-act="2">АКТ II<br>ОСОБНЯК</button>
@@ -251,7 +253,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.5</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.6</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -3523,7 +3525,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.5'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.6'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -3635,7 +3637,58 @@ function setupInput(){
   document.addEventListener('visibilitychange',()=>{ if(document.hidden) setPause(true); });
 }
 
+function drawCovers(){
+  const cvs=document.querySelectorAll('#partCovers canvas');
+  const drawCr=(x,cx,H,s,body,eye,jawOpen,teethCol)=>{
+    x.save(); x.translate(cx,H);
+    x.fillStyle=body;
+    x.beginPath();
+    x.moveTo(-30*s,0); x.quadraticCurveTo(-27*s,-40*s,-16*s,-46*s);
+    x.lineTo(16*s,-46*s); x.quadraticCurveTo(27*s,-40*s,30*s,0);
+    x.closePath(); x.fill();
+    x.beginPath(); x.ellipse(0,-56*s,15*s,17*s,0,0,PI*2); x.fill();
+    x.beginPath(); x.moveTo(-13*s,-64*s); x.lineTo(-20*s,-77*s); x.lineTo(-7*s,-68*s); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(13*s,-64*s); x.lineTo(20*s,-77*s); x.lineTo(7*s,-68*s); x.closePath(); x.fill();
+    x.fillStyle=body==='#050507'?'#180006':'#0a0d14';
+    x.beginPath(); x.ellipse(0,-50*s,9*s,(jawOpen?6:2.2)*s,0,0,PI*2); x.fill();
+    x.fillStyle=teethCol;
+    for(let i=-2;i<=2;i++){ x.beginPath(); x.moveTo(i*3.4*s-1.3*s,-53.2*s); x.lineTo(i*3.4*s,-49.6*s); x.lineTo(i*3.4*s+1.3*s,-53.2*s); x.closePath(); x.fill(); }
+    x.save(); x.shadowColor=eye; x.shadowBlur=10;
+    x.fillStyle=eye;
+    x.beginPath(); x.ellipse(-6*s,-60*s,2.7*s,1.8*s,.2,0,PI*2); x.fill();
+    x.beginPath(); x.ellipse(6*s,-60*s,2.7*s,1.8*s,-.2,0,PI*2); x.fill();
+    x.restore(); x.restore();
+  };
+  cvs.forEach((c,i)=>{
+    const x=c.getContext('2d'),W=c.width,H=c.height,mode=i+1;
+    let g;
+    if(mode===2){ g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b1420'); g.addColorStop(1,'#1e2a3a'); }
+    else if(mode===3){ g=x.createLinearGradient(0,0,W,0); g.addColorStop(0,'#170a0e'); g.addColorStop(.5,'#0d0d13'); g.addColorStop(1,'#101a26'); }
+    else { g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#170a0e'); g.addColorStop(1,'#291010'); }
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+    x.save(); x.shadowColor=mode===2?'#9fc4ff':'#ff5566'; x.shadowBlur=24;
+    x.fillStyle=mode===2?'#cfe0ff':'#ff8894';
+    x.beginPath(); x.arc(W*(mode===3?.5:.74),H*.28,9,0,PI*2); x.fill(); x.restore();
+    if(mode===3){
+      x.fillStyle='#0a0a10'; x.fillRect(W*.487,8,9,H);
+      x.save(); x.shadowColor='#ff3040'; x.shadowBlur=8; x.fillStyle='#ff3040';
+      x.fillRect(W*.487+3,10,3,3); x.restore();
+    }
+    const fg=x.createLinearGradient(0,H*.65,0,H); fg.addColorStop(0,'rgba(0,0,0,0)'); fg.addColorStop(1,'rgba(0,0,0,.6)');
+    x.fillStyle=fg; x.fillRect(0,0,W,H);
+    x.fillStyle='#ffffff';
+    for(let n=0;n<32;n++){ x.globalAlpha=.12+Math.random()*.35; x.fillRect(Math.random()*W,Math.random()*H,1.4,1.4); }
+    x.globalAlpha=1;
+    if(mode===1) drawCr(x,W*.5,H,1.12,'#050507','#ff2233',true,'#c9ccd4');
+    else if(mode===2) drawCr(x,W*.5,H,1.12,'#e8edf4','#9fd8ff',true,'#2a3140');
+    else { drawCr(x,W*.28,H,.94,'#050507','#ff2233',true,'#c9ccd4'); drawCr(x,W*.72,H,.94,'#e8edf4','#9fd8ff',true,'#2a3140'); }
+    const vg=x.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,W*.6);
+    vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.62)');
+    x.fillStyle=vg; x.fillRect(0,0,W,H);
+  });
+}
 function setupUI(){
+  drawCovers();
   $('volRange').value=Settings.volume*100; $('sensRange').value=Settings.sensUI; $('vhsCheck').checked=Settings.vhs; $('invYCheck').checked=Settings.invertY; $('touchCheck').checked=Settings.touchUI;
   const applyVhs=()=>{ const on=Settings.vhs&&Settings.quality!=='low'; $('scanlines').style.display=on?'block':'none'; $('grain').style.display=on?'block':'none'; };
   applyVhs();
