@@ -258,7 +258,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.9</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.0</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2778,8 +2778,8 @@ const LV_AIR={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:
   patrol:[{x:200,z:4},{x:205,z:8},{x:205,z:14},{x:200,z:18},{x:195,z:14},{x:195,z:8},{x:200,z:12},{x:205,z:21},{x:205,z:28},{x:200,z:24},{x:195,z:21},{x:195,z:28},{x:200,z:31},{x:196,z:10},{x:204,z:24}],
   patrolSpd:2.4,chaseSpd:5.1,hear:1.5,sight:1.25};
 const LV_APT3={g:'apt',env:'apt',amb:'apt',start:{x:5,z:-5,yaw:PI},clock:23*60+30,spawn:{x:-6,z:6},
-  patrol:[{x:-5,z:3},{x:-6,z:-5},{x:0,z:-6.5},{x:5,z:-4},{x:6.5,z:3},{x:3,z:6.5},{x:-1,z:1},{x:0,z:7.5}],
-  patrolSpd:1.35,chaseSpd:4.0,hear:1.45,sight:1.02};
+  patrol:[{x:0,z:1},{x:5,z:-3},{x:5,z:7.5},{x:0,z:7.5},{x:-5,z:3},{x:-6,z:-5}],
+  patrolSpd:1.1,chaseSpd:3.5,hear:.6,sight:.6};
 
 /* ---------- ЧАСТЬ 3 · АКТ I: ОБОРОНА ЭФИРА ---------- */
 function startAirDefense(){
@@ -2829,6 +2829,9 @@ function startApt3(){
   S.o={orn:0,ornMax:6};
   aptOrn.userData.list.forEach(o=>INT.push({g:'apt',x:o.x,z:o.z,r:1.5,label:'ВЗЯТЬ ЁЛОЧНЫЙ ШАР',enabled:()=>!o.taken,
     use(){ o.taken=true; o.m.visible=false; S.o.orn++; Sound.pickup(); P.shake=.1;
+      M.grace=Math.max(M.grace||0,2.5); W.grace=Math.max(W.grace||0,2.5);
+      if(M.state==='chase'){ M.state='search'; M.stateT=5; M.alert=.4; M.lx=o.x; M.lz=o.z; }
+      if(W.state==='chase'){ W.state='investigate'; W.tx=o.x; W.tz=o.z; W.alert=0; }
       if(S.o.orn>=6){ setTask('ВЫХОДИ ЧЕРЕЗ ВХОДНУЮ ДВЕРЬ'); say('ВСЁ! К ДВЕРИ!',2); Sound.powerUp(); }
       else { setTask('СОБЕРИ ШАРЫ: '+S.o.orn+' / 6 · ПРЯЧЬСЯ В ШКАФАХ'); say('ШАР '+S.o.orn+' / 6',1.6); }
     }}));
@@ -2839,7 +2842,7 @@ function startApt3(){
   W.group.visible=true; W.group.position.set(W.x,0,W.z);
   refreshUI(); actCard('АКТ II','КВАРТИРА 12');
   setTask('СОБЕРИ ЁЛОЧНЫЕ ШАРЫ: 0 / 6 · ПРЯЧЬСЯ В ШКАФАХ');
-  say('Ты вернулся в квартиру №12 — туда, где всё началось. ОБА брата ждут внутри. Собери 6 ёлочных шаров... и уходи через дверь. Тихо.',6.5);
+  say('Ты вернулся в квартиру №12 — туда, где всё началось. ОБА брата бродят внутри, но в тесноте они видят только вблизи: приседай и гаси свет. Собери 6 ёлочных шаров и уходи через дверь. Тихо.',6.5);
 }
 function finishApt3(){
   if(S.phase==='dead') return;
@@ -3630,7 +3633,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.9'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.0'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
