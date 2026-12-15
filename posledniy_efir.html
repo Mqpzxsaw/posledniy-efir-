@@ -260,7 +260,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.5</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v7.6</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1942,7 +1942,7 @@ function resetCommon(){
   P.breathHold=false; P.gaspT=0; P.wasHolding=false;
   Input.running=false; Input.breath=false; $('sprintBtn').classList.remove('active'); $('crouchBtn').classList.remove('active'); $('flashBtn').classList.remove('active');
   [M,W].forEach(E=>Object.assign(E,{state:'idle',alert:0,canSee:false,sawHide:false,wp:0,queue:null,wave:0,jaw:0,reach:false,moving:false,steer:1,stuckT:0,listen:0,grace:0}));
-  M.group.visible=false; W.group.visible=false; if(H) H.group.visible=false; releaseInteract();
+  M.group.visible=false; W.group.visible=false; if(H) H.group.visible=false; if(mLamp) mLamp.visible=false; releaseInteract();
   S.fear=0; S.paused=false; S.radio=false; S.deadT=0; S.creakT=12; S.throwCd=0; S.mplay=false; S.mAtkCd=0;
   $('radioModal').classList.add('hidden'); Sound.radioStop();
   $('camsUI').classList.add('hidden'); $('officeUI').classList.add('hidden');
@@ -2928,6 +2928,7 @@ function apt3ElevUpdate(dt){
 }
 function startApt3(){
   resetCommon(); curG='apt3'; showLevel('apt3'); setEnv('apt'); Sound.setAmbience('apt');
+  setMonsterBlindness(false);
   const L=LV[2]; S.clockMin=L.clock; S.phase='play'; P.flashlight=false; $('flashBtn').classList.remove('active');
   P.x=L.start.x; P.z=L.start.z; P.y=1.65; P.yaw=L.start.yaw; P.pitch=0;
   buildOrnaments();
@@ -2980,9 +2981,21 @@ function buildHuman(){
   mk(new THREE.ConeGeometry(.165,.2,10),red,0,1.71,0);
   mk(new THREE.BoxGeometry(.31,.09,.27),red,0,1.43,.02);
   const bag=mk(new THREE.BoxGeometry(.26,.3,.14),smat(0x8a5a2a,.9),0,1.0,-.2);
-  const lamp=new THREE.PointLight(0xffddaa,7,9,2); lamp.position.set(.3,1.5,.25); grp.add(lamp);
+  const lamp=new THREE.PointLight(0xffddaa,7,9,2); lamp.position.set(.3,1.5,.25); lamp.userData.noDim=true; grp.add(lamp);
   H={group:grp,legL,legR,armL,armR,bag,x:7.6,z:-4,yaw:0,orn:0,goal:null,retarget:0,rideT:0,pendFloor:null,hideT:0,hideCd:0,bob:0};
   GR.apt3.add(grp);
+}
+let mLamp=null;
+function setMonsterBlindness(on){
+  if(on){
+    scene.fog.density=.42; hemi.intensity=.04;
+    GR.apt3.traverse(o=>{ if(o.isPointLight&&!o.userData.noDim){ o.userData.baseI=o.userData.baseI||o.intensity; o.intensity=o.userData.baseI*.15; } });
+    if(!mLamp){ mLamp=new THREE.PointLight(0xff7048,2.4,4.5,2); mLamp.position.set(0,0,.3); camera.add(mLamp); }
+    mLamp.visible=true;
+  } else {
+    GR.apt3.traverse(o=>{ if(o.isPointLight&&o.userData.baseI) o.intensity=o.userData.baseI; });
+    if(mLamp) mLamp.visible=false;
+  }
 }
 function animateHuman(){
   if(!H||!H.group.visible) return;
@@ -3081,6 +3094,7 @@ function startMonsterMode(){
   S.partSel=3; S.part=3; S.act=2; S.sel=2;
   resetCommon(); S.mplay=true; S.mAtkCd=0;
   curG='apt3'; showLevel('apt3'); setEnv('apt'); Sound.setAmbience('apt');
+  setMonsterBlindness(true);
   S.clockMin=23*60+30; S.phase='play'; S.o={};
   P.x=80; P.z=-6; P.y=2.15; P.yaw=PI; P.pitch=0; P.crouching=false;
   buildOrnaments(); setupSpots('apt3');
@@ -3919,7 +3933,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.5'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v7.6'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
