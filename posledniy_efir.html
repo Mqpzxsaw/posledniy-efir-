@@ -124,6 +124,11 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 .bdTable th{color:#5a6472;text-align:left;padding:4px 6px;border-bottom:1px solid #222;font-size:10px;letter-spacing:1px}
 .bdTable td{padding:4px 6px;color:#c0c6d0;border-bottom:1px solid #16161c}
 .bdTable tr.lead td{color:#4dff9a}
+#boardDiffRow{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+.bdTab{flex:1;padding:8px 4px;font-size:11px;margin:0;border-radius:4px;letter-spacing:1px;background:linear-gradient(180deg,#1c1f28,#0f1117);border:1px solid #2a2c3a;color:#8a93a3}
+.bdTab.active{border-color:#bd2635;color:#fff;background:linear-gradient(180deg,rgba(140,25,45,.4),rgba(60,12,22,.5));box-shadow:0 0 14px rgba(189,38,53,.3)}
+.bdAct{font-family:'JetBrains Mono',monospace;font-size:11px;color:#c0c6d0;letter-spacing:1px;margin:10px 0 2px;border-bottom:1px solid #222;padding-bottom:3px}
+.bdAct span{float:right;color:#5a6472;font-size:9px;letter-spacing:1px}
 .tk{display:flex;white-space:nowrap;animation:tk 30s linear infinite;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11px;letter-spacing:5px;color:#6a7280}
 .tk span{padding-right:56px}
 @keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -253,7 +258,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.6</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.7</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -496,33 +501,42 @@ if(!Save.prog){ Save.prog={ 1:clamp(Save.unlocked||1,1,3), 2:0, 3:0 }; store.set
 const MOD_CODE = 'mqpzxsaw x katana';
 const DIFF_LABEL = { easy:'ЛЁГКАЯ', normal:'СРЕДНЯЯ', hard:'СЛОЖНАЯ', hardcore:'ХАРДКОР' };
 if(!DIFF_LABEL[Settings.diff]) Settings.diff='normal';
+if(!store.get('boardWiped',false)){ store.set('board',[]); store.set('boardWiped',true); }
 function fmtTime(t){ t=Math.max(0,Math.floor(t||0)); const m=Math.floor(t/60), s=t%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
 function getBoard(){ return store.get('board',[]); }
 function addScore(act){
   try{
+    if((S.actDeaths||0)>0) return;
+    if((Settings.mSpd||1)!==1||(Settings.pSpd||1)!==1) return;
     const b=getBoard();
     b.push({ n:(Save.name||'ИГРОК').slice(0,16), a:act, d:Settings.diff, t:Math.round(S.actTime||0), p:S.part||1 });
-    b.sort((x,y)=>x.t-y.t);
-    store.set('board',b.slice(0,60));
+    const seen={};
+    const keep=b.slice().sort((x,y)=>x.t-y.t).filter(e=>{
+      const k=(e.p||1)+'-'+e.a+'-'+e.d;
+      return ++seen[k]<=20;
+    });
+    store.set('board',keep);
   }catch(e){}
 }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+let boardDiff='normal';
 function renderBoard(){
-  const b=getBoard(), box=$('boardList'), top=$('boardBest');
-  if(top) top.innerHTML='';
-  let html='';
-  ['easy','normal','hard','hardcore'].forEach(d=>{
-    const rows=b.filter(e=>e.d===d).sort((x,y)=>x.t-y.t).slice(0,8);
-    html+='<div class="bdTitle">'+(DIFF_LABEL[d]||d)+'</div>';
-    if(!rows.length){ html+='<div class="bdEmpty">— пока никто не прошёл —</div>'; return; }
-    html+='<table class="bdTable"><tr><th>#</th><th>ИГРОК</th><th>ЧАСТЬ·АКТ</th><th>ВРЕМЯ</th></tr>';
-    rows.forEach((e,i)=>{
-      const pa='Ч'+(e.p||1)+'·АКТ '+['I','II','III'][e.a-1];
-      html+='<tr><td>'+(i+1)+'</td><td>'+esc(e.n)+'</td><td>'+pa+'</td><td>'+fmtTime(e.t)+'</td></tr>';
-    });
-    html+='</table>';
-  });
+  const b=getBoard(), box=$('boardList'), d=boardDiff;
+  let html='<div id="boardDiffRow">'+['easy','normal','hard','hardcore'].map(x=>
+    '<button class="bdTab'+(x===d?' active':'')+'" data-d="'+x+'">'+(DIFF_LABEL[x]||x)+'</button>').join('')+'</div>';
+  for(let p=1;p<=3;p++){
+    html+='<div class="bdTitle">ЧАСТЬ '+p+'</div>';
+    for(let a=1;a<=3;a++){
+      const rows=b.filter(e=>(e.p||1)===p&&e.a===a&&e.d===d).sort((x,y)=>x.t-y.t).slice(0,20);
+      html+='<div class="bdAct">АКТ '+['I','II','III'][a-1]+' · '+(ACT_NAMES[p][a-1][1])+'<span>ТОП-20 · БЕЗ СМЕРТЕЙ</span></div>';
+      if(!rows.length){ html+='<div class="bdEmpty">— пока никто не прошёл на 100% —</div>'; continue; }
+      html+='<table class="bdTable"><tr><th>#</th><th>ИГРОК</th><th>ВРЕМЯ</th></tr>';
+      rows.forEach((e,i)=>{ html+='<tr'+(i===0?' class="lead"':'')+'><td>'+(i+1)+'</td><td>'+esc(e.n)+'</td><td>'+fmtTime(e.t)+'</td></tr>'; });
+      html+='</table>';
+    }
+  }
   box.innerHTML=html;
+  box.querySelectorAll('.bdTab').forEach(t=>t.addEventListener('click',()=>{ boardDiff=t.dataset.d; renderBoard(); }));
 }
 const sens = () => Settings.sensUI/10*0.009;
 
@@ -1938,7 +1952,7 @@ function setupSpots(g){
 }
 function startAct(n,retry){
   Sound.init(); Sound.resume();
-  S.part=S.partSel||1; S.act=n; S.sel=n; S.actTime=0;
+  S.part=S.partSel||1; S.act=n; S.sel=n; S.actTime=0; S.actDeaths=0;
   applyPartCreatures(S.part);
   if(n===1){
     if(S.part===2){ LV[1]=LV_MALL; LV[1].nav=null; startMall(); }
@@ -3468,6 +3482,7 @@ function die(reason,killer){
   $('camsUI').classList.add('hidden');
   S.deadReason=reason||''; S.phase='dead'; S.deadT=0; S.screamed=false; S.endShown=false;
   Save.deaths=(Save.deaths||0)+1; store.set('save',Save);
+  S.actDeaths=(S.actDeaths||0)+1;
   const sf=$('staticFlash'); sf.style.background='#ff0010'; sf.style.opacity='.8'; setTimeout(()=>sf.style.opacity=0,120);
   ['prompt','taskBox','hud','controls','pauseBtn','crosshair','officeUI'].forEach(i=>$(i).classList.add('hidden'));
   $('timer').style.display='none'; $('message').classList.remove('show');
@@ -3525,7 +3540,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.6'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.7'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
