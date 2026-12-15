@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обложка — ПОСЛЕДНИЙ ЭФИР</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#0a0c12;color:#e8e8ea;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+.wrap{max-width:700px;margin:0 auto;padding:16px;text-align:center}
+h1{color:#bd2635;font-size:20px;letter-spacing:3px}
+p{color:#8a93a3;font-size:13px;line-height:1.6}
+canvas{width:100%;border:1px solid #22242e;border-radius:6px}
+button{margin-top:14px;background:linear-gradient(180deg,#a02532,#6a1520);border:1px solid #bd2635;color:#fff;padding:14px 30px;font-size:15px;letter-spacing:2px;border-radius:6px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ОБЛОЖКА ДЛЯ ITCH.IO</h1>
+<p>Нажми кнопку — обложка сохранится в «Загрузки» как PNG.<br>Потом на itch.io в разделе «Cover image» загрузи её.</p>
+<canvas id="cv" width="1260" height="1000"></canvas>
+<br>
+<button id="save">💾 СОХРАНИТЬ PNG</button>
+</div>
+<script>
+const cv=document.getElementById('cv'),c=cv.getContext('2d'),W=cv.width,H=cv.height;
+function draw(){
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#05060b');g.addColorStop(.6,'#0b0d18');g.addColorStop(1,'#12060a');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(255,255,255,.5)';
+  let sd=1;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  for(let i=0;i<160;i++){const x=rnd()*W,y=rnd()*H*.75,r=rnd()*2.6+.6;c.globalAlpha=.12+rnd()*.4;c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+  c.globalAlpha=1;
+  c.strokeStyle='rgba(200,215,255,.06)';c.lineWidth=2;
+  for(let y=0;y<H;y+=6){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
+  const treeX=W*.5,treeY=H*.62;
+  c.fillStyle='#0c1a10';
+  c.beginPath();c.moveTo(treeX,treeY-H*.34);c.lineTo(treeX-H*.17,treeY);c.lineTo(treeX+H*.17,treeY);c.closePath();c.fill();
+  c.beginPath();c.moveTo(treeX,treeY-H*.24);c.lineTo(treeX-H*.13,treeY-H*.06);c.lineTo(treeX+H*.13,treeY-H*.06);c.closePath();c.fill();
+  c.fillStyle='#3a2a1a';c.fillRect(treeX-10,treeY-14,20,26);
+  for(let i=0;i<24;i++){const a=rnd()*Math.PI*2,rr=rnd()*H*.15,cols=['#ff3050','#30ff80','#40a0ff','#ffd030'];
+    c.fillStyle=cols[i%4];c.globalAlpha=.25+rnd()*.6;
+    c.beginPath();c.arc(treeX+Math.sin(a)*rr*.8,treeY-H*.12-Math.cos(a)*rr*.5,5+rnd()*4,0,7);c.fill();}
+  c.globalAlpha=1;
+  function brother(cx,scale,eye,glow){
+    c.save();c.translate(cx,H*.8);c.scale(scale,scale);
+    c.fillStyle=glow;
+    c.beginPath();c.ellipse(0,-70,95,120,0,0,7);c.fill();
+    c.fillStyle=glow==='#1a1a22'?'#101016':'#c9ccd4';
+    c.beginPath();c.ellipse(0,-80,58,98,0,0,7);c.fill();
+    c.beginPath();c.ellipse(0,-200,38,44,0,0,7);c.fill();
+    c.beginPath();c.ellipse(-46,-90,20,80,.15,0,7);c.fill();
+    c.beginPath();c.ellipse(46,-90,20,80,-.15,0,7);c.fill();
+    c.beginPath();c.ellipse(-30,-20,16,44,0,0,7);c.fill();
+    c.beginPath();c.ellipse(30,-20,16,44,0,0,7);c.fill();
+    c.fillStyle='#000';
+    c.beginPath();c.ellipse(-13,-205,8,5,0,0,7);c.fill();
+    c.beginPath();c.ellipse(13,-205,8,5,0,0,7);c.fill();
+    c.fillStyle=eye;
+    c.shadowColor=eye;c.shadowBlur=26;
+    c.beginPath();c.arc(-13,-206,5,0,7);c.fill();
+    c.beginPath();c.arc(13,-206,5,0,7);c.fill();
+    c.beginPath();c.moveTo(-20,-186);c.quadraticCurveTo(0,-172,20,-186);c.quadraticCurveTo(0,-158,-20,-186);c.fill();
+    c.shadowBlur=0;c.restore();
+  }
+  brother(W*.27,1.05,'#ff2233','#1a1a22');
+  brother(W*.73,.92,'#4dfff0','#d8dce2');
+  const v=c.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.75);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.88)');
+  c.fillStyle=v;c.fillRect(0,0,W,H);
+  c.textAlign='center';
+  c.shadowColor='#a00020';c.shadowBlur=40;
+  c.fillStyle='#bd2635';c.font='900 118px Unbounded,Arial Black,sans-serif';
+  c.fillText('ПОСЛЕДНИЙ',W/2,H*.30);
+  c.fillText('ЭФИР',W/2,H*.40);
+  c.shadowBlur=0;
+  c.fillStyle='#5a6472';c.font='700 34px JetBrains Mono,monospace';
+  c.fillText('ЧАСТОТА 87.6 — МЁРТВАЯ ВОЛНА',W/2,H*.46);
+  c.fillStyle='rgba(237,98,98,.85)';c.font='italic 30px Georgia,serif';
+  c.fillText('«Слышишь шаги? Это не соседи»',W/2,H*.90);
+  c.fillStyle='#ff3040';c.font='700 26px JetBrains Mono,monospace';c.textAlign='left';
+  c.fillText('● REC',36,52);
+  c.beginPath();c.arc(W-56,44,10,0,7);c.fill();
+}
+draw();
+document.getElementById('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=cv.toDataURL('image/png');a.download='cover.png';a.click();
+};
+</script>
+</body>
+</html>
