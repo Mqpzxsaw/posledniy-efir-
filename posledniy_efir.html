@@ -97,6 +97,18 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 #rec{font-size:11px;letter-spacing:2px;color:#ff3040;margin-bottom:6px;opacity:.85;text-shadow:0 0 8px #f00}
 /* ---------- Бегущая строка ---------- */
 #ticker{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #1a1a22;background:rgba(0,0,0,.8);overflow:hidden;height:32px;display:flex;align-items:center}
+#modRow{position:absolute;left:50%;transform:translateX(-50%);bottom:38px;z-index:2;display:flex;gap:6px}
+#modInput{background:rgba(10,12,18,.85);border:1px solid #2a2a34;color:#8a93a3;padding:6px 12px;border-radius:3px;font-size:11px;letter-spacing:1px;width:190px;font-family:'JetBrains Mono',monospace}
+#modInput:focus{outline:none;border-color:#bd2635}
+#modGo{padding:6px 14px;font-size:11px;margin:0}
+.bdBest{font-size:12px;color:#9aa3b0;margin:10px 0 4px;line-height:1.8;font-family:'JetBrains Mono',monospace}
+.bdBest b{color:#4dff9a}
+.bdTitle{font-family:'Unbounded',sans-serif;font-size:13px;color:#bd2635;letter-spacing:2px;margin:14px 0 6px}
+.bdEmpty{color:#5a6472;font-size:12px;font-style:italic;padding:4px 0}
+.bdTable{width:100%;border-collapse:collapse;font-size:12px;font-family:'JetBrains Mono',monospace}
+.bdTable th{color:#5a6472;text-align:left;padding:4px 6px;border-bottom:1px solid #222;font-size:10px;letter-spacing:1px}
+.bdTable td{padding:4px 6px;color:#c0c6d0;border-bottom:1px solid #16161c}
+.bdTable tr.lead td{color:#4dff9a}
 .tk{display:flex;white-space:nowrap;animation:tk 30s linear infinite;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:11px;letter-spacing:5px;color:#6a7280}
 .tk span{padding-right:56px}
 @keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -187,14 +199,16 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="settingsBtn">⚙ НАСТРОЙКИ</button>
       <button id="creditsBtn">ℹ УПРАВЛЕНИЕ</button>
       <button id="qualityBtn">🖼 ГРАФИКА: СРЕДНЯЯ</button>
+      <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v4.3</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">АКТОВ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v4.4</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
   </div></div>
+  <div id="modRow"><input id="modInput" type="password" placeholder="· · ·" autocomplete="off"><button id="modGo">→</button></div>
 </div>
 
 <!-- ТИТР АКТА / НОЧИ -->
@@ -324,6 +338,31 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
   </div>
 </div>
 
+<!-- АВТОРСКОЕ МЕНЮ -->
+<div id="modModal" class="modal hidden" style="z-index:62">
+  <div class="modal-box">
+    <h2>АВТОРСКОЕ МЕНЮ</h2>
+    <div class="sub" style="margin-bottom:10px">режим модератора · все акты разблокированы</div>
+    <div class="setting-row"><span>Скорость монстра ×<b id="mSpdVal">1.0</b></span><input type="range" id="mSpdRange" min="0.5" max="2.5" step="0.1" value="1"></div>
+    <div class="setting-row"><span>Скорость игрока ×<b id="pSpdVal">1.0</b></span><input type="range" id="pSpdRange" min="0.5" max="2.5" step="0.1" value="1"></div>
+    <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;justify-content:space-between;align-items:center">
+      <button id="resetBoardBtn">СБРОСИТЬ РЕКОРДЫ</button>
+      <button id="closeModBtn" class="main" style="padding:10px 24px">ГОТОВО</button>
+    </div>
+  </div>
+</div>
+
+<!-- ЛИДЕРЫ -->
+<div id="boardModal" class="modal hidden">
+  <div class="modal-box">
+    <h2>ТАБЛИЦА ЛИДЕРОВ</h2>
+    <div class="setting-row"><span>Твоё имя в таблице</span><input type="text" id="nameInput" maxlength="16" autocomplete="off" style="background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12px;border-radius:3px;font-family:inherit;font-size:12px;width:46%;box-sizing:border-box"></div>
+    <div id="boardBest" class="bdBest"></div>
+    <div id="boardList"></div>
+    <div style="text-align:right;margin-top:16px"><button id="closeBoardBtn" class="main" style="padding:10px 24px">ЗАКРЫТЬ</button></div>
+  </div>
+</div>
+
 <!-- СПРАВКА -->
 <div id="creditsModal" class="modal hidden">
   <div class="modal-box">
@@ -390,8 +429,41 @@ const store = {
   get(k,d){ try{ const v = localStorage.getItem('le3_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
   set(k,v){ try{ localStorage.setItem('le3_'+k, JSON.stringify(v)); }catch(e){} }
 };
-const Settings = Object.assign({ volume:.8, sensUI:6, vhs:true, invertY:false, touchUI:IS_TOUCH, diff:'normal', quality:(IS_TOUCH?'low':'high') }, store.get('settings',{}));
-const Save = Object.assign({ unlocked:1, won:false, deaths:0 }, store.get('save',{}));
+const Settings = Object.assign({ volume:.8, sensUI:6, vhs:true, invertY:false, touchUI:IS_TOUCH, diff:'normal', quality:(IS_TOUCH?'low':'high'), mSpd:1, pSpd:1 }, store.get('settings',{}));
+const Save = Object.assign({ unlocked:1, won:false, deaths:0, name:'ИГРОК' }, store.get('save',{}));
+const MOD_CODE = 'mqpzxsaw x katana';
+const DIFF_LABEL = { peaceful:'МИРНАЯ', easy:'ЛЁГКАЯ', normal:'ОБЫЧНАЯ', hard:'КОШМАР', ghost:'НЕВИДИМЫЙ' };
+function fmtTime(t){ t=Math.max(0,Math.floor(t||0)); const m=Math.floor(t/60), s=t%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+function getBoard(){ return store.get('board',[]); }
+function addScore(act){
+  try{
+    const b=getBoard();
+    b.push({ n:(Save.name||'ИГРОК').slice(0,16), a:act, d:Settings.diff, t:Math.round(S.actTime||0) });
+    b.sort((x,y)=>x.t-y.t);
+    store.set('board',b.slice(0,60));
+  }catch(e){}
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderBoard(){
+  const b=getBoard(), best={}, box=$('boardList'), top=$('boardBest');
+  b.forEach(e=>{ if(!best[e.d]||e.t<best[e.d].t) best[e.d]=e; });
+  let sum='';
+  ['hard','normal','easy'].forEach(d=>{ if(best[d]) sum+='<div>'+(DIFF_LABEL[d]||d)+': лидирует <b>'+esc(best[d].n)+'</b> — '+fmtTime(best[d].t)+' (АКТ '+['I','II','III'][best[d].a-1]+')</div>'; });
+  top.innerHTML=sum||'<div>Рекордов пока нет — пройди акт и попади в таблицу!</div>';
+  let html='';
+  for(let a=1;a<=3;a++){
+    const rows=b.filter(e=>e.a===a).sort((x,y)=>x.t-y.t).slice(0,8);
+    html+='<div class="bdTitle">АКТ '+['I','II','III'][a-1]+'</div>';
+    if(!rows.length){ html+='<div class="bdEmpty">— пока никто не прошёл —</div>'; continue; }
+    const lead={}; rows.forEach(e=>{ if(!(e.d in lead)) lead[e.d]=e.t; });
+    html+='<table class="bdTable"><tr><th>#</th><th>ИГРОК</th><th>СЛОЖНОСТЬ</th><th>ВРЕМЯ</th></tr>';
+    rows.forEach((e,i)=>{
+      html+='<tr'+(lead[e.d]===e.t?' class="lead"':'')+'><td>'+(i+1)+'</td><td>'+esc(e.n)+'</td><td>'+(DIFF_LABEL[e.d]||e.d)+'</td><td>'+fmtTime(e.t)+'</td></tr>';
+    });
+    html+='</table>';
+  }
+  box.innerHTML=html;
+}
 const sens = () => Settings.sensUI/10*0.009;
 
 const CFG = {
@@ -1544,7 +1616,7 @@ function setupSpots(g){
 }
 function startAct(n,retry){
   Sound.init(); Sound.resume();
-  S.act=n; S.sel=n;
+  S.act=n; S.sel=n; S.actTime=0;
   if(n===1) startAct1(retry&&S.introSeen);
   else if(n===2) startMansion();
   else startStealth(3);
@@ -1725,7 +1797,7 @@ function chaseUpdate(dt){
   const fwd=clamp(-Input.joyY+((k.KeyW||k.ArrowUp)?1:0)-((k.KeyS||k.ArrowDown)?1:0),0,1);
   const moving=fwd>.08;
   const run=(Input.running||k.ShiftLeft||k.ShiftRight)&&P.stamina>3;
-  let spd=CFG.chaseSpeed*D().spd;
+  let spd=CFG.chaseSpeed*D().spd*(Settings.pSpd||1);
   if(run&&moving){ spd*=1.28; P.stamina=Math.max(0,P.stamina-dt*20); } else P.stamina=Math.min(100,P.stamina+dt*14);
   if(P.crouching) spd*=.8;
   if(P.stumbleT>0){ spd*=.35; P.stumbleT-=dt; }
@@ -1734,7 +1806,7 @@ function chaseUpdate(dt){
   P.x=clamp(P.x+clamp(sx,-1,1)*4.4*dt*(moving?1:.55),-2.8,2.8);
   if(P.jumping){ P.vy-=CFG.gravity*dt; P.y+=P.vy*dt; if(P.y<=1.65){ P.y=1.65; P.jumping=false; P.vy=0; Sound.snowStep(); } }
   else P.y=lerp(P.y,P.crouching?1.0:1.65,Math.min(1,dt*12));
-  let mSpd=CFG.monsterChase*D().spd*(1+Math.min(P.z/420,.15));
+  let mSpd=CFG.monsterChase*D().spd*(Settings.mSpd||1)*(1+Math.min(P.z/420,.15));
   if(S.gap>14) mSpd*=1.12; else if(S.gap<5) mSpd*=.88;
   for(const o of chaseObs){
     if(o.done) continue;
@@ -1783,6 +1855,7 @@ function chaseUpdate(dt){
 function finishAct1(){
   Save.unlocked=Math.max(Save.unlocked,2); store.set('save',Save);
   Sound.breakDoor(); Sound.stinger();
+  addScore(1);
   showEnd('win','АКТ I ПРОЙДЕН','Ты захлопнул тяжёлую дверь убежища перед мордой твари.<br>Но пути назад нет: ты вырвался в соседний подъезд и в панике врываешься в чужую квартиру...<br>Сегодня они придут снова.',{next:true});
 }
 
@@ -1956,6 +2029,7 @@ function act2Update(dt){
 }
 function finishAct2(){
   Save.unlocked=Math.max(Save.unlocked,3); store.set('save',Save); Sound.stinger();
+  addScore(2);
   showEnd('win','АКТ II ПРОЙДЕН','Шесть утра. Твари ушли с первыми лучами — особняк опустел.<br>Из окна видно, как над крышами мигает красный огонь радиовышки: именно оттуда идёт мёртвая волна.<br>Ты знаешь, что должен сделать.',{next:true});
 }
 
@@ -2396,6 +2470,7 @@ function outroUpdate(dt){
     if(!S.o.ended){
       S.o.ended=true;
       $('scareText').style.display='none'; $('hurt').style.opacity=0;
+      addScore(3);
       showEnd('lose','ЭТО НЕ СОН','Вся «игра» была записью на чужом телефоне. Ты сидел в тёмной квартире и смотрел видео, которое никому не показывали.<br>Экран погас. А из прихожей раздался скрип половицы.<br><br>Чёрное чучело уже в комнате. Волна не кончилась.<br><br><span style="color:#5a6472;font-size:12px;letter-spacing:2px">ЭФИР 87.6 · СПАСИБО ЗА ИГРУ «ПОСЛЕДНИЙ ЭФИР»</span>',{retry:true});
     }
   }
@@ -2408,6 +2483,7 @@ function applyHandheld(dt,amp){
 
 /* ----- монстр: движение и ИИ ----- */
 function stepMonster(E,tx,tz,spd,dt,free){
+  spd=spd*(Settings.mSpd||1);
   const dx=tx-E.x,dz=tz-E.z,d=Math.hypot(dx,dz);
   if(d<.3){ E.moving=false; return true; }
   const base=Math.atan2(dx,dz), step=Math.min(spd*dt,d);
@@ -2578,7 +2654,7 @@ function updatePlayer(dt){
   const wantRun=(Input.running||k.ShiftLeft||k.ShiftRight);
   const running=wantRun&&moving&&!P.crouching&&!P.tired;
   if(running) P.stamina=Math.max(0,P.stamina-dt*22); else P.stamina=Math.min(100,P.stamina+dt*(moving?9:15));
-  let speed=P.crouching?CFG.crouch:(running?CFG.run:CFG.walk);
+  let speed=(P.crouching?CFG.crouch:(running?CFG.run:CFG.walk))*(Settings.pSpd||1);
   if(moving){
     const dx=(-Math.sin(P.yaw)*f+Math.cos(P.yaw)*s)*speed*dt, dz=(-Math.cos(P.yaw)*f-Math.sin(P.yaw)*s)*speed*dt;
     if(!blocked(P.x+dx,P.z,.35)) P.x+=dx; if(!blocked(P.x,P.z+dz,.35)) P.z+=dz;
@@ -2695,7 +2771,7 @@ function showEnd(kind,title,text,o={}){
 function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); b.classList.toggle('locked',i>Save.unlocked); b.classList.toggle('active',i===S.sel); }
   const prog=Save.won?3:(Save.unlocked-1);
-  $('saveInfo').textContent='АКТОВ ПРОЙДЕНО: '+clamp(prog,0,3)+'/3 · СМЕРТЕЙ: '+(Save.deaths||0);
+  $('saveInfo').textContent='АКТОВ ПРОЙДЕНО: '+clamp(prog,0,3)+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v4.4'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -2849,6 +2925,32 @@ function setupUI(){
   $('retryBtn').onclick=()=>{ Sound.init(); startAct(S.act,true); };
   $('nextActBtn').onclick=()=>{ Sound.init(); startAct(Math.min(3,S.act+1),false); };
   $('endMenuBtn').onclick=toMenu;
+  $('boardBtn').onclick=()=>{ renderBoard(); $('boardModal').classList.remove('hidden'); };
+  $('closeBoardBtn').onclick=()=>$('boardModal').classList.add('hidden');
+  $('nameInput').value=Save.name||'ИГРОК';
+  $('nameInput').addEventListener('change',e=>{ Save.name=(e.target.value||'ИГРОК').slice(0,16); store.set('save',Save); });
+  $('nameInput').addEventListener('keydown',e=>e.stopPropagation());
+  const modTry=()=>{
+    const v=($('modInput').value||'').trim().toLowerCase();
+    if(v===MOD_CODE){
+      $('modInput').value='';
+      Save.unlocked=3; store.set('save',Save); refreshActButtons();
+      $('mSpdRange').value=Settings.mSpd; $('pSpdRange').value=Settings.pSpd;
+      $('mSpdVal').textContent=(+Settings.mSpd).toFixed(1); $('pSpdVal').textContent=(+Settings.pSpd).toFixed(1);
+      $('modModal').classList.remove('hidden');
+      Sound.tone(660,.12,.2); setTimeout(()=>Sound.tone(880,.16,.15),120);
+    } else if(v){
+      $('menuHint').textContent='НЕВЕРНЫЙ КОД';
+      setTimeout(()=>$('menuHint').textContent='',1800);
+      $('modInput').value='';
+    }
+  };
+  $('modGo').addEventListener('click',modTry);
+  $('modInput').addEventListener('keydown',e=>{ e.stopPropagation(); if(e.key==='Enter'){ e.preventDefault(); modTry(); } });
+  $('mSpdRange').addEventListener('input',e=>{ Settings.mSpd=+e.target.value; $('mSpdVal').textContent=Settings.mSpd.toFixed(1); store.set('settings',Settings); });
+  $('pSpdRange').addEventListener('input',e=>{ Settings.pSpd=+e.target.value; $('pSpdVal').textContent=Settings.pSpd.toFixed(1); store.set('settings',Settings); });
+  $('closeModBtn').onclick=()=>$('modModal').classList.add('hidden');
+  $('resetBoardBtn').onclick=()=>{ store.set('board',[]); renderBoard(); };
 }
 
 /* =====================================================================
@@ -2857,6 +2959,7 @@ function setupUI(){
 let lastT=performance.now(), fpsT=0, fpsN=0, fpsRaw=lastT;
 function update(dt){
   S.elapsed+=dt;
+  if(PLAYSET.has(S.phase)) S.actTime=(S.actTime||0)+dt;
   if(S.msgTimer>0){ S.msgTimer-=dt; if(S.msgTimer<=0) $('message').classList.remove('show'); }
   if(!['a2night','a2m','cams'].includes(S.phase)&&PLAYSET.has(S.phase)) S.clockMin+=dt/6;
   const ph=S.phase;
