@@ -226,7 +226,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.0</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v6.1</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -415,7 +415,8 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <b>В укрытии дыши ровно:</b> держи <b>Shift</b> (или кнопку 🫁), пока есть стамина. Если выдохнешь рядом с тварью — она услышит.<br>
       <b>Бросок [Q]</b> уводит тварь с твоего пути. В погоне следуй за <b style="color:#55ddff">синим светом</b> на развилках.
     </p>
-    <div style="text-align:right;margin-top:16px"><button id="closeCreditsBtn" class="main" style="padding:10px 24px">ПОНЯТНО</button></div>
+    <p style="font-size:11px;line-height:1.6;color:#5a6472;max-width:none">Музыка и звуки: Universfield, Cinematic-Soul, AlexGrohl, SoundReality, VasilyAtsevich, Minelaugh2 — Pixabay (свободная лицензия).</p>
+     <div style="text-align:right;margin-top:16px"><button id="closeCreditsBtn" class="main" style="padding:10px 24px">ПОНЯТНО</button></div>
   </div>
 </div>
 
@@ -779,6 +780,45 @@ const Sound = {
     this.R.o.frequency.setTargetAtTime(300+q*140,t,.05);
   },
   radioStop(){ if(!this.R) return; try{ this.R.s.stop(); this.R.o.stop(); }catch(e){} this.R=null; }
+};
+
+/* ===================== МУЗЫКА ПО СЦЕНАМ (Pixabay, CC0) ===================== */
+const Music={
+  t:{}, cur:null, _i:false,
+  init(){
+    if(this._i) return; this._i=true;
+    const mk=(src,loop,base)=>{
+      const a=new Audio(src); a.loop=loop; a.preload='auto'; a._base=base;
+      a.addEventListener('error',()=>{ a.bad=true; });
+      a.volume=base*Settings.volume;
+      return a;
+    };
+    this.t.menu=mk('music/menu.mp3',true,.6);
+    this.t.mall=mk('music/mall.mp3',true,.5);
+    this.t.ether=mk('music/ether.mp3',true,.6);
+    this.t.hide=mk('music/hide.mp3',true,.45);
+    this.t.chase=mk('music/chase.mp3',true,.8);
+    this.t.sting=mk('music/sting.mp3',false,.9);
+  },
+  play(name){
+    this.init();
+    const nt=this.t[name];
+    if(!nt||nt.bad){ if(name==='menu') Sound.musicBox(); return; }
+    if(this.cur===nt) return;
+    try{
+      Object.values(this.t).forEach(a=>{ if(a!==nt&&!a.bad) a.pause(); });
+      nt.currentTime=0;
+      nt.play().catch(()=>{ this.cur=null; });
+      this.cur=nt;
+    }catch(e){}
+  },
+  stop(){ if(this.cur){ try{ this.cur.pause(); }catch(e){} this.cur=null; } },
+  sting(){
+    this.init();
+    const s=this.t.sting;
+    if(s&&!s.bad){ try{ s.currentTime=0; s.volume=Math.min(1,s._base*Settings.volume); s.play().catch(()=>{}); }catch(e){} }
+  },
+  setVol(){ Object.values(this.t).forEach(a=>{ if(!a.bad) a.volume=a._base*Settings.volume; }); }
 };
 
 /* =====================================================================
@@ -2735,7 +2775,20 @@ function levelUpdate(dt){
     S.o.mallT-=dt;
     setTask('ПЕРЕСИДИ ДО ОТКРЫТИЯ: '+fmtTime(Math.max(0,S.o.mallT))+' · ПРЯЧЬСЯ В МАГАЗИНАХ');
     if(S.o.mallT<=0) finishMall();
+    if(S.o.bk>0){
+      S.o.bk-=dt;
+      a5.lights.forEach(l=>l.intensity=0);
+      if(S.o.bk<=0){ say('Свет мигнул и включился. Он где-то рядом...',2.8); S.o.bkT=rand(40,75); }
+      return;
+    }
+    S.o.bkT=(S.o.bkT==null?rand(30,50):S.o.bkT-dt);
+    if(S.o.bkT<=0){
+      S.o.bk=rand(5,7.5); Sound.jingle(); Music.sting();
+      say('СВЕТ ВЫРУБИЛО. СТОЙ ТИХО И НЕ ДЫШИ...',3.2);
+      if(Math.random()<.65) Sound.monsterVoice(pick(['hiss','gurgle','whisper']));
+    }
     a5.lights.forEach(l=>{ if(Math.random()>.97) l.intensity=Math.random()>.5?3:15; });
+    if(Math.random()<dt*.05){ Sound.jingle(); if(Math.random()<.4) say('Где-то звенят колокольчики...',2.6); }
     return;
   }
   const LG=(curG==='act4')?a4:a3;
@@ -3054,7 +3107,7 @@ function distract(){
 }
 function startMonsterChase(){
   M.state='chase'; M.alert=1; M.lostT=0; M.lx=P.x; M.lz=P.z; M.sawHide=false;
-  Sound.stinger(); Sound.growl(1.4,1.2); Sound.monsterVoice('roar'); say('ОН ТЕБЯ ЗАМЕТИЛ! БЕГИ ИЛИ СПРЯЧЬСЯ!',2.5); $('hurt').style.opacity=.5; setTimeout(()=>$('hurt').style.opacity=0,300);
+  Music.sting(); Sound.stinger(); Sound.growl(1.4,1.2); Sound.monsterVoice('roar'); say('ОН ТЕБЯ ЗАМЕТИЛ! БЕГИ ИЛИ СПРЯЧЬСЯ!',2.5); $('hurt').style.opacity=.5; setTimeout(()=>$('hurt').style.opacity=0,300);
 }
 function stealthMonster(dt){
   if(D().noMonster){ M.group.visible=false; S.fear=0; return; }
@@ -3122,7 +3175,7 @@ function stealthMonster(dt){
       if(vis){ M.lx=P.x; M.lz=P.z; M.lostT=0; } else M.lostT+=dt;
       let tx=M.lx,tz=M.lz;
       if(P.hidden&&M.sawHide){ const e=P.hideSpot.enter; tx=e.x; tz=e.z; if(Math.hypot(M.x-e.x,M.z-e.z)<1.4){ die('Он видел, куда ты спрятался.'); return; } }
-      const arrived=navMove(tx,tz,L.chaseSpd*DS,dt);
+      const arrived=navMove(tx,tz,L.chaseSpd*DS*((S.o&&S.o.bk>0)?1.25:1),dt);
       if(!P.hidden&&d<1.05){ die('Тварь настигла тебя.'); return; }
       if((arrived&&!vis&&!(P.hidden&&M.sawHide))||M.lostT>4||(d>22&&M.lostT>2)){ M.state='search'; M.stateT=9; M.alert=.5; M.tx=M.lx; M.tz=M.lz; M.pickT=0; }
       break; }
@@ -3130,8 +3183,38 @@ function stealthMonster(dt){
       M.stateT-=dt; M.pickT-=dt;
       if(P.hidden&&P.flashlight&&d<5){ die('Свет выдал тебя в укрытии.'); return; }
       if(M.pickT<=0){ M.pickT=2.2; const a=rand(0,PI*2),r=rand(1,4); const tx=M.lx+Math.sin(a)*r,tz=M.lz+Math.cos(a)*r; if(!blocked(tx,tz,.5)){ M.tx=tx; M.tz=tz; } }
+      if(P.hidden&&d<7){
+        M.checkT=(M.checkT==null?3:M.checkT-dt);
+        if(M.checkT<=0){
+          M.checkT=4.5;
+          const sp=SPOTS[curG]||[]; let bs=null,bd2=1e9;
+          sp.forEach(s=>{ const dd=Math.hypot(s.enter.x-M.x,s.enter.z-M.z); if(dd<bd2){ bd2=dd; bs=s; } });
+          if(bs&&bd2<9){ M.tx=bs.enter.x; M.tz=bs.enter.z; }
+        }
+      }
       navMove(M.tx,M.tz,L.patrolSpd*1.3*DS,dt);
-      if(M.stateT<=0){ M.state='patrol'; M.alert=0; let b=0,bd=1e9; L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-M.x,p.z-M.z); if(dd<bd){ bd=dd; b=i; } }); M.wp=b; say('ОН ПОТЕРЯЛ ТЕБЯ...',2); }
+      if(M.stateT<=0){
+        if(P.hidden&&d<10&&Math.random()<.45){
+          M.state='feign'; M.stateT=rand(3.5,5.5);
+          let b=0,bd2=0;
+          L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-M.x,p.z-M.z); if(dd>bd2){ bd2=dd; b=i; } });
+          M.tx=L.patrol[b].x; M.tz=L.patrol[b].z;
+          say('Шаги удаляются... Кажется, он ушёл.',3);
+        } else {
+          M.state='patrol'; M.alert=0; let b=0,bd2=1e9;
+          L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-M.x,p.z-M.z); if(dd<bd2){ bd2=dd; b=i; } });
+          M.wp=b; say('ОН ПОТЕРЯЛ ТЕБЯ...',2);
+        }
+      }
+      break; }
+    case 'feign':{
+      M.stateT-=dt;
+      navMove(M.tx,M.tz,L.patrolSpd*DS,dt);
+      if(M.stateT<=0){
+        M.state='investigate'; M.tx=P.x; M.tz=P.z; M.alert=.5; M.stateT=0;
+        Sound.jingle(); Sound.creak();
+        say('...ИЛИ НЕ УШЁЛ. ОН ИДЁТ НАЗАД!',2.8);
+      }
       break; }
   }
   M.group.position.set(M.x,0,M.z); M.group.rotation.y=M.yaw;
@@ -3341,7 +3424,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.0'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v6.1'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -3356,7 +3439,7 @@ function setPause(v){
   S.paused=v; $('pause').classList.toggle('hidden',!v);
   if(Sound.ctx){ v?Sound.ctx.suspend():Sound.ctx.resume(); }
   if(window.speechSynthesis) speechSynthesis.cancel();
-  if(v){ releaseInteract(); if(document.pointerLockElement) document.exitPointerLock(); }
+  if(v){ releaseInteract(); if(document.pointerLockElement) document.exitPointerLock(); Music.stop(); }
 }
 
 /* =====================================================================
@@ -3457,7 +3540,7 @@ function setupUI(){
   const applyVhs=()=>{ const on=Settings.vhs&&Settings.quality!=='low'; $('scanlines').style.display=on?'block':'none'; $('grain').style.display=on?'block':'none'; };
   applyVhs();
   const sv=()=>store.set('settings',Settings);
-  $('volRange').addEventListener('input',e=>{ Settings.volume=e.target.value/100; Sound.setVolume(Settings.volume); sv(); });
+  $('volRange').addEventListener('input',e=>{ Settings.volume=e.target.value/100; Sound.setVolume(Settings.volume); Music.setVol(); sv(); });
   $('sensRange').addEventListener('input',e=>{ Settings.sensUI=+e.target.value; sv(); });
   $('vhsCheck').addEventListener('change',e=>{ Settings.vhs=e.target.checked; applyVhs(); sv(); });
   $('invYCheck').addEventListener('change',e=>{ Settings.invertY=e.target.checked; sv(); });
@@ -3557,6 +3640,13 @@ function update(dt){
     if(M.group.visible) Sound.monsterVoice('whisper');
   }
   const ph=S.phase;
+  if(ph==='menu') Music.play('menu');
+  else if(ph==='dead'||ph==='end') Music.stop();
+  else if(PLAYSET.has(ph)){
+    if(ph==='chase'||curG==='street') Music.play('chase');
+    else if(curG==='act5'||curG==='act4'||curG==='act3'||curG==='act2') Music.play(S.radio?'ether':'mall');
+    else if(curG==='apt') Music.play('hide');
+  }
   if(ph==='menu'){
     const mt=S.elapsed;
     camera.position.set(Math.sin(mt*.05)*2,1.7+Math.sin(mt*.3)*.04,-1+Math.cos(mt*.05)*1.5);
