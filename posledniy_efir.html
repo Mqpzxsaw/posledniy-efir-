@@ -226,7 +226,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v5.1</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · v5.2</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · НЕ ВЫХОДИТЕ НА УЛИЦУ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -471,7 +471,7 @@ function getBoard(){ return store.get('board',[]); }
 function addScore(act){
   try{
     const b=getBoard();
-    b.push({ n:(Save.name||'ИГРОК').slice(0,16), a:act, d:Settings.diff, t:Math.round(S.actTime||0) });
+    b.push({ n:(Save.name||'ИГРОК').slice(0,16), a:act, d:Settings.diff, t:Math.round(S.actTime||0), p:S.part||1 });
     b.sort((x,y)=>x.t-y.t);
     store.set('board',b.slice(0,60));
   }catch(e){}
@@ -485,9 +485,10 @@ function renderBoard(){
     const rows=b.filter(e=>e.d===d).sort((x,y)=>x.t-y.t).slice(0,8);
     html+='<div class="bdTitle">'+(DIFF_LABEL[d]||d)+'</div>';
     if(!rows.length){ html+='<div class="bdEmpty">— пока никто не прошёл —</div>'; return; }
-    html+='<table class="bdTable"><tr><th>#</th><th>ИГРОК</th><th>АКТ</th><th>ВРЕМЯ</th></tr>';
+    html+='<table class="bdTable"><tr><th>#</th><th>ИГРОК</th><th>ЧАСТЬ·АКТ</th><th>ВРЕМЯ</th></tr>';
     rows.forEach((e,i)=>{
-      html+='<tr><td>'+(i+1)+'</td><td>'+esc(e.n)+'</td><td>'+['I','II','III'][e.a-1]+'</td><td>'+fmtTime(e.t)+'</td></tr>';
+      const pa='Ч'+(e.p||1)+'·АКТ '+['I','II','III'][e.a-1];
+      html+='<tr><td>'+(i+1)+'</td><td>'+esc(e.n)+'</td><td>'+pa+'</td><td>'+fmtTime(e.t)+'</td></tr>';
     });
     html+='</table>';
   });
@@ -917,8 +918,8 @@ function updateHorrorFX(dt, fear){
   }
 }
 const GR = {};
-const COL = {apt:[],chase:[],act2:[],act3:[],act4:[]};
-const SPOTS = {apt:[],act2:[],act3:[],act4:[]};
+const COL = {apt:[],chase:[],act2:[],act3:[],act4:[],act5:[]};
+const SPOTS = {apt:[],act2:[],act3:[],act4:[],act5:[]};
 let curG = 'apt';
 let INT = [];
 const ENV = {
@@ -926,7 +927,8 @@ const ENV = {
   street:{bg:0x060810,fog:.032,h:[0x405060,0x0a0c10,.4]},
   act2:{bg:0x020302,fog:.07,h:[0x2a3528,0x060806,.15]},
   act3:{bg:0x030204,fog:.065,h:[0x301828,0x0a0608,.14]},
-  lab:{bg:0x030609,fog:.06,h:[0x2a4a58,0x040a10,.17]}
+  lab:{bg:0x030609,fog:.06,h:[0x2a4a58,0x040a10,.17]},
+  mall:{bg:0x04070a,fog:.05,h:[0x2e4250,0x050a10,.22]}
 };
 function setEnv(k){ const e=ENV[k]; scene.background.setHex(e.bg); scene.fog.color.setHex(e.bg); scene.fog.density=e.fog; hemi.color.setHex(e.h[0]); hemi.groundColor.setHex(e.h[1]); hemi.intensity=e.h[2]; }
 const PART_VIBES={
@@ -944,6 +946,7 @@ function showLevel(k){
   GR.act2.visible = (k==='act2');
   GR.act3.visible = (k==='act3');
   if(GR.act4) GR.act4.visible = (k==='act4');
+  if(GR.act5) GR.act5.visible = (k==='act5');
   if(chaseSnow) chaseSnow.visible = (k==='street');
   if(moon) moon.visible = (k==='street');
 }
@@ -1391,6 +1394,55 @@ function buildLab(){
   a4.batt=[{x:200,z:6},{x:196.5,z:18},{x:203.5,z:21},{x:200,z:31}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm2); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
 }
 
+/* ===================== ЧАСТЬ 2 АКТ I: ЗАКРЫТЫЙ ТЦ ===================== */
+let a5={};
+function buildMall(){
+  const g=GR.act5=new THREE.Group(); scene.add(g);
+  const A='act5';
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(24,42),tmat('tile',12,21,.55)); fl.rotation.x=-PI/2; fl.position.set(200,0,21); fl.receiveShadow=true; g.add(fl);
+  const ce=new THREE.Mesh(new THREE.PlaneGeometry(24,42),smat(0x11161c,1)); ce.rotation.x=PI/2; ce.position.set(200,5,21); g.add(ce);
+  wallBox(g,A,189,21,.3,42,5,'paint'); wallBox(g,A,211,21,.3,42,5,'paint');
+  wallBox(g,A,200,1.9,22.6,.3,5,'paint'); wallBox(g,A,200,40.1,22.6,.3,5,'paint');
+  const shopFront=(fx,z0,z1,ga,gb)=>{
+    if(ga>z0) wallBox(g,A,fx,(z0+ga)/2,.25,ga-z0,3.6,'paint');
+    if(gb<z1) wallBox(g,A,fx,(gb+z1)/2,.25,z1-gb,3.6,'paint');
+  };
+  [[4,6.5,8.5],[16,18.5,20.5],[28,30.5,32.5]].forEach(s=>{ shopFront(196,s[0],s[0]+6,s[1],s[2]); shopFront(204,s[0],s[0]+6,s[1],s[2]); });
+  wallBox(g,A,192.5,13,7,.25,3.6,'paint'); wallBox(g,A,192.5,25,7,.25,3.6,'paint');
+  wallBox(g,A,207.5,13,7,.25,3.6,'paint'); wallBox(g,A,207.5,25,7,.25,3.6,'paint');
+  const neon=[0x4dd2ff,0xff5a7a,0x7affc0,0xffd24d,0xb08aff,0x7affc0];
+  [[196,7.5,0],[196,19.5,1],[196,31.5,2],[204,7.5,3],[204,19.5,4],[204,31.5,5]].forEach(p=>{
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.5),new THREE.MeshBasicMaterial({color:neon[p[2]],toneMapped:false}));
+    s.position.set(p[0]+(p[0]<200?.14:-.14),3.1,p[1]); s.rotation.y=p[0]<200?PI/2:-PI/2; g.add(s);
+  });
+  const shM=smat(0x3a3f46,.7,.5), ctM=smat(0x4a3b2e,.85,.4);
+  [[193.5,5.5],[193.5,17.5],[193.5,29.5]].forEach(p=>mkBox(g,A,p[0],.55,p[1],2.4,1.1,1,ctM,{tall:true}));
+  [[206.5,5.5],[206.5,17.5],[206.5,29.5]].forEach(p=>mkBox(g,A,p[0],.55,p[1],2.4,1.1,1,ctM,{tall:true}));
+  [[190.8,6.5],[190.8,18.5],[190.8,30.5],[209.2,6.5],[209.2,18.5],[209.2,30.5]].forEach(p=>mkBox(g,A,p[0],.9,p[1],.8,1.8,2.4,shM,{tall:true}));
+  const cm=smat(0x2a3038,.6,.5);
+  mkCloset(g,A,190.9,8.8,0,1.2,.9,2.4,cm,'ПРИМЕРОЧНАЯ');
+  mkCloset(g,A,209.1,8.8,0,1.2,.9,2.4,cm,'СКЛАД МАГАЗИНА');
+  mkCloset(g,A,190.9,20.8,0,1.2,.9,2.4,cm,'КАССА');
+  mkCloset(g,A,209.1,20.8,0,1.2,.9,2.4,cm,'ПРИМЕРОЧНАЯ');
+  mkCloset(g,A,190.9,32.8,0,1.2,.9,2.4,cm,'СКЛАД МАГАЗИНА');
+  mkCloset(g,A,209.1,32.8,0,1.2,.9,2.4,cm,'КАССА');
+  const plM=smat(0x24301e,.9), grM=smat(0x2e5a2a,.95);
+  [[196.4,14],[203.6,14],[196.4,28],[203.6,28]].forEach(p=>{
+    mkBox(g,A,p[0],.45,p[1],1,.9,1,plM,{tall:false});
+    const tr=new THREE.Mesh(new THREE.SphereGeometry(.55,8,6),grM); tr.position.set(p[0],1.15,p[1]); tr.scale.y=.8; g.add(tr);
+  });
+  [[196.9,21],[203.1,21]].forEach(p=>mkBox(g,A,p[0],.3,p[1],1.6,.6,.5,ctM,{tall:false}));
+  const fM=smat(0x2a3a44,.5,.6);
+  [[200,8],[200,34]].forEach(p=>{
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.2,.5,16),fM); f.position.set(p[0],.25,p[1]); g.add(f);
+    const w=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.1,16),new THREE.MeshStandardMaterial({color:0x3a6a8a,transparent:true,opacity:.7,roughness:.1})); w.position.set(p[0],.52,p[1]); g.add(w);
+    addCol(A,p[0],p[1],2.4,2.4,true);
+  });
+  a5.lights=[6,12,18,24,30,36].map(z=>{ const l=new THREE.PointLight(0xbfe2f2,15,16,2); l.position.set(200,4.6,z); g.add(l); return l; });
+  const fm=new THREE.MeshStandardMaterial({color:0x44ff88,emissive:0x22aa55,emissiveIntensity:.9});
+  a5.batt=[{x:193.5,z:9.5},{x:206.5,z:21.5},{x:200,z:37.5}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
+}
+
 /* ===================== ТВАРИ (чёрная и белая) ===================== */
 function buildCreature(pal){
   const E = {
@@ -1709,9 +1761,18 @@ function startAct(n,retry){
   Sound.init(); Sound.resume();
   S.part=S.partSel||1; S.act=n; S.sel=n; S.actTime=0;
   applyPartCreatures(S.part);
-  if(n===1) startAct1(retry&&S.introSeen);
-  else if(n===2) startMansion();
-  else { LV[3]=(S.part===2?LV_LAB:LV_TOWER); LV[3].nav=null; startStealth(3); }
+  if(n===1){
+    if(S.part===2){ LV[1]=LV_MALL; LV[1].nav=null; startMall(); }
+    else startAct1(retry&&S.introSeen);
+  }
+  else if(n===2){
+    if(S.part===2){ LV[2]=LV_LAB; LV[2].nav=null; startStealth(2); }
+    else startMansion();
+  }
+  else {
+    if(S.part===2) startStoryAct();
+    else { LV[3]=(S.part===2?LV_LAB:LV_TOWER); LV[3].nav=null; startStealth(3); }
+  }
   applyPartVibe();
 }
 
@@ -2477,6 +2538,9 @@ const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},cloc
 const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:203,z:31},
       patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2}],
       patrolSpd:1.9,chaseSpd:4.4,hear:1.25,sight:1.12};
+const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:38.5,yaw:PI},clock:22*60+10,spawn:{x:200,z:4},
+      patrol:[{x:197.5,z:5},{x:197.5,z:12},{x:197.5,z:19},{x:197.5,z:26},{x:197.5,z:33},{x:200,z:35.5},{x:202.5,z:33},{x:202.5,z:26},{x:202.5,z:19},{x:202.5,z:12},{x:202.5,z:5},{x:200,z:7}],
+      patrolSpd:1.6,chaseSpd:4.2,hear:1.2,sight:1.1};
 const LV = { 3:LV_TOWER };
 function startStealth(n){
   const L=LV[n]; resetCommon(); curG=L.g; showLevel(L.g); setEnv(L.env); Sound.setAmbience(L.amb);
@@ -2494,7 +2558,38 @@ function startStealth(n){
   }
   if(S.part===2) setupLab(); else setupAct3();
   refreshUI();
-  actCard('АКТ III', S.part===2?'ЛАБОРАТОРИЯ «ЦЕНТР»':'ВЫШКА ЭФИРА');
+  const lvName=(S.part===2)?(S.act===2?'ЗАБРОШЕННАЯ ЛАБОРАТОРИЯ':'ЛАБОРАТОРИЯ «ЦЕНТР»'):'ВЫШКА ЭФИРА';
+  actCard('АКТ '+['I','II','III'][S.act-1], lvName);
+}
+function startMall(){
+  resetCommon(); curG='act5'; showLevel('act5'); setEnv('mall'); Sound.setAmbience('hall');
+  const L=LV[1];
+  S.clockMin=L.clock; S.phase='play'; P.flashlight=false; $('flashBtn').classList.remove('active');
+  P.x=L.start.x; P.z=L.start.z; P.y=1.65; P.yaw=L.start.yaw; P.pitch=0;
+  S.o={mallT:240,mallMax:240};
+  setupSpots('act5');
+  if(!L.nav) buildNav(L);
+  M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.alert=0; M.grace=8; M.listen=0;
+  { let bd=1e9; L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-M.x,p.z-M.z); if(dd<bd){ bd=dd; M.wp=i; } }); }
+  M.group.visible=true; M.group.position.set(M.x,0,M.z);
+  addBatteries(a5.batt,'act5');
+  refreshUI(); actCard('АКТ I','ЗАКРЫТЫЙ ТЦ');
+  setTask('ПЕРЕСИДИ ДО ОТКРЫТИЯ: 04:00 · ПРЯЧЬСЯ В МАГАЗИНАХ');
+  say('ЗАКРЫТЫЙ ТЦ. Ты не успел выйти до закрытия... и ты здесь не один. БЕЛЫЙ БРАТ ходит между магазинов. Прячься в магазинах, сиди тихо — в 8 утра ТЦ откроют. Держись 4 минуты.',6.5);
+}
+function finishMall(){
+  if(S.phase==='dead') return;
+  Save.prog[S.part]=Math.max(Save.prog[S.part]||1,2); store.set('save',Save);
+  Sound.powerUp(); Sound.stinger();
+  addScore(1);
+  showEnd('win','АКТ I ПРОЙДЕН','В 8:00 ворота ТЦ открылись. Утренний свет, уборщики, музыка из динамиков — а Белый брат растворился между манекенов, будто его и не было.<br>Ты видел, куда он пошёл: к заброшенной лаборатории «Центр».',{next:true});
+}
+function startStoryAct(){
+  M.group.visible=false; W.group.visible=false; Sound.setAmbience('off');
+  Save.prog[2]=3; Save.prog[3]=Math.max(Save.prog[3]||0,1); store.set('save',Save);
+  playStory(2,()=>{
+    showEnd('win','ЧАСТЬ II ПРОЙДЕНА','Ты услышал его историю. Белый брат ждал дольше всех — и пришёл следом.<br>Теперь они знают друг о друге. Впереди — встреча.',{nextPart:true});
+  });
 }
 function takeBattery(b){ b.m.visible=false; b.taken=true; P.battery=Math.min(100,P.battery+40); Sound.pickup(); say('БАТАРЕЯ +40%',2); }
 function addBatteries(list,g){
@@ -2542,7 +2637,14 @@ function setupLab(){
   INT.push({g:'act4',x:200,z:20.5,r:2.2,label:'ГЛАВНЫЙ ПУЛЬТ',use(){ if(O.gens<3) say('Нет питания. Запусти все 3 реактора ('+O.gens+'/3).',2.5); else openRadio(); }});
   addBatteries(a4.batt,'act4');
   setTask('ЗАПУСТИ 3 РЕАКТОРА (УДЕРЖИВАЙ [E]). ПРЯЧЬСЯ В КРИО-ШКАФЫ!');
-  say('АКТ III: ЛАБОРАТОРИЯ «ЦЕНТР». Ты в доме Белого брата — здесь он родился. Он охраняет свои капсулы. Запусти 3 реактора и уйди через главный пульт.',5.5);
+  say('ЗАБРОШЕННАЯ ЛАБОРАТОРИЯ «ЦЕНТР». Ты в доме Белого брата — здесь он родился. Он охраняет свои капсулы. Запусти 3 реактора и настрой главный пульт на 87.6.',5.5);
+}
+function finishLab2(){
+  if(S.phase==='dead') return;
+  closeRadio();
+  Save.prog[S.part]=Math.max(Save.prog[S.part]||1,3); store.set('save',Save);
+  addScore(2); Sound.powerUp(); Sound.stinger();
+  showEnd('win','АКТ II ПРОЙДЕН','Реакторы загудели, пульт принял частоту 87.6. На старых мониторах лаборатории засветилась запись — история Белого брата.<br>Посмотри её.',{next:true});
 }
 function openRadio(){
   S.radio=true; S.radioOk=0; releaseInteract(); $('radioModal').classList.remove('hidden'); $('prompt').classList.add('hidden');
@@ -2555,9 +2657,16 @@ function updateRadio(dt){
   const f=$('radioDial').value/100, diff=Math.abs(f-87.6), q=clamp(1-diff/1.6,0,1);
   $('freqText').textContent=f.toFixed(2); $('sigFill').style.width=(q*100)+'%'; Sound.radioSet(q);
   P.noise=Math.max(P.noise,5.5*(1-q)+1.5);
-  if(diff<.07){ S.radioOk+=dt; if(S.radioOk>1.4) startStoryFinale(); } else S.radioOk=0;
+  if(diff<.07){ S.radioOk+=dt; if(S.radioOk>1.4){ if(S.part===2&&S.act===2) finishLab2(); else startStoryFinale(); } } else S.radioOk=0;
 }
 function levelUpdate(dt){
+  if(curG==='act5'){
+    S.o.mallT-=dt;
+    setTask('ПЕРЕСИДИ ДО ОТКРЫТИЯ: '+fmtTime(Math.max(0,S.o.mallT))+' · ПРЯЧЬСЯ В МАГАЗИНАХ');
+    if(S.o.mallT<=0) finishMall();
+    a5.lights.forEach(l=>{ if(Math.random()>.97) l.intensity=Math.random()>.5?3:15; });
+    return;
+  }
   const LG=(curG==='act4')?a4:a3;
   const k=S.o.gens/3, col=new THREE.Color(0xff2a20).lerp(new THREE.Color(0x30e0ff),k);
   LG.lights.forEach(l=>{ l.color.copy(col); if(Math.random()>.95) l.intensity=Math.random()>.5?4:16; });
@@ -3159,7 +3268,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v5.1'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · v5.2'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -3444,7 +3553,7 @@ function buildChips(){
 }
 
 function init(){
-  init3D(); buildApartment(); applyQuality(); buildChase(); buildAct2(); buildMansion(); buildAct3(); buildLab(); buildMonsters(); buildChips();
+  init3D(); buildApartment(); applyQuality(); buildChase(); buildAct2(); buildMansion(); buildAct3(); buildLab(); buildMall(); buildMonsters(); buildChips();
   setupInput(); setupUI(); refreshActButtons(); initHorrorFX(); drawBloodStains(); toMenu(); drawTV();
   requestAnimationFrame(loop);
 }
