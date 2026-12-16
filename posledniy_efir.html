@@ -4856,8 +4856,8 @@ function buildNewYear(){
     const b=new THREE.Mesh(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color:[0xff3050,0x30ff80,0x40a0ff,0xffd030][i%4],toneMapped:false}));
     b.position.set(-1.1+i*.31,2.97,8.88); GR.apt.add(b); gl.push(b);
   } NY.garlands.push(gl);
-  nyTree(GR.act5,'act5',200,59,1.6);
-  addCol('act5',200,59,1.7,1.7,true);
+  nyTree(GR.act5,'act5',200,44,1.6);
+  addCol('act5',200,44,1.7,1.7,true);
   NY.mallSnow=makeSnow(420,44,64,7,.35); NY.mallSnow.position.set(200,0,32);
   const gl2=[]; for(let i=0;i<10;i++){
     const b=new THREE.Mesh(new THREE.SphereGeometry(.05,6,6),new THREE.MeshBasicMaterial({color:[0xff3050,0x30ff80,0x40a0ff,0xffd030,0xff60c0][i%5],toneMapped:false}));
