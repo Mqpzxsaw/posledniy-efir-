@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ПОСЛЕДНИЙ ЭФИР — хоррор на одну ночь</title>
+<meta name="description" content="Бесплатный хоррор: двое братьев, мёртвая частота 87.6 и то, что выходит в эфир. Играй прямо в браузере.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05060a;color:#c9ccd6;font-family:Arial,Helvetica,sans-serif;overflow-x:hidden}
+canvas#bg{position:fixed;inset:0;z-index:0}
+.wrap{position:relative;z-index:2}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 18px}
+.rec{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:4px;color:#d8dbe2;border:1px solid #333846;padding:7px 16px;border-radius:3px;background:rgba(5,6,10,.6)}
+.rec i{width:10px;height:10px;border-radius:50%;background:#e8323e;animation:bl 1.4s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.15}}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(52px,11vw,120px);line-height:.95;color:#e8e3d8;text-shadow:0 0 60px rgba(120,0,20,.55);margin:26px 0 6px;font-weight:900;letter-spacing:2px}
+.freq{font-size:clamp(14px,2.6vw,20px);letter-spacing:7px;color:#a8b0c0}
+.freq b{color:#d8323e}
+.tag{max-width:640px;margin:26px auto 0;font-size:16px;line-height:1.65;color:#b8bdc9}
+.btns{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-block;padding:16px 34px;border-radius:6px;font-size:16px;font-weight:bold;text-decoration:none;letter-spacing:1px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.play{background:#a01626;color:#fff;box-shadow:0 6px 30px rgba(160,22,38,.45)}
+.ghost{background:rgba(10,12,18,.7);color:#d8dbe2;border:1px solid #333846}
+section{padding:70px 18px;max-width:960px;margin:0 auto;position:relative}
+h2{font-family:Georgia,serif;color:#e8e3d8;font-size:clamp(26px,5vw,38px);margin-bottom:26px;letter-spacing:1px}
+h2 span{color:#d8323e}
+.about p{font-size:16px;line-height:1.75;color:#b8bdc9;margin-bottom:16px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:rgba(13,15,22,.82);border:1px solid #23252f;border-left:3px solid #a01626;border-radius:6px;padding:18px}
+.card h3{color:#e8e3d8;font-size:16px;margin-bottom:8px;letter-spacing:.5px}
+.card p{font-size:13.5px;line-height:1.6;color:#9aa0ad}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;counter-reset:act}
+.act{background:rgba(13,15,22,.82);border:1px solid #23252f;border-radius:6px;padding:16px;text-align:center}
+.act b{display:block;color:#d8323e;font-family:Georgia,serif;font-size:26px;margin-bottom:6px}
+.act span{font-size:13.5px;color:#b8bdc9}
+.note{font-size:13px;color:#7d8391;text-align:center;margin-top:14px}
+footer{position:relative;z-index:2;text-align:center;padding:44px 18px;font-size:13px;color:#7d8391}
+footer a{color:#c96a75;text-decoration:none}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap">
+
+<div class="hero">
+  <span class="rec"><i></i>REC · 87.6 МГц</span>
+  <h1>ПОСЛЕДНИЙ<br>ЭФИР</h1>
+  <div class="freq">ЧАСТОТА <b>87.6</b> · МЁРТВАЯ ВОЛНА</div>
+  <p class="tag">Новогодняя ночь 31.12.1986. Новости прервались на полуслове.
+  В эфире — не музыка. Двое братьев остаются одни в квартире на девятом этаже,
+  и в радио кто-то зовёт на помощь.</p>
+  <div class="btns">
+    <a class="btn play" href="https://mqpzxsaw.itch.io/posledniy-efir">▶ ИГРАТЬ БЕСПЛАТНО</a>
+    <a class="btn ghost" href="https://mqpzxsaw.github.io/posledniy-efir-/posledniy_efir.html?v=130">Открыть в браузере</a>
+  </div>
+</div>
+
+<section class="about" id="about">
+  <h2>ОДНА НОЧЬ. <span>ДВОЕ БРАТЬЕВ.</span> ДЕВЯТЬ АКТОВ.</h2>
+  <p>Старший брат держит рацию и слышит в мёртвой частоте то, чего там быть не должно.
+  Младший учится главному правилу этой ночи: когда в эфире говорят — <b>не отвечай</b>.</p>
+  <p>Квартира, подвал, улицы в снегу, башня, лаборатория «ЦЕНТР», заброшенный ТЦ «Волна» —
+  каждая локация прячет свою историю и своё нечто, что выходит в эфир после полуночи.</p>
+</section>
+
+<section id="features">
+  <h2>ЧТО ВНУТРИ</h2>
+  <div class="grid">
+    <div class="card"><h3>🔦 Фонарик и темнота</h3><p>Объёмный луч, тени, мерцающие лампы. Свет — твой единственный друг.</p></div>
+    <div class="card"><h3>👂 Монстр слышит бег</h3><p>Бежишь — он охотится. Идёшь — он ищет. Присел — молись, что вплотную не стоял.</p></div>
+    <div class="card"><h3>📻 Живое радио</h3><p>Старший брат говорит по рации: подсказки, шёпот и то, что слышит в мёртвой частоте.</p></div>
+    <div class="card"><h3>🔒 Секреты и чит-код</h3><p>Скрытые записки, секретный режим и легендарный код, о котором знают только свои.</p></div>
+  </div>
+</section>
+
+<section id="acts">
+  <h2>ТРИ ЧАСТИ · <span>ДЕВЯТЬ АКТОВ</span></h2>
+  <div class="acts">
+    <div class="act"><b>1</b><span>Квартира</span></div>
+    <div class="act"><b>2</b><span>Подвал</span></div>
+    <div class="act"><b>3</b><span>Башня</span></div>
+    <div class="act"><b>4</b><span>Лаборатория</span></div>
+    <div class="act"><b>5</b><span>ТЦ «Волна»</span></div>
+    <div class="act"><b>6–9</b><span>Финалы. Их больше, чем один</span></div>
+  </div>
+  <p class="note">4 сложности: от Easy до Hardcore · ~2 часа на прохождение · играется на планшете и ПК</p>
+</section>
+
+<section id="links" style="text-align:center">
+  <h2>ВЫБИРАЙ, <span>КАК ИГРАТЬ</span></h2>
+  <div class="btns" style="margin-top:10px">
+    <a class="btn play" href="https://mqpzxsaw.itch.io/posledniy-efir">▶ itch.io — в один клик</a>
+    <a class="btn ghost" href="https://mqpzxsaw.github.io/posledniy-efir-/dl.html">📦 Скачать архив game.zip</a>
+  </div>
+  <p class="note">Бесплатно · без регистрации · браузерная версия и офлайн-архив</p>
+</section>
+
+</div>
+<footer>
+  ПОСЛЕДНИЙ ЭФИР · хоррор-игра от одного разраба · <a href="https://mqpzxsaw.itch.io/posledniy-efir">страница на itch.io</a>
+</footer>
+<script>
+const cv=document.getElementById('bg'),c=cv.getContext('2d'),PI=Math.PI;
+let W,H;
+function R(seed){let s=seed;return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648};}
+const rnd=R(876);
+let stars=[],snow=[],builds=[];
+function resize(){
+  W=cv.width=innerWidth; H=cv.height=innerHeight;
+  stars=[];for(let i=0;i<90;i++)stars.push([rnd()*W,rnd()*H*.6,rnd()*.5+.1]);
+  snow=[];for(let i=0;i<120;i++)snow.push({x:rnd()*W,y:rnd()*H,r:.8+rnd()*2,v:.4+rnd()*1.2,ph:rnd()*PI*2});
+  builds=[];let x=-20;const hor=H*.72;
+  while(x<W+60){const bw=40+rnd()*90,bh=40+rnd()*(H*.3);
+    const wins=[];for(let k=0;k<8;k++)if(rnd()>.7)wins.push([x+6+rnd()*(bw-20),hor-bh+10+rnd()*(bh-30)]);
+    builds.push({x,bw,bh,wins});x+=bw;}
+}
+addEventListener('resize',resize);resize();
+function draw(t){
+  c.clearRect(0,0,W,H);
+  const g=c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#04060e');g.addColorStop(.55,'#0b1322');g.addColorStop(.8,'#131c2b');g.addColorStop(1,'#05060a');
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(const s of stars){c.fillStyle=`rgba(220,230,255,${s[2]*(.6+.4*Math.sin(t/900+s[0]))})`;c.fillRect(s[0],s[1],1.4,1.4);}
+  const mx=W*.72,my=H*.16;
+  let mg=c.createRadialGradient(mx,my,0,mx,my,H*.34);
+  mg.addColorStop(0,'rgba(210,225,255,.28)');mg.addColorStop(1,'rgba(160,185,225,0)');
+  c.fillStyle=mg;c.fillRect(0,0,W,H);
+  mg=c.createRadialGradient(mx-10,my-10,4,mx,my,Math.min(W,H)*.07);
+  mg.addColorStop(0,'#f4f7ff');mg.addColorStop(1,'#b9c7de');
+  c.fillStyle=mg;c.beginPath();c.arc(mx,my,Math.min(W,H)*.065,0,PI*2);c.fill();
+  const hor=H*.72;
+  for(const b of builds){
+    c.fillStyle='#0a0e18';c.fillRect(b.x,hor-b.bh,b.bw-6,b.bh+40);
+    c.fillStyle='rgba(255,214,140,.4)';for(const w of b.wins)c.fillRect(w[0],w[1],3,4.5);
+  }
+  c.fillStyle='#070a12';c.fillRect(0,hor,W,H-hor);
+  const tx=W*.24,tb=hor+8,tt=H*.18;
+  c.strokeStyle='#05070d';c.lineWidth=6;
+  c.beginPath();c.moveTo(tx-20,tb);c.lineTo(tx-4,tt);c.lineTo(tx+4,tt);c.lineTo(tx+20,tb);c.stroke();
+  c.lineWidth=2.4;
+  const steps=14;
+  for(let i=0;i<steps;i++){
+    const y0=tb-i*(tb-tt)/steps,y1=tb-(i+1)*(tb-tt)/steps;
+    const w0=18*(1-.8*(tb-y0)/(tb-tt)),w1=18*(1-.8*(tb-y1)/(tb-tt));
+    c.beginPath();c.moveTo(tx-w0,y0);c.lineTo(tx+w1,y1);c.lineTo(tx-w1,y1);c.lineTo(tx+w0,y0);c.stroke();
+  }
+  c.lineWidth=3;c.beginPath();c.moveTo(tx,tt);c.lineTo(tx,tt-26);c.stroke();
+  const blink=.5+.5*Math.sin(t/600);
+  c.fillStyle=`rgba(255,45,45,${blink})`;c.beginPath();c.arc(tx,tt-32,4,0,PI*2);c.fill();
+  const fg=c.createLinearGradient(0,hor-40,0,H);
+  fg.addColorStop(0,'rgba(8,10,18,0)');fg.addColorStop(1,'rgba(3,4,8,.92)');
+  c.fillStyle=fg;c.fillRect(0,hor-40,W,H-hor+40);
+  for(const f of snow){
+    f.y+=f.v;f.x+=Math.sin(t/1400+f.ph)*.4;
+    if(f.y>H){f.y=-4;f.x=rnd()*W;}
+    c.fillStyle='rgba(225,235,255,.55)';c.beginPath();c.arc(f.x,f.y,f.r,0,PI*2);c.fill();
+  }
+  const vg=c.createRadialGradient(W/2,H*.4,H*.3,W/2,H*.5,H*.85);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.5)');
+  c.fillStyle=vg;c.fillRect(0,0,W,H);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
