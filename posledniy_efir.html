@@ -282,7 +282,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.15</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.16</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2005,7 +2005,9 @@ function mallFeet(x,z,cf){
   if(x>197.05&&x<202.95&&z>52.4&&z<63.35){
     const t=clamp((z-52.5)/10.8,0,1);
     const fi=clamp(Math.round(cf/7-t),-1,2);
-    return Math.max(0,7*fi+7*t);
+    const surf=Math.max(0,7*fi+7*t);
+    if(Math.abs(cf-surf)>1.7) return cf;
+    return surf;
   }
   return 7*Math.round(cf/7);
 }
@@ -2278,15 +2280,28 @@ function buildMallFloor(g,A,fy,f){
   }
   buildShopInteriors(g,A,fy,f);
   if(f===1||f===3){
-    const hood=smat(0x35507a,.85,.7), skin=smat(0xd8b090,.8,.6), pants=smat(0x2c3038,.85,.7);
+    const skin=smat(0xd9b294,.8,.5), hood=smat(0x3a5a86,.85,.65), hoodD=smat(0x2e4a70,.9,.6),
+          pants=smat(0x323844,.85,.65), shoe=smat(0x1e2228,.8,.3), hair=smat(0x3a2818,.85,.25);
     const bx=f===1?198:206, bz=f===1?18:34;
     const boy=new THREE.Group(); boy.position.set(bx,fy,bz);
-    const legs=new THREE.Mesh(new THREE.BoxGeometry(.55,.28,.5),pants); legs.position.set(0,.14,0); legs.castShadow=true; boy.add(legs);
-    const torso=new THREE.Mesh(new THREE.BoxGeometry(.44,.52,.34),hood); torso.position.set(0,.5,.06); torso.rotation.x=.35; torso.castShadow=true; boy.add(torso);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.155,10,8),skin); head.position.set(0,.78,.16); head.castShadow=true; boy.add(head);
-    const armL=new THREE.Mesh(new THREE.BoxGeometry(.1,.4,.1),hood); armL.position.set(-.2,.62,.12); armL.rotation.x=-1.1; boy.add(armL);
-    const armR=new THREE.Mesh(new THREE.BoxGeometry(.1,.4,.1),hood); armR.position.set(.2,.62,.12); armR.rotation.x=-1.1; boy.add(armR);
-    const bl=new THREE.PointLight(0xffc9a0,4,7,1.8); bl.position.set(0,1.7,0); boy.add(bl);
+    const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.3,5,10),hood); torso.position.set(0,.44,.03); torso.rotation.x=.42; torso.scale.set(1.1,1,.82); boy.add(torso);
+    const hoodBack=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),hoodD); hoodBack.position.set(0,.56,-.1); hoodBack.scale.set(1.1,.85,.7); boy.add(hoodBack);
+    const headG=new THREE.Group(); headG.position.set(0,.6,.19); headG.rotation.x=.9; boy.add(headG);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.145,14,12),skin); headG.add(head);
+    const hm=new THREE.Mesh(new THREE.SphereGeometry(.156,14,10),hair); hm.position.set(0,.025,-.03); hm.scale.set(1,.9,1); headG.add(hm);
+    [-.055,.055].forEach(ex=>{ const eye=new THREE.Mesh(new THREE.BoxGeometry(.05,.014,.012),smat(0x1a1210,.9)); eye.position.set(ex,.02,-.137); headG.add(eye); });
+    const tearM=smat(0xbfe6ff,.15,.1);
+    [-.05,.05].forEach(ex=>{ const tr=new THREE.Mesh(new THREE.SphereGeometry(.014,6,6),tearM); tr.position.set(ex+.01,-.045,-.142); headG.add(tr); });
+    [-.19,.19].forEach(sx=>{
+      const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.3,4,8),hood); arm.position.set(sx,.28,.14); arm.rotation.set(-1.2,0,sx>0?-.4:.4); boy.add(arm);
+      const hand=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),skin); hand.position.set(sx*.55,.16,.3); boy.add(hand);
+    });
+    [-.1,.1].forEach(sx=>{
+      const th=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.24,4,8),pants); th.position.set(sx,.16,.17); th.rotation.x=PI/2-.15; boy.add(th);
+      const sh=new THREE.Mesh(new THREE.CapsuleGeometry(.058,.2,4,8),pants); sh.position.set(sx,.14,.33); boy.add(sh);
+      const shm=new THREE.Mesh(new THREE.BoxGeometry(.1,.06,.17),shoe); shm.position.set(sx,.03,.41); boy.add(shm);
+    });
+    const bl=new THREE.PointLight(0xffc9a0,3.5,6,1.8); bl.position.set(0,1.5,.1); boy.add(bl);
     g.add(boy);
     a5.boys.push({m:boy,x:bx,z:bz,ph:Math.random()*9,a:0,t:null,saved:false});
   }
@@ -2301,11 +2316,15 @@ function buildMallFloor(g,A,fy,f){
   }
 }
 function buildMallStairs(g,A){
-  const rM=tmat('concrete',1.6,5,.8), sM=smat(0x22282e,.85), hM=smat(0x9aa4ae,.4,.7);
-  const ang=Math.atan2(7,10.8), len=Math.hypot(10.8,7);
+  const stM=tmat('concrete',1.1,1,.85), edgeM=smat(0x9aa6b2,.55,.5), sM=smat(0x22282e,.85), hM=smat(0x9aa4ae,.4,.7);
+  const N=16, dz=10.8/N, hs=7/N, ang=Math.atan2(hs,dz);
   for(let k=0;k<3;k++){
-    const ramp=new THREE.Mesh(new THREE.BoxGeometry(5.6,.3,len),rM);
-    ramp.position.set(200,7*k+3.5,57.9); ramp.rotation.x=-ang; ramp.castShadow=ramp.receiveShadow=true; g.add(ramp);
+    for(let i=0;i<N;i++){
+      const st=new THREE.Mesh(new THREE.BoxGeometry(5.6,(i+1)*hs,dz+.02),stM);
+      st.position.set(200,7*k+(i+1)*hs/2,52.5+(i+.5)*dz); st.receiveShadow=true; g.add(st);
+      const ed=new THREE.Mesh(new THREE.BoxGeometry(5.6,.035,.09),edgeM);
+      ed.position.set(200,7*k+(i+1)*hs+.017,52.5+(i+1)*dz-.06); g.add(ed);
+    }
     [-2.5,2.5].forEach(dx=>{
       const hr=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,11.3),hM);
       hr.position.set(200+dx,7*k+3.5+1.05,57.85); hr.rotation.x=-ang; g.add(hr);
@@ -4750,7 +4769,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.15'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.16'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
