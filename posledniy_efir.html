@@ -273,7 +273,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v9.7</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v9.8</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1839,7 +1839,7 @@ function buildLab(){
   mkCloset(g,A,202.8,11.1,PI,1.1,.9,2.2,cm2,'КРИО-ШКАФ');
   mkCloset(g,A,197.2,24.9,0,1.1,.9,2.2,cm2,'КРИО-ШКАФ');
   mkCloset(g,A,202.8,24.9,0,1.1,.9,2.2,cm2,'КРИО-ШКАФ');
-  mkCloset(g,A,200,3,0,1.2,.9,2.2,cm2,'ШКАФ ОБЪЕКТОВ');
+  mkCloset(g,A,198.2,3,0,1.2,.9,2.2,cm2,'ШКАФ ОБЪЕКТОВ');
   const fm2=new THREE.MeshStandardMaterial({color:0x44ff88,emissive:0x22aa55,emissiveIntensity:.9});
   a4.batt=[{x:200,z:6},{x:196.5,z:18},{x:203.5,z:21},{x:200,z:31}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm2); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
 }
@@ -3134,7 +3134,7 @@ function a2mUpdate(dt){
 const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:205,z:32},
       patrol:[{x:200,z:3.5},{x:205,z:7},{x:205,z:10.5},{x:195,z:10.5},{x:195,z:14},{x:195,z:17.5},{x:205,z:17.5},{x:205,z:21},{x:205,z:24.5},{x:195,z:24.5},{x:195,z:28},{x:195,z:32},{x:205,z:32},{x:195,z:32},{x:195,z:28},{x:195,z:24.5},{x:205,z:24.5},{x:205,z:21},{x:205,z:17.5},{x:195,z:17.5},{x:195,z:14},{x:195,z:10.5},{x:205,z:10.5},{x:205,z:7}],
       patrolSpd:2.1,chaseSpd:4.7,hear:1.35,sight:1.18};
-const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:203,z:31},
+const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:200.5,z:31},
       patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2}],
       patrolSpd:1.9,chaseSpd:4.4,hear:1.25,sight:1.12};
 const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:61.5,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
@@ -4305,7 +4305,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v9.7'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v9.8'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
