@@ -282,7 +282,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.16</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.17</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2002,7 +2002,7 @@ function buildLab(){
 /* ===================== ЧАСТЬ 2 АКТ I: ЗАКРЫТЫЙ ТЦ «ВОЛНА» ===================== */
 let a5={};
 function mallFeet(x,z,cf){
-  if(x>197.05&&x<202.95&&z>52.4&&z<63.35){
+  if(x>196.95&&x<200.05&&z>52.4&&z<63.35){
     const t=clamp((z-52.5)/10.8,0,1);
     const fi=clamp(Math.round(cf/7-t),-1,2);
     const surf=Math.max(0,7*fi+7*t);
@@ -2282,7 +2282,7 @@ function buildMallFloor(g,A,fy,f){
   if(f===1||f===3){
     const skin=smat(0xd9b294,.8,.5), hood=smat(0x3a5a86,.85,.65), hoodD=smat(0x2e4a70,.9,.6),
           pants=smat(0x323844,.85,.65), shoe=smat(0x1e2228,.8,.3), hair=smat(0x3a2818,.85,.25);
-    const bx=f===1?198:206, bz=f===1?18:34;
+    const bx=f===1?198:206.5, bz=f===1?18:40;
     const boy=new THREE.Group(); boy.position.set(bx,fy,bz);
     const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.3,5,10),hood); torso.position.set(0,.44,.03); torso.rotation.x=.42; torso.scale.set(1.1,1,.82); boy.add(torso);
     const hoodBack=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),hoodD); hoodBack.position.set(0,.56,-.1); hoodBack.scale.set(1.1,.85,.7); boy.add(hoodBack);
@@ -2303,7 +2303,7 @@ function buildMallFloor(g,A,fy,f){
     });
     const bl=new THREE.PointLight(0xffc9a0,3.5,6,1.8); bl.position.set(0,1.5,.1); boy.add(bl);
     g.add(boy);
-    a5.boys.push({m:boy,x:bx,z:bz,ph:Math.random()*9,a:0,t:null,saved:false});
+    a5.boys.push({m:boy,x:bx,z:bz,fy,fl:f===1?2:4,ph:Math.random()*9,a:0,t:null,saved:false});
   }
   if(f===0){
     [[200,6],[200,16],[200,28],[200,40],[200,50],[200,60]].forEach(pp=>{
@@ -2320,22 +2320,32 @@ function buildMallStairs(g,A){
   const N=16, dz=10.8/N, hs=7/N, ang=Math.atan2(hs,dz);
   for(let k=0;k<3;k++){
     for(let i=0;i<N;i++){
-      const st=new THREE.Mesh(new THREE.BoxGeometry(5.6,(i+1)*hs,dz+.02),stM);
-      st.position.set(200,7*k+(i+1)*hs/2,52.5+(i+.5)*dz); st.receiveShadow=true; g.add(st);
-      const ed=new THREE.Mesh(new THREE.BoxGeometry(5.6,.035,.09),edgeM);
-      ed.position.set(200,7*k+(i+1)*hs+.017,52.5+(i+1)*dz-.06); g.add(ed);
+      const st=new THREE.Mesh(new THREE.BoxGeometry(3.2,(i+1)*hs,dz+.02),stM);
+      st.position.set(198.45,7*k+(i+1)*hs/2,52.5+(i+.5)*dz); st.receiveShadow=true; g.add(st);
+      const ed=new THREE.Mesh(new THREE.BoxGeometry(3.2,.035,.09),edgeM);
+      ed.position.set(198.45,7*k+(i+1)*hs+.017,52.5+(i+1)*dz-.06); g.add(ed);
     }
-    [-2.5,2.5].forEach(dx=>{
+    [-1.35,1.35].forEach(dx=>{
       const hr=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,11.3),hM);
-      hr.position.set(200+dx,7*k+3.5+1.05,57.85); hr.rotation.x=-ang; g.add(hr);
-      const post1=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),hM); post1.position.set(200+dx,7*k+3.5+.45,53.2); g.add(post1);
+      hr.position.set(198.45+dx,7*k+3.5+1.05,57.85); hr.rotation.x=-ang; g.add(hr);
+      const post1=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),hM); post1.position.set(198.45+dx,7*k+3.5+.45,53.2); g.add(post1);
       const post2=post1.clone(); post2.position.z=62.5; g.add(post2);
     });
+  }
+  const glM=new THREE.MeshStandardMaterial({color:0x9fc8e8,roughness:.08,metalness:.2,transparent:true,opacity:.16});
+  const frM=smat(0x39424c,.6,.5);
+  for(let f=0;f<4;f++){
+    const fy=7*f;
+    const gl=new THREE.Mesh(new THREE.PlaneGeometry(2.95,10.9),glM); gl.rotation.x=-PI/2; gl.position.set(201.55,fy+.02,57.875); g.add(gl);
+    [[200.1],[203]].forEach(px=>{ const fr=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,10.9),frM); fr.position.set(px[0],fy+.06,57.875); g.add(fr); });
+    [53.6,56.4,59.2,62].forEach(pz=>{ const fr2=new THREE.Mesh(new THREE.BoxGeometry(2.9,.06,.08),frM); fr2.position.set(201.55,fy+.06,pz); g.add(fr2); });
+    const hrail=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,10.9),hM); hrail.position.set(200.1,fy+1.02,57.875); g.add(hrail);
+    [53.2,57.9,62.5].forEach(pz=>{ const pp=new THREE.Mesh(new THREE.BoxGeometry(.05,.95,.05),hM); pp.position.set(200.1,fy+.5,pz); g.add(pp); });
   }
   const sw1=new THREE.Mesh(new THREE.BoxGeometry(.15,21.6,9.95),sM); sw1.position.set(196.95,10.8,57.325); g.add(sw1);
   const sw2=sw1.clone(); sw2.position.x=203.05; g.add(sw2);
   for(let k=0;k<3;k++){
-    const sl=new THREE.PointLight(0xbfd8ea,14,17,1.6); sl.position.set(200,2.3+7*k,58); g.add(sl); a5.lights.push(sl);
+    const sl=new THREE.PointLight(0xcfe4f2,22,22,1.5); sl.position.set(201,2.3+7*k,58); g.add(sl); a5.lights.push(sl);
   }
 }
 /* ===================== ТВАРИ (чёрная и белая) ===================== */
@@ -3953,7 +3963,8 @@ function startMall(){
   M.group.visible=true; M.group.position.set(M.x,0,M.z);
   addBatteries(a5.batt,'act5');
   addNotes(NY_NOTES.mall,'act5');
-  a5.boys.forEach(bb=>INT.push({g:'act5',x:bb.x,z:bb.z,r:1.7,label:'СПАСТИ МАЛЬЧИКА',enabled:()=>!bb.saved,use(){
+  a5.boys.forEach(bb=>INT.push({g:'act5',x:bb.x,z:bb.z,r:1.9,label:'СПАСТИ МАЛЬЧИКА ('+bb.fl+' ЭТ.)',enabled:()=>!bb.saved&&Math.abs((P.gy||0)-bb.fy)<2.5,use(){
+    if(bb.saved) return;
     bb.saved=true; S.o.saved++; bb.m.visible=false;
     Sound.cry(.4); Sound.powerUp();
     if(S.o.saved>=2){ setTask('ОБА СПАСЕНЫ!'); setTimeout(()=>finishMall(),800); }
@@ -4769,7 +4780,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.16'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.17'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
