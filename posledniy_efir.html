@@ -282,7 +282,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.14</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.15</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1422,7 +1422,7 @@ function applyQuality(){
 }
 
 /* ===================== КВАРТИРА ===================== */
-let doorMesh=null, doorCol=null, lightRoom, lightKitchen, lightWindow, lightNight;
+let doorMesh=null, doorCol=null, doorKnob=null, lightRoom, lightKitchen, lightWindow, lightNight;
 let aptWin=null, winShaft=null, clockDraw=null, clockTex=null, clockLast=-1, lightningT=24;
 let winCanvas=null, winCtx=null, winBg=null, winTexAnim=null;
 const fw={next:1.5,rx:150,ry:80,parts:[]};
@@ -1529,7 +1529,7 @@ function buildApartment(){
   doorMesh=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.4,.12),new THREE.MeshStandardMaterial({map:base('door'),roughness:.8}));
   doorMesh.position.set(0,1.2,9); doorMesh.castShadow=true; g.add(doorMesh);
   doorCol=addCol(A,0,9,2.2,.3,true);
-  const knob=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),smat(0xaaaaaa,.3,.9)); knob.position.set(.8,1.1,-.1); doorMesh.add(knob);
+  doorKnob=new THREE.Mesh(new THREE.SphereGeometry(.05,8,8),smat(0xaaaaaa,.3,.9)); doorKnob.position.set(.8,1.1,-.1); doorMesh.add(doorKnob);
   // диван (ТВ-зона)
   mkBox(g,A,5,.25,-3.0,2.8,.5,1.1,fabric);
   mkBox(g,A,5,.75,-2.4,2.8,.9,.25,fabric);
@@ -2526,7 +2526,7 @@ function doSkip(){
   const ph=S.phase; let done=false;
   if(ph.startsWith('cs1')){ S.modSkip=true; S.modSkipPh=ph; done=true; }
   else if(ph==='a2intro'){
-    S.phaseTimer=99; doorMesh.rotation.x=0; doorMesh.position.z=9; if(doorCol) doorCol.on=true;
+    S.phaseTimer=99; doorMesh.rotation.x=0; doorMesh.position.z=9; if(doorCol) doorCol.on=true; if(doorKnob) doorKnob.visible=true;
     if(S.o.phase2!=='wait'){ S.o.phase2='wait'; nextNight(); }
     done=true;
   }
@@ -2697,7 +2697,7 @@ function resetCommon(){
   $('scareText').style.display='none'; $('hurt').style.opacity=0; $('timer').style.display='none'; $('peephole').classList.add('hidden');
   $('phoneFrame').style.display='none'; $('phoneFrame').querySelector('.pf-rec').style.display='block'; $('phoneFrame').querySelector('.pf-dead').style.display='none';
   $('message').classList.remove('show'); chipsHands.visible=false; flashlight.intensity=0;
-  doorMesh.visible=true; doorMesh.rotation.set(0,0,0); doorMesh.position.set(0,1.2,9); doorCol.on=true;
+  doorMesh.visible=true; doorMesh.rotation.set(0,0,0); doorMesh.position.set(0,1.2,9); doorCol.on=true; if(doorKnob) doorKnob.visible=true;
   camera.rotation.set(0,0,0); camera.fov=72; camera.updateProjectionMatrix();
 }
 function setupSpots(g){
@@ -2794,6 +2794,7 @@ function hideUpdate(dt){
 }
 function breakingUpdate(dt){
   S.phaseTimer+=dt; const t=S.phaseTimer;
+  if(doorKnob&&doorKnob.visible) doorKnob.visible=false;
   doorMesh.rotation.x=-Math.min(t*2.6,PI/2*.97); doorMesh.position.y=Math.max(1.2-t*2.3,.07); doorMesh.position.z=Math.max(9-t*1.4,7.8);
   doorCol.on=false;
   if(t>1.0){
@@ -4749,7 +4750,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.14'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.15'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
