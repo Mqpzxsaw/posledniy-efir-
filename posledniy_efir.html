@@ -97,6 +97,7 @@ button.main:hover{background:linear-gradient(180deg,#c73043,#8a1a28);border-colo
 #btns button:active{transform:scale(.93)}
 #btns button.active{background:linear-gradient(180deg,#a02532,#6a1520);border-color:#ff5a6e;color:#fff;box-shadow:0 0 16px rgba(220,60,80,.5),inset 0 1px 0 rgba(255,255,255,.2)}
 #btns .bi{font-size:20px;line-height:1.1;filter:drop-shadow(0 0 7px rgba(130,190,255,.45))}
+#btns button span:last-child{max-width:58px;line-height:1.25}
 /* ---------- Модальные ---------- */
 .modal{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;touch-action:pan-y}
 .modal-box{background:#0e1118;border:1px solid #3a2a30;border-radius:6px;max-width:540px;width:100%;max-height:92vh;overflow:auto;padding:26px;box-shadow:0 10px 40px rgba(0,0,0,.9);text-align:left}
@@ -278,7 +279,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.8</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.9</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1707,8 +1708,17 @@ function buildChase(){
       segB.position.set(lx,.12,5.15); segB.receiveShadow=true; lg.add(segB);
       const segC=new THREE.Mesh(new THREE.BoxGeometry(1.6,.1,5.6),tm);
       segC.position.set(lx/2,.12,9.5); segC.rotation.y=Math.atan2(-lx,5); segC.receiveShadow=true; lg.add(segC);
+      const wm=smat(0xb9c4dc,.95);
+      [-.87,.87].forEach(ex=>{
+        const wA=new THREE.Mesh(new THREE.BoxGeometry(.14,.95,8.2),wm);
+        wA.position.set(lx/2+ex,.6,-2); wA.rotation.y=Math.atan2(lx,8); lg.add(wA);
+        const wB=new THREE.Mesh(new THREE.BoxGeometry(.14,.95,3.7),wm);
+        wB.position.set(lx+ex,.6,5.15); lg.add(wB);
+      });
       lg.visible=false; grp.add(lg); return lg;
     });
+    const chasm=new THREE.Mesh(new THREE.PlaneGeometry(11,19.5),new THREE.MeshBasicMaterial({color:0x04060a}));
+    chasm.rotation.x=-PI/2; chasm.position.set(0,.045,2.4); grp.add(chasm);
     const pl=new THREE.PointLight(0x44ccff,10,9,2); pl.position.set(0,1.6,3.2); grp.add(pl);
     const N=70, arr=new Float32Array(N*3), off=new Float32Array(N);
     for(let i=0;i<N;i++) off[i]=Math.random()*18;
@@ -2541,7 +2551,7 @@ function refreshUI(){
   const show=(id,v)=>{ $(id).style.display=v?'flex':'none'; };
   show('jumpBtn',chase);
   show('flashBtn',playing&&!chase);
-  show('actBtn',playing&&!chase);
+  show('actBtn',false);
   show('breathBtn',playing&&P.hidden);
   show('throwBtn',S.phase==='play'&&!P.hidden);
   $('crosshair').classList.toggle('hidden',!playing||P.hidden||S.phase==='cams');
@@ -2632,18 +2642,19 @@ function pressInteract(){
 }
 function releaseInteract(){ P.holding=null; P.holdT=0; $('holdWrap').classList.add('hidden'); $('holdFill').style.width='0'; }
 function updateInteract(dt){
-  const prompt=$('prompt');
-  if(!WALKSET.has(S.phase)||S.radio||S.phase==='dead'){ prompt.classList.add('hidden'); $('crosshair').classList.remove('active'); return; }
+  const prompt=$('prompt'), ab=$('actBtn');
+  const setAct=(v,lbl,ic)=>{ if(v){ ab.innerHTML='<span class="bi">'+(ic||'✋')+'</span><span>'+lbl+'</span>'; ab.style.display='flex'; } else ab.style.display='none'; };
+  if(!WALKSET.has(S.phase)||S.radio||S.phase==='dead'){ prompt.classList.add('hidden'); setAct(false); $('crosshair').classList.remove('active'); return; }
   if(P.hidden){
     prompt.innerHTML=P.breathHold
       ? '🫁 <b style="color:#4dff9a">ДЫХ ЗАДЕРЖАН</b> · SHIFT — отпустить · E — вылезти'
       : '🫁 <b style="color:#ff4d5e">ТЫ ДЫШИШЬ</b> · SHIFT — задержать · E — вылезти';
-    prompt.classList.remove('hidden'); $('crosshair').classList.remove('active'); return;
+    prompt.classList.remove('hidden'); setAct(true,'ВЫЛЕЗТИ','🚪'); $('crosshair').classList.remove('active'); return;
   }
   const t=getTarget();
   $('crosshair').classList.toggle('active',!!t&&!P.hidden);
-  if(t){ prompt.innerHTML=(Settings.touchUI?'':'<b>[E]</b> ')+(t.hold?'УДЕРЖИВАЙ: ':'')+t.label; prompt.classList.remove('hidden'); }
-  else prompt.classList.add('hidden');
+  if(t){ prompt.innerHTML=(Settings.touchUI?'':'<b>[E]</b> ')+(t.hold?'УДЕРЖИВАЙ: ':'')+t.label; prompt.classList.remove('hidden'); setAct(true,(t.hold?'УДЕРЖИВАЙ: ':'')+t.label,t.hold?'⏳':'✋'); }
+  else { prompt.classList.add('hidden'); setAct(false); }
   if(P.holding){
     if(t!==P.holding){ releaseInteract(); return; }
     P.holdT+=dt; $('holdWrap').classList.remove('hidden');
@@ -4600,8 +4611,10 @@ function updatePlayer(dt){
     else P.stamina=Math.min(100,P.stamina+dt*8);
     if(!want&&P.wasHolding&&P.gaspT<=0){
       P.wasHolding=false; P.gaspT=1.7; Sound.breathe(); say('Ты схватил воздух!',1.6); M.listen=2.7;
+      if(Input.breath){ Input.breath=false; $('breathBtn').classList.remove('active'); }
     }
-  } else { P.breathHold=false; P.wasHolding=false; P.stamina=Math.min(100,P.stamina+dt*8); }
+  } else { P.breathHold=false; P.wasHolding=false; P.stamina=Math.min(100,P.stamina+dt*8);
+    if(Input.breath){ Input.breath=false; $('breathBtn').classList.remove('active'); } }
   let n=0; if(moving) n=(running?11:P.crouching?2.5:6)*Math.min(1,len+.2);
   if(P.holding) n=5; if(P.hidden) n=0; P.noise=lerp(P.noise,n,Math.min(1,dt*8));
   if(!P.hidden){ P.gy=(curG==='act5')?mallFeet(P.x,P.z,P.gy||0):0; P.y=lerp(P.y,P.gy+(P.crouching?1.05:1.65),Math.min(1,dt*10)); }
@@ -4719,7 +4732,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.8'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.9'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -4795,8 +4808,7 @@ function setupInput(){
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('actBtn').addEventListener(ev,releaseInteract));
   bind('throwBtn',distract);
   const br=$('breathBtn');
-  br.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); Input.breath=true; br.classList.add('active'); });
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>br.addEventListener(ev,()=>{ Input.breath=false; br.classList.remove('active'); }));
+  br.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); Input.breath=!Input.breath; br.classList.toggle('active',Input.breath); });
   addEventListener('keydown',e=>{
     if(S.radio&&e.code==='Escape'){ closeRadio(); return; }
     if(S.phase==='story'&&storyState){
