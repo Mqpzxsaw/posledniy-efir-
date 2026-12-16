@@ -282,7 +282,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.20</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.21</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -3571,13 +3571,13 @@ function a2mUpdate(dt){
 /* ===================== АКТ III (СТЕЛС) ===================== */
 const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:205,z:32},
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:20},{x:186,z:32},{x:195.5,z:44},{x:200,z:49},{x:200,z:63.2},{x:206,z:52},{x:206,z:30},{x:200,z:16},{x:206,z:40},{x:206,z:56},{x:200,z:66},{x:200,z:52.6},{x:194,z:44},{x:186,z:32},{x:194,z:20},{x:200,z:10}],
-      patrolSpd:2.1,chaseSpd:4.3,hear:1.35,sight:1.18};
+      patrolSpd:2.1,chaseSpd:4.7,hear:1.35,sight:1.18};
 const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:200.5,z:31},
       patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2},{x:200,z:38},{x:200,z:42.5},{x:197.6,z:40.05},{x:195.7,z:40.2},{x:202.4,z:40.05},{x:204.3,z:40.2},{x:200,z:-3},{x:196.5,z:-6},{x:203.5,z:-6}],
-      patrolSpd:1.9,chaseSpd:4.1,hear:1.25,sight:1.12};
+      patrolSpd:1.9,chaseSpd:4.4,hear:1.25,sight:1.12};
 const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:48,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:8},{x:195.5,z:20},{x:186,z:20},{x:195.5,z:20},{x:195.5,z:32},{x:186,z:32},{x:195.5,z:32},{x:195.5,z:44},{x:186,z:44},{x:195.5,z:44},{x:195.5,z:52},{x:200,z:56},{x:204.5,z:52},{x:204.5,z:44},{x:214,z:44},{x:204.5,z:44},{x:204.5,z:32},{x:214,z:32},{x:204.5,z:32},{x:204.5,z:20},{x:214,z:20},{x:204.5,z:20},{x:204.5,z:8},{x:214,z:8},{x:204.5,z:8},{x:204.5,z:4},{x:200,z:4}],
-      patrolSpd:1.6,chaseSpd:3.8,hear:1.2,sight:1.1};
+      patrolSpd:1.6,chaseSpd:4.2,hear:1.2,sight:1.1};
 /* ===================== ДОМ №12: 3 ЭТАЖА (ЧАСТЬ 3 · АКТ II) =====================
    Каждый этаж — та же квартира, что в акте I (одинаковые комнаты).
    Этажи стоят рядом в пространстве (сдвиг 40 м), лестница = телепорт. */
@@ -3653,7 +3653,7 @@ function buildApt3Floor(g,A,ox,f){
 const LV = { 3:LV_TOWER };
 const LV_AIR={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:23*60+55,spawn:{x:194,z:31},
   patrol:[{x:200,z:4},{x:205,z:8},{x:205,z:14},{x:200,z:18},{x:195,z:14},{x:195,z:8},{x:200,z:12},{x:205,z:21},{x:205,z:28},{x:200,z:24},{x:195,z:21},{x:195,z:28},{x:200,z:31},{x:196,z:10},{x:204,z:24}],
-  patrolSpd:2.4,chaseSpd:4.5,hear:1.5,sight:1.25};
+  patrolSpd:2.4,chaseSpd:5.1,hear:1.5,sight:1.25};
 const LV_APT3={g:'apt3',env:'apt',amb:'apt',start:{x:0,z:7,yaw:PI},clock:23*60+30,
   patrolF:[
     [{x:-9,z:-4},{x:-6,z:-8},{x:-4,z:1.5},{x:0,z:0},{x:0,z:-6},{x:5,z:-1},{x:7,z:1},{x:5,z:4.2},{x:7.5,z:6.8},{x:0,z:7}],
@@ -4478,7 +4478,11 @@ function stealthMonster(dt){
   M.canSee=vis;
   const hearR=P.noise*L.hear*1.2*(grace?.5:1);
   if(!grace && !P.hidden&&d<hearR&&(M.state==='patrol'||M.state==='look'||M.state==='search'||M.state==='investigate')){
-    if(M.state!=='investigate'||Math.hypot(M.tx-P.x,M.tz-P.z)>2){ M.state='investigate'; M.tx=P.x; M.tz=P.z; M.stateT=0; }
+    if(P.noise>9){
+      M.state='chase'; M.alert=1; M.lostT=0; M.lx=P.x; M.lz=P.z; M.sawHide=false;
+      Sound.stinger(); Sound.growl(1.2,1); Sound.monsterVoice('roar');
+      say('ОН СЛЫШИТ, ЧТО ТЫ БЕЖИШЬ! БЕГИ НАВЕРХ ИЛИ ПРЯЧЬСЯ!',2.5);
+    } else if(M.state!=='investigate'||Math.hypot(M.tx-P.x,M.tz-P.z)>2){ M.state='investigate'; M.tx=P.x; M.tz=P.z; M.stateT=0; }
   }
   if(!grace && P.hidden && d < 5.8){
     const noisyHide = (!P.breathHold && P.gaspT<=0);
@@ -4677,7 +4681,7 @@ function updatePlayer(dt){
     }
   } else { P.breathHold=false; P.wasHolding=false; P.stamina=Math.min(100,P.stamina+dt*8);
     if(Input.breath){ Input.breath=false; $('breathBtn').classList.remove('active'); } }
-  let n=0; if(moving) n=(running?9.5:P.crouching?2.5:6)*Math.min(1,len+.2);
+  let n=0; if(moving) n=(running?11:P.crouching?2.5:6)*Math.min(1,len+.2);
   if(P.holding) n=5; if(P.hidden) n=0; P.noise=lerp(P.noise,n,Math.min(1,dt*8));
   if(!P.hidden){ P.gy=(curG==='act5')?mallFeet(P.x,P.z,P.gy||0):0; P.y=lerp(P.y,P.gy+(P.crouching?1.05:1.65),Math.min(1,dt*10)); }
   if(P.flashlight){ P.battery=Math.max(0,P.battery-dt*D().batt); if(P.battery<=0){ P.flashlight=false; $('flashBtn').classList.remove('active'); say('БАТАРЕЯ РАЗРЯЖЕНА!',2); } }
@@ -4794,7 +4798,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.20'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.21'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
