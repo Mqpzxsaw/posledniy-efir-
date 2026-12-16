@@ -273,7 +273,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v9.9</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.0</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1296,8 +1296,8 @@ function mkBox(grp,g,cx,cy,cz,w,h,d,mat,o={}){
 function wallBox(grp,g,cx,cz,w,d,h,tex){
   return mkBox(grp,g,cx,h/2,cz,w,h,d,tmat(tex,Math.max(w,d)/4,h/3.2,.92),{tall:true});
 }
-function mkCloset(grp,g,cx,cz,rot,w,d,h,mat,label){
-  const root=new THREE.Group(); root.position.set(cx,0,cz); root.rotation.y=rot; grp.add(root);
+function mkCloset(grp,g,cx,cz,rot,w,d,h,mat,label,fy){
+  const root=new THREE.Group(); root.position.set(cx,fy||0,cz); root.rotation.y=rot; grp.add(root);
   const t=.06;
   const add=(x,y,z,sw,sh,sd)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(sw,sh,sd),mat); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; root.add(m); };
   add(0,h-t/2,0,w,t,d); add(0,t/2,0,w,t,d); add(0,h/2,-d/2+t/2,w,h,t);
@@ -1856,134 +1856,174 @@ function buildLab(){
 
 /* ===================== ЧАСТЬ 2 АКТ I: ЗАКРЫТЫЙ ТЦ «ВОЛНА» ===================== */
 let a5={};
+function mallFeet(x,z,cf){
+  if(x>197.05&&x<202.95&&z>52.4&&z<63.35){
+    const t=clamp((z-52.5)/10.8,0,1);
+    const fi=clamp(Math.round(cf/7-t),-1,2);
+    return Math.max(0,7*fi+7*t);
+  }
+  return 7*Math.round(cf/7);
+}
+let _goodsC={};
+function goodsTex(v){
+  if(_goodsC[v]) return _goodsC[v];
+  const c=document.createElement('canvas'); c.width=512; c.height=128;
+  const x=c.getContext('2d');
+  x.fillStyle='#141a21'; x.fillRect(0,0,512,128);
+  x.fillStyle='#232c36'; x.fillRect(0,0,512,10); x.fillRect(0,60,512,10);
+  const cols=['#c8543c','#3c7dc8','#c8a53c','#4fae62','#8a5fc8','#d0d6dd','#c86fa0'];
+  for(let r=0;r<2;r++){
+    const y0=r?70:14;
+    let px=6;
+    while(px<500){
+      const w=18+((px*7+r*13+v*29)%26), h=34+((px*11+v*17)%12);
+      x.fillStyle=cols[(px+r+v)%7];
+      x.fillRect(px,y0+46-h,w,h);
+      x.fillStyle='rgba(255,255,255,.22)'; x.fillRect(px,y0+46-h,w,4);
+      px+=w+4+((px+v)%7);
+    }
+  }
+  return _goodsC[v]=new THREE.CanvasTexture(c);
+}
 function buildMall(){
   const g=GR.act5=new THREE.Group(); scene.add(g);
   const A='act5';
   a5.lights=[]; a5.boys=[];
-  for(let f=0;f<4;f++) buildMallFloor(g,A,f*60,f);
-  addCol(A,230,32,16,70,true); addCol(A,290,32,16,70,true); addCol(A,350,32,16,70,true);
+  buildMallShell(g,A);
+  for(let f=0;f<4;f++) buildMallFloor(g,A,7*f,f);
+  buildMallStairs(g,A);
+  addCol(A,197,57.85,.25,11,false); addCol(A,203,57.85,.25,11,false);
 }
-let _signC={};
-function shopSignTex(name,color){
-  if(_signC[name]) return _signC[name];
-  const c=document.createElement('canvas'); c.width=256; c.height=64;
-  const x=c.getContext('2d');
-  x.fillStyle='#0a1016'; x.fillRect(0,0,256,64);
-  x.strokeStyle=color; x.lineWidth=4; x.strokeRect(4,4,248,56);
-  x.fillStyle=color; x.font='bold 28px Arial'; x.textAlign='center'; x.textBaseline='middle';
-  x.shadowColor=color; x.shadowBlur=16; x.fillText(name,128,34);
-  return _signC[name]=new THREE.CanvasTexture(c);
-}
-function buildMallFloor(g,A,ox,f){
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(46,66),tmat('tile',23,33,.55)); fl.rotation.x=-PI/2; fl.position.set(200+ox,0,32); fl.receiveShadow=true; g.add(fl);
-  const ce=new THREE.Mesh(new THREE.PlaneGeometry(46,66),smat(0x0e141a,1)); ce.rotation.x=PI/2; ce.position.set(200+ox,7,32); g.add(ce);
-  for(let z=8;z<60;z+=10){ const sk=new THREE.Mesh(new THREE.PlaneGeometry(8,5),new THREE.MeshBasicMaterial({color:0x3a6078,toneMapped:false})); sk.rotation.x=PI/2; sk.position.set(200+ox,6.94,z+4); g.add(sk); }
-  wallBox(g,A,177.5+ox,32,.3,66,7,'paint'); wallBox(g,A,222.5+ox,32,.3,66,7,'paint');
-  wallBox(g,A,200+ox,-.4,45.4,.3,7,'paint'); wallBox(g,A,200+ox,64.4,45.4,.3,7,'paint');
-  const shopFront=(fx,z0,ga,gb)=>{
-    wallBox(g,A,fx,(z0+ga)/2,.25,ga-z0,3.6,'paint');
-    wallBox(g,A,fx,(gb+z0+8)/2,.25,z0+8-gb,3.6,'paint');
-  };
-  [[4,7,9],[16,19,21],[28,31,33],[40,43,45]].forEach(s2=>{ shopFront(192+ox,s2[0],s2[1],s2[2]); shopFront(208+ox,s2[0],s2[1],s2[2]); });
-  [[186.5,14],[186.5,26],[186.5,38],[213.5,14],[213.5,26],[213.5,38]].forEach(pp=>wallBox(g,A,pp[0]+ox,pp[1],11,.25,3.6,'paint'));
-  wallBox(g,A,181+ox,26,.25,52,7,'paint'); wallBox(g,A,219+ox,26,.25,52,7,'paint');
-  const neon=[0x4dd2ff,0xff5a7a,0x7affc0,0xffd24d,0xb08aff,0x7affc0,0x4dd2ff,0xff5a7a];
-  let ni=0;
-  [[192,8],[192,20],[192,32],[192,44],[208,8],[208,20],[208,32],[208,44]].forEach(pp=>{
-    const sn=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.7),new THREE.MeshBasicMaterial({color:neon[ni++],toneMapped:false}));
-    sn.position.set(pp[0]+ox+(pp[0]<200?.16:-.16),3.2,pp[1]); sn.rotation.y=pp[0]<200?PI/2:-PI/2; g.add(sn);
+function buildMallShell(g,A){
+  wallBox(g,A,177.5,32,.3,66,28,'paint'); wallBox(g,A,222.5,32,.3,66,28,'paint');
+  wallBox(g,A,200,-.4,45.4,.3,28,'paint'); wallBox(g,A,200,64.4,45.4,.3,28,'paint');
+  [[4,7,9],[16,19,21],[28,31,33],[40,43,45]].forEach(s2=>{
+    wallBox(g,A,192,(s2[0]+s2[1])/2,.25,s2[1]-s2[0],28,'paint');
+    wallBox(g,A,192,(s2[2]+s2[0]+8)/2,.25,s2[0]+8-s2[2],28,'paint');
+    wallBox(g,A,208,(s2[0]+s2[1])/2,.25,s2[1]-s2[0],28,'paint');
+    wallBox(g,A,208,(s2[2]+s2[0]+8)/2,.25,s2[0]+8-s2[2],28,'paint');
   });
-  const names=[['ИГРУШКИ','#ff5a7a'],['СЛАДОСТИ','#ffd24d'],['ЭЛЕКТРОНИКА','#4dd2ff'],['АВТОМАТЫ','#7affc0'],['ОДЕЖДА','#b08aff'],['КНИГИ','#ffb02a'],['КАФЕ «СНЕГ»','#7affc0'],['ПОДАРКИ','#ff8ad0']];
-  [[192,8],[192,20],[192,32],[192,44],[208,8],[208,20],[208,32],[208,44]].forEach((pp,i)=>{
-    const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:shopSignTex(names[i][0],names[i][1]),toneMapped:false}));
-    sg.position.set(pp[0]+ox+(pp[0]<200?-.14:.14),2.85,pp[1]); sg.rotation.y=pp[0]<200?PI/2:-PI/2; g.add(sg);
-  });
-  if(f===0){
-    const signC=document.createElement('canvas'); signC.width=512; signC.height=96;
-    const sc2=signC.getContext('2d'); sc2.fillStyle='#06141c'; sc2.fillRect(0,0,512,96);
-    sc2.fillStyle='#4dd2ff'; sc2.font='bold 64px Arial'; sc2.textAlign='center'; sc2.shadowColor='#4dd2ff'; sc2.shadowBlur=22;
-    sc2.fillText('ТЦ «ВОЛНА»',256,70);
-    const signT=new THREE.CanvasTexture(signC);
-    const sign=new THREE.Mesh(new THREE.PlaneGeometry(14,2.6),new THREE.MeshBasicMaterial({map:signT,toneMapped:false}));
-    sign.position.set(200+ox,5.6,.4); g.add(sign);
+  [[186.5,14],[186.5,26],[186.5,38],[213.5,14],[213.5,26],[213.5,38]].forEach(pp=>wallBox(g,A,pp[0],pp[1],11,.25,28,'paint'));
+  wallBox(g,A,181,26,.25,52,28,'paint'); wallBox(g,A,219,26,.25,52,28,'paint');
+  const neon=[0x30e0ff,0xff4a6a,0x4fae62,0xc8a53c,0x8a5fc8,0xff8a3c,0x30e0ff,0xff4a6a];
+  const names=[['ЭЛЕКТРОНИКА','#30e0ff'],['ИГРУШКИ','#ff4a6a'],['ПРОДУКТЫ','#4fae62'],['ОДЕЖДА','#c8a53c'],['КИНО','#8a5fc8'],['КАФЕ','#ff8a3c'],['КНИГИ','#30e0ff'],['САЛОН','#ff4a6a']];
+  for(let f=0;f<4;f++){
+    [[192,8],[192,20],[192,32],[192,44],[208,8],[208,20],[208,32],[208,44]].forEach((pp,i)=>{
+      const sn=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.7),new THREE.MeshBasicMaterial({color:neon[i],toneMapped:false}));
+      sn.position.set(pp[0]+(pp[0]<200?.17:-.17),3.2+7*f,pp[1]); sn.rotation.y=pp[0]<200?PI/2:-PI/2; g.add(sn);
+      const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),new THREE.MeshBasicMaterial({map:shopSignTex(names[i][0],names[i][1]),toneMapped:false}));
+      sg.position.set(pp[0]+(pp[0]<200?-.15:.15),2.85+7*f,pp[1]); sg.rotation.y=pp[0]<200?PI/2:-PI/2; g.add(sg);
+    });
   }
-  const shM=smat(0x3a3f46,.7,.5), ctM=smat(0x4a3b2e,.85,.4);
-  [[4],[16],[28],[40]].forEach(s0=>{
-    const z0=s0[0];
-    mkBox(g,A,185.5+ox,.55,z0+2,3,1.1,1.1,ctM,{tall:true});
-    mkBox(g,A,215.5+ox,.55,z0+2,3,1.1,1.1,ctM,{tall:true});
-    mkBox(g,A,182.6+ox,.9,z0+4.5,.9,1.8,2.6,shM,{tall:true});
-    mkBox(g,A,182.6+ox,.9,z0+6.9,.9,1.8,2.2,shM,{tall:true});
-    mkBox(g,A,217.4+ox,.9,z0+4.5,.9,1.8,2.6,shM,{tall:true});
-    mkBox(g,A,217.4+ox,.9,z0+6.9,.9,1.8,2.2,shM,{tall:true});
+  const big=new THREE.Mesh(new THREE.PlaneGeometry(7,1.6),new THREE.MeshBasicMaterial({map:shopSignTex('ТЦ «ВОЛНА»','#30e0ff'),toneMapped:false}));
+  big.position.set(200,5.8,.42); g.add(big);
+}
+function buildMallFloor(g,A,fy,f){
+  const tA=tmat('tile',23,27,.55), tB=tmat('tile',10,6.2,.55);
+  tA.side=THREE.DoubleSide; tB.side=THREE.DoubleSide;
+  [[200,26,45,52.8,tA],[187.25,58.4,19.5,12,tB],[212.75,58.4,19.5,12,tB],[200,63.875,6,1.05,tB]].forEach(r=>{
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(r[2],r[3]),r[4]);
+    pl.rotation.x=-PI/2; pl.position.set(r[0],fy,r[1]); pl.receiveShadow=true; g.add(pl);
   });
-  const cm=smat(0x2a3038,.6,.5);
-  const lbl=['ПРИМЕРОЧНАЯ','СКЛАД','ПРИМЕРОЧНАЯ','СКЛАД'];
-  [[184,10.8],[184,22.8],[184,34.8],[184,46.8]].forEach((pp,i)=>mkCloset(g,A,pp[0]+ox,pp[1],PI,1.3,.95,2.5,cm,lbl[i]));
-  [[216,10.8],[216,22.8],[216,34.8],[216,46.8]].forEach((pp,i)=>mkCloset(g,A,pp[0]+ox,pp[1],PI,1.3,.95,2.5,cm,['КАССА','СКЛАД МАГАЗИНА','ПРИМЕРОЧНАЯ','КАССА'][i]));
-  const plM=smat(0x24301e,.9), grM=smat(0x2e5a2a,.95);
-  [[194,14],[206,14],[194,40],[206,40],[194,52],[206,52]].forEach(pp=>{
-    mkBox(g,A,pp[0]+ox,.45,pp[1],1.1,1,1.1,plM,{tall:false});
-    const tr=new THREE.Mesh(new THREE.SphereGeometry(.6,8,6),grM); tr.position.set(pp[0]+ox,1.2,pp[1]); tr.scale.y=.85; g.add(tr);
+  if(f===3){ const top=new THREE.Mesh(new THREE.PlaneGeometry(45,66),smat(0x14181d,.95,.95)); top.rotation.x=PI/2; top.position.set(200,28,32); g.add(top); }
+  const woodM=smat(0x5a4632,.75,.6), metM=smat(0x3a424b,.6,.35);
+  [[195,10],[195,22],[195,34],[205,10],[205,22],[205,34]].forEach(pp=>{
+    const c1=new THREE.Mesh(new THREE.BoxGeometry(2.6,1,1.2),woodM); c1.position.set(pp[0],.5+fy,pp[1]); c1.castShadow=c1.receiveShadow=true; g.add(c1);
+    if(f===0) addCol(A,pp[0],pp[1],2.8,1.4,true);
   });
-  [[197.2,24],[202.8,24],[197.2,46],[202.8,46]].forEach(pp=>mkBox(g,A,pp[0]+ox,.3,pp[1],1.8,.6,.6,ctM,{tall:false}));
-  const fM=smat(0x2a3a44,.5,.6);
-  const fb=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.4,.7,20),fM); fb.position.set(200+ox,.35,32); g.add(fb);
-  const fw=new THREE.Mesh(new THREE.CylinderGeometry(2.8,2.8,.12,20),new THREE.MeshStandardMaterial({color:0x3a7a9a,transparent:true,opacity:.75,roughness:.1})); fw.position.set(200+ox,.74,32); g.add(fw);
-  const stc=new THREE.Mesh(new THREE.ConeGeometry(.7,2.6,10),smat(0x8a9aa8,.5,.6)); stc.position.set(200+ox,2.2,32); g.add(stc);
-  if(f===0){ const fg=new THREE.PointLight(0x6fd8ff,8,9,2); fg.position.set(200+ox,2.4,32); g.add(fg); }
-  addCol(A,200+ox,32,6.8,6.8,true);
-  const foM=smat(0x3a2f22,.85,.4);
-  [[189,54],[191.5,58],[209,54],[211,58]].forEach(pp=>mkBox(g,A,pp[0]+ox,.4,pp[1],1.8,.8,1.1,foM,{tall:true}));
-  mkBox(g,A,200+ox,.6,50.5,6,1.2,1.2,foM,{tall:true});
-  const meM=smat(0x22262e,.6,.5);
-  const mez=new THREE.Mesh(new THREE.BoxGeometry(34,.35,10),meM); mez.position.set(200+ox,4.3,58.6); g.add(mez);
-  [[184,54],[216,54],[184,63],[216,63],[200,54],[200,63]].forEach(pp=>{ const cc=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,4.3,8),meM); cc.position.set(pp[0]+ox,2.15,pp[1]); g.add(cc); });
+  [[198.5,14],[198.5,38],[201.5,26],[201.5,46]].forEach(pp=>{
+    const rk=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.8,.9),metM); rk.position.set(pp[0],.9+fy,pp[1]); rk.castShadow=true; g.add(rk);
+    if(f===0) addCol(A,pp[0],pp[1],1.6,1.1,true);
+  });
+  const mmat=smat(0xcfd4da,.5,.2);
+  [[194,27,0],[206,17,1],[206,41,2]].forEach(pp=>{
+    const mg=new THREE.Group(); mg.position.set(pp[0],fy,pp[1]); mg.rotation.y=pp[2]*2.1;
+    const st=new THREE.Mesh(new THREE.CylinderGeometry(.05,.14,.2,8),metM); st.position.y=.1; mg.add(st);
+    const to=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,.7,8),mmat); to.position.y=.55; mg.add(to);
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),mmat); hd.position.y=1.02; mg.add(hd);
+    g.add(mg);
+    if(f===0) addCol(A,pp[0],pp[1],.4,.4,false);
+  });
+  const shelfM=smat(0x2a3038,.7,.5), gt1=goodsTex(0), gt2=goodsTex(1);
+  [[182.2,8],[182.2,20],[182.2,32],[182.2,44],[217.8,8],[217.8,20],[217.8,32],[217.8,44]].forEach((pp,i)=>{
+    const fr=new THREE.Mesh(new THREE.BoxGeometry(.9,2,9),shelfM); fr.position.set(pp[0],1+fy,pp[1]); fr.castShadow=fr.receiveShadow=true; g.add(fr);
+    const gp=new THREE.Mesh(new THREE.PlaneGeometry(8.6,1.7),new THREE.MeshStandardMaterial({map:i%2?gt1:gt2,roughness:.85}));
+    gp.position.set(pp[0]+(pp[0]<200?.47:-.47),1.05+fy,pp[1]); gp.rotation.y=pp[0]<200?PI/2:-PI/2; g.add(gp);
+    if(f===0) addCol(A,pp[0],pp[1],1,9.2,true);
+  });
+  const cmat=smat(0x6a4a2e,.8,.65);
+  [[185,10,PI/2],[185,38,PI/2],[215,20,-PI/2],[215,46,-PI/2]].forEach(pp=>mkCloset(g,A,pp[0],pp[1],pp[2],1.5,2.4,2.3,cmat,'СПРЯТАТЬСЯ',fy));
+  [[191,50],[196,53],[209,50],[204,53]].forEach(pp=>{
+    const tb=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,.08,10),woodM); tb.position.set(pp[0],.78+fy,pp[1]); tb.castShadow=true; g.add(tb);
+    const lg=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,.75,6),metM); lg.position.set(pp[0],.38+fy,pp[1]); g.add(lg);
+    if(f===0) addCol(A,pp[0],pp[1],1.9,1.9,false);
+  });
+  const potM=smat(0x7a4436,.85,.7), leafM=smat(0x2e6b3a,.9,.6);
+  [[183.5,6],[183.5,58],[216.5,6],[216.5,58],[193.5,63],[206.5,63]].forEach(pp=>{
+    const pot=new THREE.Mesh(new THREE.CylinderGeometry(.32,.24,.5,8),potM); pot.position.set(pp[0],.25+fy,pp[1]); pot.castShadow=true; g.add(pot);
+    const lv=new THREE.Mesh(new THREE.SphereGeometry(.45,7,6),leafM); lv.position.set(pp[0],.75+fy,pp[1]); lv.castShadow=true; g.add(lv);
+    if(f===0) addCol(A,pp[0],pp[1],.7,.7,false);
+  });
+  [[186,32],[214,32]].forEach(pp=>{
+    const bn=new THREE.Mesh(new THREE.BoxGeometry(.7,.45,4),woodM); bn.position.set(pp[0],.25+fy,pp[1]); bn.castShadow=true; g.add(bn);
+    if(f===0) addCol(A,pp[0],pp[1],.8,4.2,false);
+  });
+  const fb=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.5,.9,14),smat(0x2e3844,.7,.45)); fb.position.set(200,.45+fy,32); fb.castShadow=fb.receiveShadow=true; g.add(fb);
+  const fw=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.9,.1,14),new THREE.MeshStandardMaterial({color:0x2a6d8f,roughness:.15,metalness:.4,transparent:true,opacity:.85})); fw.position.set(200,.85+fy,32); g.add(fw);
+  const fc=new THREE.Mesh(new THREE.CylinderGeometry(.5,.7,1.6,10),smat(0x39424c,.6,.4)); fc.position.set(200,1.5+fy,32); g.add(fc);
+  if(f===0) addCol(A,200,32,6.8,6.8,true);
   [[192,58],[208,58]].forEach(pp=>{
-    const es=new THREE.Mesh(new THREE.BoxGeometry(4,.4,11.5),smat(0x33383f,.6,.4)); es.position.set(pp[0]+ox,2.15,pp[1]); es.rotation.x=-.36; g.add(es);
-    addCol(A,pp[0]+ox,pp[1],4.4,10.5,true);
+    const es=new THREE.Mesh(new THREE.BoxGeometry(4,.35,11.6),smat(0x33383f,.6,.4));
+    es.position.set(pp[0],2.25+fy,57); es.rotation.x=-.41; es.castShadow=true; g.add(es);
+    if(f===0) addCol(A,pp[0],pp[1],4.4,10.5,true);
   });
-  const banT=ctex(128,256,(x)=>{
-    x.fillStyle='#8a1420'; x.fillRect(0,0,128,256);
-    x.fillStyle='#f0e0c0'; x.font='bold 24px Arial'; x.textAlign='center';
-    x.fillText('НОВЫЙ',64,84); x.fillText('1986',64,118);
-    x.strokeStyle='#cfe8ff'; x.lineWidth=3;
-    for(let i=0;i<6;i++){ const aa=i/6*PI*2; x.beginPath(); x.moveTo(64,190); x.lineTo(64+Math.cos(aa)*26,190+Math.sin(aa)*26); x.stroke(); }
+  const mz=new THREE.Mesh(new THREE.BoxGeometry(12,.3,13),smat(0x2b323b,.8,.7)); mz.position.set(200,4.5+fy,57); mz.receiveShadow=true; g.add(mz);
+  [[194.5,51],[205.5,51],[194.5,63],[205.5,63]].forEach(pp=>{
+    const pl=new THREE.Mesh(new THREE.BoxGeometry(.5,4.5,.5),smat(0x39424c,.7,.5)); pl.position.set(pp[0],2.25+fy,pp[1]); g.add(pl);
+    if(f===0) addCol(A,pp[0],pp[1],.6,.6,true);
   });
-  [[188,16],[212,16],[188,36],[212,36],[188,52],[212,52]].forEach(pp=>{
-    const bn=new THREE.Mesh(new THREE.PlaneGeometry(1.6,3.2),new THREE.MeshStandardMaterial({map:banT,side:THREE.DoubleSide,roughness:.9}));
-    bn.position.set(pp[0]+ox,5.2,pp[1]); g.add(bn);
-    const rope=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.9,4),smat(0x333333)); rope.position.set(pp[0]+ox,6.9,pp[1]); g.add(rope);
-  });
-  [[24],[44]].forEach(pz=>{
-    const flg=[];
-    for(let i=0;i<16;i++){
-      const ff=new THREE.Mesh(new THREE.PlaneGeometry(.5,.7),new THREE.MeshBasicMaterial({color:[0xff3050,0x30ff80,0x40a0ff,0xffd030,0xff60c0][i%5],side:THREE.DoubleSide,toneMapped:false}));
-      ff.position.set(184+ox+i*2.13,6.3-Math.sin(i/15*PI)*.3,pz[0]); g.add(ff); flg.push(ff);
-    }
-    NY.garlands.push(flg);
-  });
-  const lz=f===0?[6,14,22,38,46,54]:[14,46];
-  lz.forEach(z=>{ const l=new THREE.PointLight(f===0?0xcfeaf6:0x9fc4de,f===0?22:11,f===0?26:20,1.8); l.position.set(200+ox,6.4,z); g.add(l); a5.lights.push(l); });
-  if(f===0){
-    const fm=new THREE.MeshStandardMaterial({color:0x44ff88,emissive:0x22aa55,emissiveIntensity:.9});
-    a5.batt=[{x:200,z:10},{x:186,z:21.5},{x:214,z:33.5},{x:200,z:47}].map(pp=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm); m.position.set(pp.x,.18,pp.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},pp); });
+  const ban=new THREE.Mesh(new THREE.PlaneGeometry(9,1.3),new THREE.MeshBasicMaterial({map:shopSignTex('НОВЫЙ 1986','#c8a53c'),toneMapped:false}));
+  ban.position.set(200,4.6+fy,32); g.add(ban);
+  for(let i=0;i<12;i++){
+    const fl=new THREE.Mesh(new THREE.PlaneGeometry(.45,.6),new THREE.MeshBasicMaterial({color:[0x30e0ff,0xff4a6a,0xc8a53c,0x4fae62][i%4],side:THREE.DoubleSide}));
+    fl.position.set(184+i*2.9,5.9+fy+Math.sin(i*1.3)*.25,32+(i%2?.9:-.9)); fl.rotation.y=(i%2?1:-1)*.4; g.add(fl);
   }
-  const stM=smat(0x3a4048,.6,.5);
-  for(let i=0;i<8;i++){ const sp=new THREE.Mesh(new THREE.BoxGeometry(3,.28,.5),stM); sp.position.set(200+ox,.14+i*.28,56.9+i*.5); sp.castShadow=sp.receiveShadow=true; g.add(sp); }
-  mkBox(g,A,198.45+ox,.55,58.9,.1,1.1,4.6,stM); mkBox(g,A,201.55+ox,.55,58.9,.1,1.1,4.6,stM);
-  addCol(A,200+ox,58.9,3.2,4.4,false);
+  if(f===0){
+    const bm=smat(0x2ecf6a,.4,.6);
+    a5.batt=[[186,60],[214,12],[181.5,46],[218.5,52]].map(pp=>{
+      const b=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.26,8),bm); b.position.set(pp[0],.6,pp[1]); b.castShadow=true; g.add(b);
+      return {x:pp[0],z:pp[1],m:b,taken:false};
+    });
+  }
   if(f===1||f===3){
-    const bx=(f===1?196:204)+ox, bz=(f===1?20.5:33.5);
-    const boy=new THREE.Group(); boy.position.set(bx,0,bz); g.add(boy);
-    const skin=smat(0xd8c8b8,.95), hood=smat(0x232a34,1), pants=smat(0x1a1e26,1);
+    const hood=smat(0x35507a,.85,.7), skin=smat(0xd8b090,.8,.6), pants=smat(0x2c3038,.85,.7);
+    const bx=f===1?196:204, bz=f===1?20.5:33.5;
+    const boy=new THREE.Group(); boy.position.set(bx,fy,bz);
     const legs=new THREE.Mesh(new THREE.BoxGeometry(.55,.28,.5),pants); legs.position.set(0,.14,0); legs.castShadow=true; boy.add(legs);
     const torso=new THREE.Mesh(new THREE.BoxGeometry(.44,.52,.34),hood); torso.position.set(0,.5,.06); torso.rotation.x=.35; torso.castShadow=true; boy.add(torso);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.155,10,8),skin); head.position.set(0,.78,.16); head.castShadow=true; boy.add(head);
     const armL=new THREE.Mesh(new THREE.BoxGeometry(.1,.4,.1),hood); armL.position.set(-.2,.62,.12); armL.rotation.x=-1.1; boy.add(armL);
     const armR=new THREE.Mesh(new THREE.BoxGeometry(.1,.4,.1),hood); armR.position.set(.2,.62,.12); armR.rotation.x=-1.1; boy.add(armR);
-    a5.boys.push({m:boy,x:bx,z:bz,ph:Math.random()*9,a:0,t:null});
+    g.add(boy);
+    a5.boys.push({m:boy,x:bx,z:bz,ph:Math.random()*9,a:0,t:null,saved:false});
   }
+  if(f===0){
+    [[200,6],[200,16],[200,28],[200,40],[200,50],[200,60]].forEach(pp=>{
+      const l=new THREE.PointLight(0xcfeaf6,22,26,1.8); l.position.set(pp[0],6,pp[1]); g.add(l); a5.lights.push(l);
+    });
+  } else {
+    const l=new THREE.PointLight(0x9fc4de,13,30,1.8); l.position.set(200,6.4+fy,32); g.add(l); a5.lights.push(l);
+  }
+}
+function buildMallStairs(g,A){
+  const rM=smat(0x39424c,.55,.55), sM=smat(0x22282e,.85);
+  const ang=Math.atan2(7,10.8), len=Math.hypot(10.8,7);
+  for(let k=0;k<3;k++){
+    const ramp=new THREE.Mesh(new THREE.BoxGeometry(5.6,.3,len),rM);
+    ramp.position.set(200,7*k+3.5,57.9); ramp.rotation.x=-ang; ramp.castShadow=ramp.receiveShadow=true; g.add(ramp);
+  }
+  const sw1=new THREE.Mesh(new THREE.BoxGeometry(.15,21.6,11),sM); sw1.position.set(196.95,10.8,57.85); g.add(sw1);
+  const sw2=sw1.clone(); sw2.position.x=203.05; g.add(sw2);
 }
 /* ===================== ТВАРИ (чёрная и белая) ===================== */
 function buildCreature(pal){
@@ -2206,7 +2246,7 @@ function doSkip(){
     if(S.o.nightT<S.o.nightDur){ S.o.nightT=S.o.nightDur-.01; [M,W].forEach(E=>{ E.state='wait'; E.t=99; E.group.visible=false; E.moving=false; }); }
     done=true;
   }
-  else if(curG==='act5'&&S.o&&S.o.mallT>1){ S.o.mallT=.4; done=true; }
+  else if(curG==='act5'&&S.phase==='play'){ finishMall(); done=true; }
   else if(S.o&&typeof S.o.apt3T==='number'&&S.o.apt3T>1){ S.o.apt3T=.4; done=true; }
   else if(S.o&&typeof S.o.airT==='number'&&S.o.airT>1){ S.o.airT=.4; done=true; }
   else if(S.o&&typeof S.o.orn==='number'&&S.o.orn<6&&aptOrn){ aptOrn.userData.list.forEach(o=>{ if(!o.taken){ o.taken=true; o.m.visible=false; S.o.orn++; } }); setTask('ВЫХОДИ ЧЕРЕЗ ВХОДНУЮ ДВЕРЬ'); done=true; }
@@ -2304,13 +2344,13 @@ function getTarget(){
 function enterHide(sp){
   P.exitPos={x:P.x,z:P.z}; P.crouching=false; $('crouchBtn').classList.remove('active');
   M.sawHide = (M.state==='chase'||M.alert>.3) && M.canSee;
-  P.hidden=true; P.hideSpot=sp; P.x=sp.inside.x; P.z=sp.inside.z; P.y=sp.inside.y; P.yaw=sp.yaw; P.pitch=0;
+  P.hidden=true; P.hideSpot=sp; P.x=sp.inside.x; P.z=sp.inside.z; P.y=(curG==='act5'?mallFeet(P.x,P.z,P.gy||0):0)+sp.inside.y; P.yaw=sp.yaw; P.pitch=0;
   if(curG==='apt3'&&S.o) S.o.hideUsed=true;
   blink(); Sound.creak(); refreshUI();
   say('СПРЯТАЛСЯ. Гаси фонарик и задержи дыхание (SHIFT).',2.8);
 }
 function exitHide(){
-  P.hidden=false; P.x=P.exitPos.x; P.z=P.exitPos.z; P.y=1.65; M.sawHide=false;
+  P.hidden=false; P.x=P.exitPos.x; P.z=P.exitPos.z; P.y=(curG==='act5'?mallFeet(P.x,P.z,P.gy||0):0)+1.65; M.sawHide=false;
   blink(); Sound.creak(); refreshUI();
 }
 function pressInteract(){
@@ -2699,7 +2739,7 @@ function nextNight(){
 }
 function a2CreatureAt(E,doorSide){
   if(doorSide){ E.x=0; E.z=10.3; E.yaw=PI; } else { E.x=-10.4; E.z=1; E.yaw=-PI/2; }
-  E.group.visible=true; E.group.position.set(E.x,0,E.z); E.group.rotation.y=E.yaw;
+  E.group.visible=true; E.gy=(curG==='act5')?mallFeet(E.x,E.z,E.gy||0):0; E.group.position.set(E.x,E.gy,E.z); E.group.rotation.y=E.yaw;
   E.moving=false; E.reach=true;
 }
 function a2CreatureRetreat(E){
@@ -2765,7 +2805,7 @@ function act2Update(dt){
     } else if(E.state==='attack'){
       E.attackT+=dt; E.hitT-=dt;
       const tgtX=E.targetDoor?0:-8.88, tgtZ=E.targetDoor?9:1;
-      E.group.position.set(E.x,0,E.z); E.group.rotation.y=E.yaw;
+      E.gy=(curG==='act5')?mallFeet(E.x,E.z,E.gy||0):0; E.group.position.set(E.x,E.gy,E.z); E.group.rotation.y=E.yaw;
       E.jaw=1;
       if(E.fakeT>0){
         E.fakeT-=dt;
@@ -3181,12 +3221,12 @@ function a2mUpdate(dt){
 
 /* ===================== АКТ III (СТЕЛС) ===================== */
 const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:205,z:32},
-      patrol:[{x:200,z:3.5},{x:205,z:7},{x:205,z:10.5},{x:195,z:10.5},{x:195,z:14},{x:195,z:17.5},{x:205,z:17.5},{x:205,z:21},{x:205,z:24.5},{x:195,z:24.5},{x:195,z:28},{x:195,z:32},{x:205,z:32},{x:195,z:32},{x:195,z:28},{x:195,z:24.5},{x:205,z:24.5},{x:205,z:21},{x:205,z:17.5},{x:195,z:17.5},{x:195,z:14},{x:195,z:10.5},{x:205,z:10.5},{x:205,z:7}],
+      patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:20},{x:186,z:32},{x:195.5,z:44},{x:200,z:49},{x:200,z:63.2},{x:206,z:52},{x:206,z:30},{x:200,z:16},{x:206,z:40},{x:206,z:56},{x:200,z:66},{x:200,z:52.6},{x:194,z:44},{x:186,z:32},{x:194,z:20},{x:200,z:10}],
       patrolSpd:2.1,chaseSpd:4.7,hear:1.35,sight:1.18};
 const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:200.5,z:31},
       patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2}],
       patrolSpd:1.9,chaseSpd:4.4,hear:1.25,sight:1.12};
-const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:61.5,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
+const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:48,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:8},{x:195.5,z:20},{x:186,z:20},{x:195.5,z:20},{x:195.5,z:32},{x:186,z:32},{x:195.5,z:32},{x:195.5,z:44},{x:186,z:44},{x:195.5,z:44},{x:195.5,z:52},{x:200,z:56},{x:204.5,z:52},{x:204.5,z:44},{x:214,z:44},{x:204.5,z:44},{x:204.5,z:32},{x:214,z:32},{x:204.5,z:32},{x:204.5,z:20},{x:214,z:20},{x:204.5,z:20},{x:204.5,z:8},{x:214,z:8},{x:204.5,z:8},{x:204.5,z:4},{x:200,z:4}],
       patrolSpd:1.6,chaseSpd:4.2,hear:1.2,sight:1.1};
 /* ===================== ДОМ №12: 3 ЭТАЖА (ЧАСТЬ 3 · АКТ II) =====================
@@ -3565,7 +3605,8 @@ function startMall(){
   const L=LV[1];
   S.clockMin=L.clock; S.phase='play'; P.flashlight=false; $('flashBtn').classList.remove('active');
   P.x=L.start.x; P.z=L.start.z; P.y=1.65; P.yaw=L.start.yaw; P.pitch=0;
-  S.o={mallT:240,mallMax:240};
+  S.o={saved:0}; P.gy=0;
+  a5.boys.forEach(bb=>{ bb.saved=false; bb.m.visible=true; });
   setupSpots('act5');
   if(!L.nav) buildNav(L);
   M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.alert=0; M.grace=8; M.listen=0;
@@ -3573,21 +3614,24 @@ function startMall(){
   M.group.visible=true; M.group.position.set(M.x,0,M.z);
   addBatteries(a5.batt,'act5');
   addNotes(NY_NOTES.mall,'act5');
-  for(let f=0;f<4;f++){
-    if(f<3) INT.push({g:'act5',x:197+60*f,z:56.2,r:1.5,label:'ЛЕСТНИЦА: ЭТАЖ ВЫШЕ',use(){ useStairs(f,f+1); }});
-    if(f>0) INT.push({g:'act5',x:203+60*f,z:56.2,r:1.5,label:'ЛЕСТНИЦА: ЭТАЖ НИЖЕ',use(){ useStairs(f,f-1); }});
-  }
+  a5.boys.forEach(bb=>INT.push({g:'act5',x:bb.x,z:bb.z,r:1.7,label:'СПАСТИ МАЛЬЧИКА',enabled:()=>!bb.saved,use(){
+    bb.saved=true; S.o.saved++; bb.m.visible=false;
+    Sound.cry(.4); Sound.powerUp();
+    if(S.o.saved>=2){ setTask('ОБА СПАСЕНЫ!'); setTimeout(()=>finishMall(),800); }
+    else setTask('СПАСИ МАЛЬЧИКОВ: 1/2 · ВТОРОЙ ПЛАЧЕТ ВЫШЕ');
+    say(S.o.saved>=2?'Ты вывел обоих братьев из ТЦ. Они больше не плачут.':'Мальчик утирает слёзы и бежит к выходу. ОСТАЛСЯ ЕЩЁ ОДИН — СЛУШАЙ ПЛАЧ!',3.2);
+  }}));
 
   refreshUI(); actCard('АКТ I','ЗАКРЫТЫЙ ТЦ');
-  setTask('ПЕРЕСИДИ ДО ОТКРЫТИЯ: 04:00 · ПРЯЧЬСЯ В МАГАЗИНАХ');
-  say('ТЦ «ВОЛНА». Огромное здание, ты забежал внутрь за секунду до закрытия... и ты здесь не один. БЕЛЫЙ БРАТ обходит все магазины. Прячься в подсобках и за прилавками, сиди тихо — в 8 утра двери откроют. Держись 4 минуты.',6.5);
+  setTask('НАЙДИ ДВУХ ПЛАЧУЩИХ МАЛЬЧИКОВ · 2-Й И 4-Й ЭТАЖ');
+  say('ТЦ «ВОЛНА». Двое мальчиков заблудились и плачут где-то наверху. Поднимайся по лестнице в центре и найди их раньше БЕЛОГО БРАТА. Слушай плач!',3.8);
 }
 function finishMall(){
   if(S.phase==='dead') return;
   Save.prog[S.part]=Math.max(Save.prog[S.part]||1,2); store.set('save',Save);
   Sound.powerUp(); Sound.stinger();
   addScore(1);
-  showEnd('win','АКТ I ПРОЙДЕН','В 8:00 ворота ТЦ открылись. Утренний свет, уборщики, музыка из динамиков — а Белый брат растворился между манекенов, будто его и не было.<br>Ты видел, куда он пошёл: к заброшенной лаборатории «Центр».',{next:true});
+  showEnd('win','АКТ I ПРОЙДЕН','Оба мальчика спасены, ворота ТЦ открылись. Утренний свет, уборщики, музыка из динамиков — а Белый брат растворился между манекенов, будто его и не было.<br>Ты видел, куда он пошёл: к заброшенной лаборатории «Центр».',{next:true});
 }
 function startStoryAct(){
   M.group.visible=false; W.group.visible=false; Sound.setAmbience('off');
@@ -3705,13 +3749,11 @@ function levelUpdate(dt){
     return;
   }
   if(curG==='act5'){
-    S.o.mallT-=dt;
-    setTask('ПЕРЕСИДИ ДО ОТКРЫТИЯ: '+fmtTime(Math.max(0,S.o.mallT))+' · ПРЯЧЬСЯ В МАГАЗИНАХ');
-    if(a5.boys) a5.boys.forEach(bb=>{ bb.a+=dt; bb.m.rotation.z=Math.sin(bb.a*14+bb.ph)*.018; bb.m.rotation.x=Math.sin(bb.a*9+bb.ph)*.012;
+    setTask('СПАСИ МАЛЬЧИКОВ: '+(S.o.saved||0)+'/2 · ИДИ НА ПЛАЧ');
+    if(a5.boys) a5.boys.forEach(bb=>{ if(bb.saved){ bb.m.visible=false; return; } bb.a+=dt; bb.m.rotation.z=Math.sin(bb.a*14+bb.ph)*.018; bb.m.rotation.x=Math.sin(bb.a*9+bb.ph)*.012;
       bb.t=(bb.t==null?rand(1,4):bb.t-dt); const dd=Math.hypot(P.x-bb.x,P.z-bb.z);
       if(dd<11&&bb.t<=0){ bb.t=rand(2.8,6); Sound.cry(Math.max(.08,1-dd/12)); } });
 
-    if(S.o.mallT<=0) finishMall();
     if(S.o.bk>0){
       S.o.bk-=dt;
       a5.lights.forEach(l=>l.intensity=0);
@@ -3986,7 +4028,7 @@ function stepMonster(E,tx,tz,spd,dt,free){
   if(E.stuckT>1.2){ E.steer*=-1; E.stuckT=0; }
   const fa=moved?a:base;
   E.yaw=lerpAngle(E.yaw,fa+PI,Math.min(1,dt*7));
-  E.group.position.set(E.x,0,E.z); E.group.rotation.y=E.yaw;
+  E.gy=(curG==='act5')?mallFeet(E.x,E.z,E.gy||0):0; E.group.position.set(E.x,E.gy,E.z); E.group.rotation.y=E.yaw;
   E.moving=moved;
   if(moved){
     E.walkPhase+=step*3.2; E.stepD+=step;
@@ -4255,7 +4297,7 @@ function updatePlayer(dt){
   } else { P.breathHold=false; P.wasHolding=false; P.stamina=Math.min(100,P.stamina+dt*8); }
   let n=0; if(moving) n=(running?11:P.crouching?2.5:6)*Math.min(1,len+.2);
   if(P.holding) n=5; if(P.hidden) n=0; P.noise=lerp(P.noise,n,Math.min(1,dt*8));
-  if(!P.hidden){ P.y=lerp(P.y,P.crouching?1.05:1.65,Math.min(1,dt*10)); }
+  if(!P.hidden){ P.gy=(curG==='act5')?mallFeet(P.x,P.z,P.gy||0):0; P.y=lerp(P.y,P.gy+(P.crouching?1.05:1.65),Math.min(1,dt*10)); }
   if(P.flashlight){ P.battery=Math.max(0,P.battery-dt*D().batt); if(P.battery<=0){ P.flashlight=false; $('flashBtn').classList.remove('active'); say('БАТАРЕЯ РАЗРЯЖЕНА!',2); } }
   if(P.hidden&&P.hideSpot){ P.yaw=P.hideSpot.yaw+clamp(P.yaw-P.hideSpot.yaw,-.5,.5); P.pitch=clamp(P.pitch,-.35,.35); }
 }
@@ -4287,7 +4329,7 @@ function die(reason,killer){
       S.o.dangerText='ОНИ ОТСТУПИЛИ (ПРИЗРАК)'; S.o.dangerCol='#4dff9a';
     } else {
       if(P.hidden){
-        P.hidden=false; P.x=P.exitPos.x; P.z=P.exitPos.z; P.y=1.65; M.sawHide=false;
+        P.hidden=false; P.x=P.exitPos.x; P.z=P.exitPos.z; P.y=(curG==='act5'?mallFeet(P.x,P.z,P.gy||0):0)+1.65; M.sawHide=false;
         blink(); refreshUI();
       }
       M.state='search'; M.stateT=7; M.alert=0; M.sawHide=false; M.listen=0;
@@ -4367,7 +4409,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v9.9'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.0'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
