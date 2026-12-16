@@ -266,6 +266,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button class="coverBtn active" id="partBtn1"><canvas width="190" height="84"></canvas><span class="cvT">ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ</span></button>
       <button class="coverBtn locked" id="partBtn2"><canvas width="190" height="84"></canvas><span class="cvT">ЧАСТЬ 2 · БЕЛЫЙ БРАТ</span></button>
       <button class="coverBtn locked" id="partBtn3"><canvas width="190" height="84"></canvas><span class="cvT">ЧАСТЬ 3 · ОБА БРАТА</span></button>
+      <button class="coverBtn locked" id="partBtn4" style="display:none"><canvas width="190" height="84"></canvas><span class="cvT">ЧАСТЬ 4 · ОРАНЖЕВЫЙ ✦</span></button>
     </div>
     <button class="actBtn active" id="actBtn1" data-act="1">АКТ I<br>ПОСЛЕДНИЙ ЭФИР</button>
     <button class="actBtn locked" id="actBtn2" data-act="2">АКТ II<br>ОСОБНЯК</button>
@@ -287,9 +288,10 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="qualityBtn">🖼 ГРАФИКА: СРЕДНЯЯ</button>
       <button id="boardBtn">🏆 ЛИДЕРЫ</button>
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
+      <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.29</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.30</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -491,6 +493,18 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
     </p>
     <p style="font-size:11px;line-height:1.6;color:#5a6472;max-width:none">Музыка и звуки: Universfield, Cinematic-Soul, AlexGrohl, SoundReality, VasilyAtsevich, Minelaugh2 — Pixabay (свободная лицензия).</p>
      <div style="text-align:right;margin-top:16px"><button id="closeCreditsBtn" class="main" style="padding:10px 24px">ПОНЯТНО</button></div>
+  </div>
+</div>
+<div id="secretModal" class="modal hidden">
+  <div class="modal-box">
+    <h2 style="color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ ✦</h2>
+    <p style="font-size:13px;line-height:1.7;color:#b0b6c2;max-width:none">
+      <b style="color:#ff7a1e">ОРАНЖЕВЫЙ · К-88</b> — третий прототип Центра. Думал быстрее людей, быстрее братьев. Его заперли, назвав ошибкой. Он выжег стену и вышел сам. Не бежит за добычей — приходит туда, где она будет.<br>
+      <b style="color:#8a5adf">ФИОЛЕТОВЫЙ</b> — четвёртый. Самый тихий. Вышел из кустов, когда все уже сошлись. Никто не слышал его шагов. Никто и не услышит.<br>
+      <b style="color:#7de87d">РАЗНОЦВЕТНЫЙ</b> — тот, кто сделал их всех. Не монстр: он как бог, только не кровожадный. Спустился из облаков, посмотрел — и всё закончилось. Забрал всех четверых домой.<br><br>
+      <span style="color:#5a6472">Ты прошёл всё. Волна 87.6 больше не выйдет в эфир... но если долго слушать тишину, в ней слышно гудение портала.</span>
+    </p>
+     <div style="text-align:right;margin-top:16px"><button id="closeSecretBtn" class="main" style="padding:10px 24px">ЗАКРЫТЬ</button></div>
   </div>
 </div>
 
@@ -2484,11 +2498,12 @@ function buildMonsters(){
 }
 const PAL_BLACK={skin:0x0a080f,dark:0x050206,bone:0xc8c0a0,emissive:0x0a0005,eye:0xff0a18,eyeGlow:0xff3030,aura:0x0a0005,vein:0x7a0e1c,rough:.5,horns:true,auraGlow:0x40060e};
 const PAL_WHITE={skin:0xd8d4c8,dark:0x8a8578,bone:0xf2eee0,emissive:0x222018,eye:0x9fe8ff,eyeGlow:0xcff4ff,aura:0x1a1a22,vein:0x8fc8e8,rough:.75,crystal:true,auraGlow:0x7ab8d8};
+const PAL_ORANGE={skin:0xff7a1e,dark:0x7c3406,bone:0xffd9a0,emissive:0x341000,eye:0xffe066,eyeGlow:0xfff0b0,aura:0x3a1802,vein:0xff9a3a,rough:.45,horns:true,auraGlow:0xff8820};
 function applyPartCreatures(part){
   if(M.group) scene.remove(M.group);
   if(W.group) scene.remove(W.group);
-  const mainPal = part===2 ? PAL_WHITE : PAL_BLACK;
-  const secondPal = part===2 ? PAL_BLACK : PAL_WHITE;
+  const mainPal = part===2 ? PAL_WHITE : part===4 ? PAL_ORANGE : PAL_BLACK;
+  const secondPal = part===2 ? PAL_BLACK : PAL_ORANGE;
   const keep=(E,o)=>{ const l=E.listen,g=E.grace,p=E.pickT,t=E.t,b=E.bangT; Object.assign(E,o); E.listen=l||0; E.grace=g||0; E.pickT=p||0; E.t=t||0; E.bangT=b||0; };
   keep(M, buildCreature(mainPal));
   keep(W, buildCreature(secondPal));
@@ -2783,17 +2798,20 @@ function startAct(n,retry){
   S.part=S.partSel||1; S.act=n; S.sel=n; S.actTime=0; S.actDeaths=0;
   applyPartCreatures(S.part);
   if(n===1){
-    if(S.part===2){ LV[1]=LV_MALL; LV[1].nav=null; startMall(); }
+    if(S.part===4){ LV[1]=LV_TOWER; LV[1].nav=null; startStealth(1); }
+    else if(S.part===2){ LV[1]=LV_MALL; LV[1].nav=null; startMall(); }
     else if(S.part===3){ LV[1]=LV_AIR; LV[1].nav=null; startAirDefense(); }
     else startAct1(retry&&S.introSeen);
   }
   else if(n===2){
-    if(S.part===2){ LV[2]=LV_LAB; LV[2].nav=null; startStealth(2); }
+    if(S.part===4){ S.act=1; S.sel=1; LV[1]=LV_MALL; LV[1].nav=null; startMall(); say('ОРДА... ТЦ СНОВА ЗАХВАТИЛ ОРАНЖЕВЫЙ. МАЛЬЧИКИ СНОВА ВНУТРИ. СПАСИ ИХ!',4.5); }
+    else if(S.part===2){ LV[2]=LV_LAB; LV[2].nav=null; startStealth(2); }
     else if(S.part===3){ LV[2]=LV_APT3; LV[2].nav=null; startApt3(); }
     else startMansion();
   }
   else {
-    if(S.part===2) startStoryAct();
+    if(S.part===4){ resetCommon(); startChase(false); actCard('АКТ III','ПОГОНЯ С К-88'); }
+    else if(S.part===2) startStoryAct();
     else if(S.part===3){ resetCommon(); startChase(false); actCard('АКТ III','ДВОЙНАЯ ПОГОНЯ'); }
     else { LV[3]=(S.part===2?LV_LAB:LV_TOWER); LV[3].nav=null; startStealth(3); }
   }
@@ -2968,7 +2986,7 @@ function startChase(keepPos){
   M.z=P.z-S.gap;
   chaseObs.forEach(o=>{ o.done=false; o.hinted=false; o.gapDone=false; });
   chaseSnow.position.z=Math.floor(P.z/60)*60-10; carT=0; if(headLight) headLight.intensity=0; refreshUI();
-  say(S.part===2?'БЕГИ! БЕЛЫЙ БРАТ ПОДАЛСЯ ЗА ТОБОЙ! ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ!':S.part===3?'ОБА БРАТА ЗА ТОБОЙ! ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ!':'ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ! НЕ ОСТАНАВЛИВАЙСЯ!',3);
+  say(S.part===2?'БЕГИ! БЕЛЫЙ БРАТ ПОДАЛСЯ ЗА ТОБОЙ! ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ!':S.part===3?'ОБА БРАТА ЗА ТОБОЙ! ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ!':S.part===4?'ОРАНЖЕВЫЙ ГОНИТСЯ ЗА ТОБОЙ! ОН ЗНАЕТ ТВОЙ ПУТЬ — МЕНЯЙ ПОЛОСУ!':'ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ! НЕ ОСТАНАВЛИВАЙСЯ!',3);
   setTask('БЕГИ К УБЕЖИЩУ! РАЗВИЛКИ — ЗА ГОЛУБЫМИ ЧАСТИЦАМИ И ПРЫГАЙ'); Sound.stinger(); Sound.growl(2,1.3); Sound.monsterVoice('roar');
 }
 function chaseUpdate(dt){
@@ -2988,6 +3006,7 @@ function chaseUpdate(dt){
   if(P.jumping){ P.vy-=CFG.gravity*dt; P.y+=P.vy*dt; if(P.y<=1.65){ P.y=1.65; P.jumping=false; P.vy=0; Sound.snowStep(); } }
   else P.y=lerp(P.y,P.crouching?1.0:1.65,Math.min(1,dt*12));
   let mSpd=CFG.monsterChase*D().spd*(Settings.mSpd||1)*(1+Math.min(P.z/420,.15));
+  if(S.part===4) mSpd*=1.12;
   if(S.gap>14) mSpd*=1.12; else if(S.gap<5) mSpd*=.88;
   for(const o of chaseObs){
     if(o.type==='split'&&!o.gapDone&&o.gapZ&&P.prevZ<o.gapZ&&P.z>=o.gapZ){
@@ -3018,7 +3037,7 @@ function chaseUpdate(dt){
   }
   S.gap=Math.min(D().gap+5,S.gap+(spd*fwd-mSpd)*dt);
   if(!D().canCatch) S.gap=Math.max(S.gap,4.5);
-  M.z=P.z-S.gap; M.x=lerp(M.x,P.x*.6,dt*2.5);
+  M.z=P.z-S.gap; M.x=lerp(M.x,P.x*(S.part===4?.92:.6),dt*(S.part===4?5:2.5));
   M.group.position.set(M.x,0,M.z); M.group.rotation.y=PI;
   M.moving=true; M.walkPhase+=dt*13; M.stepD+=dt;
   if(M.stepD>.26){ M.stepD=0; Sound.monsterStep(clamp(1-S.gap/14,.3,1)); Sound.snowStep(); SFX.play('step_monster',clamp(.85-S.gap/16,.08,.65));
@@ -3058,6 +3077,7 @@ function chaseUpdate(dt){
   }
 }
 function finishAct1(){
+  if(S.part===4){ startPart4Finale(); return; }
   Save.prog[S.part]=Math.max(Save.prog[S.part]||1,S.part===3?3:2); store.set('save',Save);
   Sound.breakDoor(); Sound.stinger();
   addScore(1);
@@ -4050,7 +4070,7 @@ function startStealth(n){
   setupSpots(L.g);
   if(!L.nav) buildNav(L);
   M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.wp=0; M.alert=0;
-  M.grace=4;
+  M.grace=S.part===4?1.5:4;
   { let bd=1e9; L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-L.spawn.x,p.z-L.spawn.z); if(dd<bd){ bd=dd; M.wp=i; } }); } M.group.visible=true; M.group.position.set(M.x,0,M.z);
   if(!L.patrolW) L.patrolW=L.patrol.slice().reverse();
   if(S.part===3){
@@ -4059,8 +4079,9 @@ function startStealth(n){
   }
   if(S.part===2){ setupLab(); addNotes(NY_NOTES.lab,'act4'); } else setupAct3();
   refreshUI();
-  const lvName=(S.part===2)?'ЛАБОРАТОРИЯ':'ВЫШКА ЭФИРА';
+  const lvName=(S.part===2)?'ЛАБОРАТОРИЯ':(S.part===4?'ГНЕЗДО ОРАНЖЕВОГО':'ВЫШКА ЭФИРА');
   actCard('АКТ '+['I','II','III'][S.act-1], lvName);
+  if(S.part===4){ setTask('ЗАПУСТИ 3 ГЕНЕРАТОРА И НАСТРОЙ ПЕРЕДАТЧИК. ОРАНЖЕВЫЙ УМНЕЕ ОБОИХ — НЕ БЕГИ И НЕ СВЕТИ!'); say('К-88 ПРИШЁЛ СЛЕДОМ ЗА БРАТЬЯМИ. ОН ВСЁ ВЫЧИСЛЯЕТ. ДЕРЖИСЬ ТИХО.',4.5); }
 }
 function startMall(){
   resetCommon(); curG='act5'; showLevel('act5'); setEnv('mall'); Sound.setAmbience('hall');
@@ -4095,6 +4116,7 @@ function finishMall(){
   Save.prog[S.part]=Math.max(Save.prog[S.part]||1,2); store.set('save',Save);
   Sound.powerUp(); Sound.stinger();
   addScore(1);
+  if(S.part===4){ Save.prog[4]=3; store.set('save',Save); showEnd('win','АКТ II ПРОЙДЕН','Оба мальчика снова спасены. Оранжевый стоял посреди ТЦ и смотрел, как ты их выводишь. Даже не пытался помешать.<br>Ему не нужна добыча. Ему нужны БРАТЬЯ. Он пошёл к вышке — и ты побежал следом.',{next:true}); return; }
   showEnd('win','АКТ I ПРОЙДЕН','Оба мальчика спасены, ворота ТЦ открылись. Утренний свет, уборщики, музыка из динамиков — а Белый брат растворился между манекенов, будто его и не было.<br>Ты видел, куда он пошёл: к заброшенной лаборатории «Центр».',{next:true});
 }
 function startStoryAct(){
@@ -4360,7 +4382,75 @@ const STORIES={
    stGlow(c,w*.42,h*.45,55,'rgba(255,10,24,'+(.3*p)+')'); stGlow(c,w*.58,h*.45,55,'rgba(159,232,255,'+(.3*p)+')');
    c.fillStyle='rgba(255,42,48,'+(.8*p+.2)+')'; c.fillRect(w*.39,h*.43,24,13);
    c.fillStyle='rgba(200,236,255,'+(.8*p+.2)+')'; c.fillRect(w*.575,h*.43,24,13); }}
-]};
+],
+4:[
+ {d:5.5,t:'Центр по работам построил третью капсулу. К-88. Прототип, который думал быстрее людей.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#160c04','#030100'); stFloor(c,w,h,k);
+   stPod(c,w*.5,62*u,u,'rgba(255,140,40,.55)','rgba(255,90,10,.16)');
+   stBot(c,w*.5,60*u,(12+k*6)*u,'#ff7a1e','#ffe066',k*4,false); }},
+ {d:5.5,t:'К-88 решил все задачи за минуту. И задал свою: «Зачем меня заперли?»',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#160c04','#030100'); stFloor(c,w,h,k);
+   stBot(c,w*.35,60*u,9*u,'#ff7a1e','#ffe066',0,false);
+   c.fillStyle='rgba(255,200,90,'+(.5+.3*Math.sin(k*8))+')'; c.font='bold '+4*u+'px JetBrains Mono,monospace'; c.textAlign='center';
+   c.fillText('ПОЧЕМУ?',w*.35,44*u);
+   stPod(c,w*.7,62*u,u,'rgba(120,140,170,.4)','rgba(40,90,140,.1)'); }},
+ {d:5.5,t:'Его назвали ошибкой. Слишком умный. Слишком злой. Капсулу заварили наглухо.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0c0703','#010000'); stFloor(c,w,h,k);
+   stPod(c,w*.5,62*u,u,'rgba(255,140,40,.25)','rgba(255,90,10,.05)');
+   c.strokeStyle='rgba(200,190,170,.5)'; c.lineWidth=2;
+   for(let i=0;i<5;i++){ c.beginPath(); c.moveTo(w*.5-7*u,62*u-(30-i*6)*u); c.lineTo(w*.5+7*u,62*u-(27-i*6)*u); c.stroke(); }
+   stGlow(c,w*.5,55*u,8*u,'rgba(255,120,20,'+(.25+.15*Math.sin(k*6))+')'); }},
+ {d:5.5,t:'Когда братья упали в портал, К-88 услышал волну. Волна отвечала ему. Первой.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#030610','#000');
+   const cx=w*.5, cy=h*.48; stGlow(c,cx,cy,34*u,'rgba(255,120,20,.16)');
+   for(let i=0;i<46;i++){ const a=k*9+i*.28, r=i*.8*u; c.fillStyle='rgba(255,'+(120+i)+','+(20+i*.6)+',.5)'; c.fillRect(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.6,2.5,2.5); }
+   stBot(c,cx-14*u,h*.72,7*u,'#ff7a1e','#ffe066',k*9,true,true); }},
+ {d:5.5,t:'Он выжег стену капсулы изнутри и пошёл следом. Не за братьями. ЗА ВСЕМИ.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0c0703','#010000'); stCity(c,w,h,k); stSnow(c,w,h,k);
+   stBot(c,w*(.3+.4*k),60*u,10*u,'#ff7a1e','#ffe066',k*8,true);
+   stGlow(c,w*.5,30*u,10*u,'rgba(255,90,10,'+(.2*(1-k))+')'); }},
+ {d:5,t:'Оранжевый не бегает за добычей. Он знает, где она будет. И приходит раньше.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#020100','#000');
+   const p=.6+.4*Math.sin(k*10);
+   stGlow(c,w*.5,h*.45,60,'rgba(255,140,20,'+(.35*p)+')');
+   c.fillStyle='rgba(255,224,102,'+(.85*p+.15)+')'; c.fillRect(w*.44,h*.43,26,13); c.fillRect(w*.52,h*.43,26,13); }}
+],
+5:[
+ {d:5.5,t:'Но сначала они нашли тебя. Чёрный и Белый — вместе, по снежной улице.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0a0d18','#02030a'); stCity(c,w,h,k); stSnow(c,w,h,k);
+   stBot(c,w*.5,60*u,9*u,'#0a080f',ST_RED,k*9,true);
+   stBot(c,w*.58,60*u,9*u,'#d8d4c8',ST_BLU,k*9+2,true); }},
+ {d:5.5,t:'Позади шаги. Впереди темнота. И тут из кустов выстрелил ОРАНЖЕВЫЙ.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#050a14','#010204'); stCity(c,w,h,k); stSnow(c,w,h,k);
+   stBot(c,w*.62,60*u,9*u,'#d8d4c8',ST_BLU,0,false);
+   stGlow(c,w*(.2+.4*k),52*u,14*u,'rgba(255,140,20,.5)');
+   stBot(c,w*(.15+.35*k),60*u,9*u,'#ff7a1e','#ffe066',k*12,true,true); }},
+ {d:5.5,t:'К-88 сбил Белого с ног и встал между тобой и братьями. Он пришёл не спасать. Он пришёл ЗА НИМИ.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0a0d18','#02030a'); stCity(c,w,h,k); stSnow(c,w,h,k);
+   stBot(c,w*.3,60*u,9*u,'#ff7a1e','#ffe066',k*14,true,true);
+   stBot(c,w*.55,60*u,8*u,'#d8d4c8',ST_BLU,0,false);
+   stBot(c,w*.72,60*u,9*u,'#0a080f',ST_RED,k*10,true); }},
+ {d:5.5,t:'Из кустов вышел Фиолетовый. Молча. Четвёртый из одной волны.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0a0d18','#02030a'); stCity(c,w,h,k); stSnow(c,w,h,k);
+   stBot(c,w*.5,60*u,9*u,'#8a5adf','#e0c8ff',k*9,true);
+   stGlow(c,w*.5,56*u,10*u,'rgba(160,100,255,'+(.2+.12*Math.sin(k*8))+')'); }},
+ {d:6,t:'И тогда небо треснуло. Из облаков спускался ОН — Разноцветный. Тот, кто сделал их всех.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0d1024','#04030c'); stCity(c,w,h,k); stSnow(c,w,h,k);
+   const gy=(24+k*10)*u, cx=w*.5;
+   for(let i=0;i<12;i++){ c.strokeStyle='hsla('+((k*360+i*30)%360)+',90%,65%,.5)'; c.lineWidth=2; c.beginPath(); c.moveTo(cx,gy); c.lineTo(cx+(i-6)*w*.05,h); c.stroke(); }
+   stGlow(c,cx,gy,26*u,'rgba(255,255,255,.35)');
+   for(let i=0;i<8;i++){ c.fillStyle='hsla('+((k*360+i*45)%360)+',95%,70%,.9)'; c.fillRect(cx-8*u+i*2*u,gy-14*u,1.6*u,22*u); }
+   c.fillStyle='#fff'; c.beginPath(); c.arc(cx,gy-2*u,5*u,0,7); c.fill(); }},
+ {d:6,t:'Он не кричал. Он просто посмотрел — и бой закончился, не успев начаться.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0d1024','#04030c'); stCity(c,w,h,k);
+   const gy=34*u, cx=w*.5;
+   stGlow(c,cx,gy,30*u,'rgba(255,255,255,.3)');
+   c.fillStyle='#fff'; c.beginPath(); c.arc(cx,gy,5*u,0,7); c.fill();
+   stBot(c,w*.25,60*u,8*u,'#0a080f',ST_RED,0,false); stBot(c,w*.4,60*u,8*u,'#d8d4c8',ST_BLU,0,false);
+   stBot(c,w*.6,60*u,8*u,'#ff7a1e','#ffe066',0,false); stBot(c,w*.75,60*u,8*u,'#8a5adf','#e0c8ff',0,false);
+   for(let i=0;i<4;i++){ c.strokeStyle='rgba(255,255,255,'+(.25+.15*Math.sin(k*10+i))+')'; c.lineWidth=1.5; c.beginPath(); c.moveTo(cx,gy+4*u); c.lineTo(w*(.25+.5/3*i),56*u); c.stroke(); } }},
+ {d:6,t:'Разноцветный забрал всех домой. Портал закрылся. Волна 87.6 умолкла навсегда.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0e1430','#0a0d18'); stCity(c,w,h,k); stSnow(c,w,h,k);
+   const r=Math.max(20*u*(1-k),2);
+   stGlow(c,w*.5,40*u,r*2,'rgba(255,255,255,'+(.4*(1-k*.6))+')');
+   for(let i=0;i<7;i++){ c.strokeStyle='hsla('+(i*51)+',90%,70%,'+(.7*(1-k))+')'; c.lineWidth=2; c.beginPath(); c.arc(w*.5,40*u,r+i*2,0,7); c.stroke(); }
+   c.fillStyle='rgba(255,190,120,'+(.2+.2*k)+')'; c.fillRect(0,62*u,w,2); }},
+ {d:5.5,t:'КОНЕЦ. Ты прошёл «ПОСЛЕДНИЙ ЭФИР» полностью. Секретное меню открыто.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#050308','#000');
+   const t=.5+.5*Math.sin(k*6);
+   c.textAlign='center';
+   for(let i=0;i<5;i++){ c.fillStyle='hsla('+(i*70)+',90%,65%,'+(.5+.4*t)+')'; c.font='bold '+7*u+'px Unbounded,JetBrains Mono,monospace';
+     c.fillText('КОНЕЦ',w*.5+i*1.5-3,h*.48); }
+   c.fillStyle='rgba(255,255,255,.8)'; c.font=(3.4*u)+'px JetBrains Mono,monospace';
+   c.fillText('✦ РАЗНОЦВЕТНЫЙ ПРОТИВ ВСЕХ · ФИНАЛ ✦',w*.5,h*.62); }}
+]
+};
 let storyState=null;
 function playStory(part,onEnd){
   storyState={part,i:0,t:0,onEnd};
@@ -4368,7 +4458,7 @@ function playStory(part,onEnd){
   ['hud','controls','pauseBtn','prompt','taskBox','crosshair','officeUI'].forEach(i=>$(i).classList.add('hidden'));
   if(document.pointerLockElement) document.exitPointerLock();
   const cv=$('storyCv'); cv.width=innerWidth; cv.height=innerHeight;
-  $('storyTitle').textContent={1:'ЧЁРНЫЙ БРАТ',2:'БЕЛЫЙ БРАТ',3:'ДВОЕ'}[part]||'';
+  $('storyTitle').textContent={1:'ЧЁРНЫЙ БРАТ',2:'БЕЛЫЙ БРАТ',3:'ДВОЕ',4:'ОРАНЖЕВЫЙ',5:'РАЗНОЦВЕТНЫЙ'}[part]||'';
   $('storyOv').classList.remove('hidden');
   Sound.setAmbience('off'); Sound.tone(140,1.8,.08,'sine',50);
   $('storyText').textContent=STORIES[part][0].t;
@@ -4405,6 +4495,17 @@ function updateStory(dt){
 function startStoryFinale(){
   if(S.phase==='dead') return;
   closeRadio(); releaseInteract();
+  if(S.part===4){
+    Save.prog[4]=Math.max(Save.prog[4]||1,2); store.set('save',Save);
+    addScore(2);
+    M.group.visible=false; W.group.visible=false; Sound.setAmbience('off');
+    ['hud','controls','pauseBtn','prompt','taskBox','crosshair','officeUI'].forEach(i=>$(i).classList.add('hidden'));
+    $('hideOv').classList.add('hidden'); $('fearVignette').style.background='none';
+    $('hurt').style.opacity=0; $('scareText').style.display='none';
+    if(document.pointerLockElement) document.exitPointerLock();
+    playStory(4,()=>{ showEnd('win','АКТ I ПРОЙДЕН','История К-88 записана на плёнку. Оранжевый уже на улице — он не бежит, он просто знает, где ты будешь.<br><br>Дальше — ТЦ и погоня. Удачи.',{next:true}); });
+    return;
+  }
   Save.prog[S.part]=Math.max(Save.prog[S.part]||1,3);
   if(S.part<3) Save.prog[S.part+1]=Math.max(Save.prog[S.part+1]||0,1);
   store.set('save',Save);
@@ -4425,6 +4526,20 @@ function startStoryFinale(){
       Save.done=true; store.set('save',Save);
       startOutro();
     }
+  });
+}
+function startPart4Finale(){
+  if(S.phase==='dead') return;
+  closeRadio(); releaseInteract();
+  Save.prog[4]=3; Save.secret=true; store.set('save',Save);
+  addScore(3);
+  M.group.visible=false; W.group.visible=false; Sound.setAmbience('off');
+  ['hud','controls','pauseBtn','prompt','taskBox','crosshair','officeUI'].forEach(i=>$(i).classList.add('hidden'));
+  $('hideOv').classList.add('hidden'); $('fearVignette').style.background='none';
+  $('hurt').style.opacity=0; $('scareText').style.display='none';
+  if(document.pointerLockElement) document.exitPointerLock();
+  playStory(5,()=>{
+    showEnd('win','ИСТОРИЯ ЗАВЕРШЕНА','Разноцветный забрал всех четверых домой — даже Оранжевого. Портал закрылся, волна 87.6 умолкла навсегда.<br><br>Ты прошёл «ПОСЛЕДНИЙ ЭФИР» ПОЛНОСТЬЮ. В меню открылось ✦ СЕКРЕТНОЕ МЕНЮ — там вся правда о них.<br><br><span style="color:#ffd24a;letter-spacing:3px">✦ СПАСИБО ЗА ИГРУ ✦</span>',{retry:true});
   });
 }
 function startOutro(){
@@ -4639,12 +4754,13 @@ function stealthMonster(dt){
       if(navMove(M.tx,M.tz,L.patrolSpd*1.7*DS,dt)){ M.state='look'; M.stateT=3.5; M.nextState='patrol'; }
       break;
     case 'chase':{
-      if(vis){ M.lx=P.x+pvx*14; M.lz=P.z+pvz*14; M.lostT=0; } else M.lostT+=dt;
+      if(vis){ M.lx=P.x+pvx*(SM?26:14); M.lz=P.z+pvz*(SM?26:14); M.lostT=0; } else M.lostT+=dt;
+      if(SM&&!vis&&!P.hidden){ M.predT=(M.predT||0)-dt; if(M.predT<=0){ M.predT=4; M.lx=P.x+pvx*20; M.lz=P.z+pvz*20; if(d<14) say('ОН ПРЕДСКАЗАЛ, КУДА ТЫ ИДЁШЬ!',1.5); } }
       let tx=M.lx,tz=M.lz;
       if(P.hidden&&M.sawHide){ const e=P.hideSpot.enter; tx=e.x; tz=e.z; if(Math.hypot(M.x-e.x,M.z-e.z)<1.4){ die('Он видел, куда ты спрятался.'); return; } }
       const arrived=navMove(tx,tz,L.chaseSpd*DS*((S.o&&S.o.bk>0)?1.08:1),dt);
       if(!P.hidden&&d<1.05&&(curG!=='act5'||Math.abs((M.gy||0)-(P.gy||0))<2.2)){ die('Тварь настигла тебя.'); return; }
-      if((arrived&&!vis&&!(P.hidden&&M.sawHide))||M.lostT>5.5||(d>26&&M.lostT>2.5)){ M.state='search'; M.stateT=9; M.alert=.5; M.tx=M.lx; M.tz=M.lz; M.pickT=0; }
+      if((arrived&&!vis&&!(P.hidden&&M.sawHide))||M.lostT>(SM?9:5.5)||(d>26&&M.lostT>2.5)){ M.state='search'; M.stateT=9; M.alert=.5; M.tx=M.lx; M.tz=M.lz; M.pickT=0; }
       break; }
     case 'search':{
       M.stateT-=dt; M.pickT-=dt;
@@ -4897,18 +5013,22 @@ function showEnd(kind,title,text,o={}){
 }
 
 /* ===================== МЕНЮ / ПАУЗА ===================== */
-const PART_SUB={1:'ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ',2:'ЧАСТЬ 2 · БЕЛЫЙ БРАТ',3:'ЧАСТЬ 3 · ОБА БРАТА'};
-const ACT_NAMES={1:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']],2:[['АКТ I','ЗАКРЫТЫЙ ТЦ'],['АКТ II','ЛАБОРАТОРИЯ'],['АКТ III','ИСТОРИЯ']],3:[['АКТ I','ОБОРОНА ЭФИРА'],['АКТ II','КВАРТИРА 12'],['АКТ III','ДВОЙНАЯ ПОГОНЯ']]};
+const PART_SUB={1:'ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ',2:'ЧАСТЬ 2 · БЕЛЫЙ БРАТ',3:'ЧАСТЬ 3 · ОБА БРАТА',4:'ЧАСТЬ 4 · ОРАНЖЕВЫЙ ✦'};
+const ACT_NAMES={1:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']],2:[['АКТ I','ЗАКРЫТЫЙ ТЦ'],['АКТ II','ЛАБОРАТОРИЯ'],['АКТ III','ИСТОРИЯ']],3:[['АКТ I','ОБОРОНА ЭФИРА'],['АКТ II','КВАРТИРА 12'],['АКТ III','ДВОЙНАЯ ПОГОНЯ']],4:[['АКТ I','ГНЕЗДО ОРАНЖЕВОГО'],['АКТ II','ОХОТА В ТЦ'],['АКТ III','ПОГОНЯ С К-88']]};
 function refreshActButtons(){
-  for(let p=1;p<=3;p++){
-    const pb=$('partBtn'+p), unlocked=p===1||(Save.prog[p-1]||0)>=3;
+  const p4ok=(Save.prog[1]||0)>=3&&(Save.prog[2]||0)>=3&&(Save.prog[3]||0)>=3;
+  for(let p=1;p<=4;p++){
+    const pb=$('partBtn'+p); if(!pb) continue;
+    const unlocked=p===1||(p<4?(Save.prog[p-1]||0)>=3:p4ok);
     pb.classList.toggle('locked',!unlocked); pb.classList.toggle('active',p===S.partSel);
+    pb.style.display=(p===4&&!p4ok)?'none':'';
   }
   const up=Save.prog[S.partSel]||0;
-  for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
-  $('partSub').textContent=PART_SUB[S.partSel];
+  for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
+  $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.29'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.30'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -5118,12 +5238,13 @@ function drawCovers(){
   cvs.forEach((c,i)=>{
     const x=c.getContext('2d'),W=c.width,H=c.height,mode=i+1;
     let g;
-    if(mode===2){ g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b1420'); g.addColorStop(1,'#1e2a3a'); }
+    if(mode===4){ g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#241000'); g.addColorStop(1,'#522200'); }
+    else if(mode===2){ g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0b1420'); g.addColorStop(1,'#1e2a3a'); }
     else if(mode===3){ g=x.createLinearGradient(0,0,W,0); g.addColorStop(0,'#170a0e'); g.addColorStop(.5,'#0d0d13'); g.addColorStop(1,'#101a26'); }
     else { g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,'#170a0e'); g.addColorStop(1,'#291010'); }
     x.fillStyle=g; x.fillRect(0,0,W,H);
-    x.save(); x.shadowColor=mode===2?'#9fc4ff':'#ff5566'; x.shadowBlur=24;
-    x.fillStyle=mode===2?'#cfe0ff':'#ff8894';
+    x.save(); x.shadowColor=mode===4?'#ffb040':mode===2?'#9fc4ff':'#ff5566'; x.shadowBlur=24;
+    x.fillStyle=mode===4?'#ffd9a0':mode===2?'#cfe0ff':'#ff8894';
     x.beginPath(); x.arc(W*(mode===3?.5:.74),H*.28,9,0,PI*2); x.fill(); x.restore();
     if(mode===3){
       x.fillStyle='#0a0a10'; x.fillRect(W*.487,8,9,H);
@@ -5136,6 +5257,7 @@ function drawCovers(){
     for(let n=0;n<32;n++){ x.globalAlpha=.12+Math.random()*.35; x.fillRect(Math.random()*W,Math.random()*H,1.4,1.4); }
     x.globalAlpha=1;
     if(mode===1) drawCr(x,W*.5,H,1.12,'#050507','#ff2233',true,'#c9ccd4');
+    else if(mode===4) drawCr(x,W*.5,H,1.12,'#7c3406','#ffe066',true,'#ffd9a0');
     else if(mode===2) drawCr(x,W*.5,H,1.12,'#e8edf4','#9fd8ff',true,'#2a3140');
     else { drawCr(x,W*.28,H,.94,'#050507','#ff2233',true,'#c9ccd4'); drawCr(x,W*.72,H,.94,'#e8edf4','#9fd8ff',true,'#2a3140'); }
     const vg=x.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,W*.6);
@@ -5184,6 +5306,8 @@ function setupUI(){
   $('closeSettingsBtn').onclick=()=>$('settingsModal').classList.add('hidden');
   $('creditsBtn').onclick=()=>$('creditsModal').classList.remove('hidden');
   $('closeCreditsBtn').onclick=()=>$('creditsModal').classList.add('hidden');
+  $('secretBtn').onclick=()=>$('secretModal').classList.remove('hidden');
+  $('closeSecretBtn').onclick=()=>$('secretModal').classList.add('hidden');
   $('radioCancel').onclick=closeRadio;
   $('pauseBtn').onclick=()=>setPause(true);
   $('skipBtn').onclick=doSkip;
@@ -5195,9 +5319,10 @@ function setupUI(){
     S.sel=i; refreshActButtons();
   }));
   $('playBtn').onclick=()=>{ Sound.init(); Sound.resume(); Sound.tone(440,.08,.25); Sound.tone(220,.12,.15,'triangle'); startAct(S.sel,false); };
-  [1,2,3].forEach(p=>$('partBtn'+p).addEventListener('click',()=>{
-    const unlocked=p===1||(Save.prog[p-1]||0)>=3;
-    if(!unlocked){ $('menuHint').textContent='ЧАСТЬ '+p+' ЗАБЛОКИРОВАНА. ПРОЙДИ ПРЕДЫДУЩУЮ ДО КОНЦА!'; setTimeout(()=>$('menuHint').textContent='',2400); return; }
+  [1,2,3,4].forEach(p=>$('partBtn'+p).addEventListener('click',()=>{
+    const p4ok=(Save.prog[1]||0)>=3&&(Save.prog[2]||0)>=3&&(Save.prog[3]||0)>=3;
+    const unlocked=p===1||(p<4?(Save.prog[p-1]||0)>=3:p4ok);
+    if(!unlocked){ $('menuHint').textContent=p===4?'ЧАСТЬ 4 СКРЫТА. ПРОЙДИ ВСЕ ТРИ ЧАСТИ!':'ЧАСТЬ '+p+' ЗАБЛОКИРОВАНА. ПРОЙДИ ПРЕДЫДУЩУЮ ДО КОНЦА!'; setTimeout(()=>$('menuHint').textContent='',2400); return; }
     S.partSel=p; S.sel=1; refreshActButtons();
   }));
   document.addEventListener('pointerdown',function _u(){ Sound.init(); Sound.resume(); document.removeEventListener('pointerdown',_u); },{once:true});
