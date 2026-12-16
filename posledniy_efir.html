@@ -22,6 +22,8 @@ canvas{display:block}
 #bloodCanvas{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity 1s}
 #staticFlash{position:fixed;inset:0;z-index:35;pointer-events:none;background:#fff;opacity:0;transition:opacity .05s}
 #whisperText{position:fixed;bottom:18%;left:0;right:0;text-align:center;z-index:17;pointer-events:none;font-size:clamp(10px,2.2vw,15px);letter-spacing:4px;color:rgba(180,30,40,.0);text-shadow:0 0 20px #a00018;font-style:italic;transition:color 2s,opacity 2s;font-family:'JetBrains Mono',monospace}
+body.touch .screen,body.touch .modal,body.touch #joy{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.touch #menu h1{animation:none}
 #grain{position:fixed;inset:-50%;width:200%;height:200%;z-index:4;pointer-events:none;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.8'/></svg>");background-size:170px 170px;animation:grainMove .6s steps(6) infinite}
 @keyframes grainMove{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 #scanlines{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.1;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 1px,transparent 1px,transparent 3px)}
@@ -273,7 +275,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.6</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.7</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -513,6 +515,7 @@ const smooth = t => t*t*(3-2*t);
 const pick = a => a[(Math.random()*a.length)|0];
 const lerpAngle = (a,b,t) => { const d = (((b-a+PI)%(2*PI))+2*PI)%(2*PI)-PI; return a + d*t; };
 const IS_TOUCH = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || 'ontouchstart' in window;
+if(IS_TOUCH) document.body.classList.add('touch');
 
 const store = {
   get(k,d){ try{ const v = localStorage.getItem('le3_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
@@ -1384,7 +1387,7 @@ function refreshQualityBtn(){
 function applyQuality(){
   if(!renderer) return;
   const q=Settings.quality||'high';
-  const pr=q==='high'?Math.min(devicePixelRatio,1.5):(q==='medium'?1:.75);
+  const pr=q==='high'?Math.min(devicePixelRatio,1.25):(q==='medium'?.85:.6);
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth,innerHeight);
   const sh=q==='high'&&!IS_TOUCH;
   if(renderer.shadowMap.enabled!==sh){
@@ -1414,6 +1417,7 @@ let skyFw=null;
 const curtainsAll=[];
 function updateWindowFX(dt){
   if(!winCtx||!winBg||Settings.quality==='low'||!GR.apt.visible) return;
+  if(S.phase==='menu'){ fw._mc=(fw._mc||0)+1; if(fw._mc%3) return; }
   fw.next-=dt;
   if(fw.next<=0){
     fw.next=2.5+Math.random()*4;
@@ -4689,7 +4693,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.6'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.7'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -4950,7 +4954,7 @@ function setupUI(){
 /* =====================================================================
    ГЛАВНЫЙ ЦИКЛ
    ===================================================================== */
-let lastT=performance.now(), fpsT=0, fpsN=0, fpsRaw=lastT;
+let lastT=performance.now(), fpsT=0, fpsN=0, fpsRaw=lastT, menuFrame=0;
 function update(dt){
   S.elapsed+=dt;
   if(S.modSkip){ if(S.phase!==S.modSkipPh){ S.modSkip=false; } else { S.phaseTimer+=dt*90; } }
@@ -5046,6 +5050,7 @@ function loop(){
     }
   }
   if(!S.paused) update(dt);
+  if(S.phase==='menu'){ menuFrame^=1; if(menuFrame) return; }
   renderer.render(scene,camera);
 }
 
