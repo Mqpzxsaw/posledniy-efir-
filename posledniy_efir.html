@@ -11,11 +11,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden;color:#fff;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;-webkit-user-select:none;user-select:none}
 #game,#controls,#joy{touch-action:none}
-#game{position:fixed;inset:0;z-index:0}
+#game{position:fixed;inset:0;z-index:0;filter:contrast(1.07) saturate(1.18)}
 canvas{display:block}
 .hidden{display:none!important}
 /* ---------- Оверлеи ---------- */
-#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 36%,rgba(0,0,0,.5) 75%,rgba(0,0,0,.9) 100%)}
+#vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 28%,rgba(0,0,0,.58) 72%,rgba(0,0,0,.96) 100%)}
 #fearVignette{position:fixed;inset:0;z-index:2;pointer-events:none;transition:background .2s}
 #hurt{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(255,0,20,.08),rgba(190,0,10,.85));opacity:0;transition:opacity .2s}
 #aberration{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;mix-blend-mode:screen;transition:opacity .1s}
@@ -284,7 +284,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.24</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.25</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1035,7 +1035,7 @@ const SFX={
 const TXC = {}, MC = {};
 function ctex(w,h,fn){
   const c=document.createElement('canvas'); c.width=w; c.height=h; fn(c.getContext('2d'),w,h);
-  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t;
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
 }
 function noiseDots(x,w,h,n,r,g,b,a,sz=2){ for(let i=0;i<n;i++){ const v=(Math.random()-.5)*r; x.fillStyle=`rgba(${g+v|0},${b+v|0},${a+v|0},${.2+Math.random()*.25})`; x.fillRect(Math.random()*w,Math.random()*h,sz,sz); } }
 const WALL_CLONES=[]; let WALL_B64='';
@@ -1053,7 +1053,7 @@ function drawWinBase(x,w,h){  const g=x.createLinearGradient(0,0,0,h); g.addColo
 }
 function photoTex(size,name,fb){
   const c=document.createElement('canvas'); c.width=c.height=size; const x=c.getContext('2d'); fb(x,size,size);
-  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
   if(TEX_B64[name]){
     const bi=new Image();
     bi.onload=()=>{ x.drawImage(bi,0,0,size,size); t.needsUpdate=true; TEX_OVERLAYS[name].forEach(tt=>tt.needsUpdate=true); };
@@ -1082,7 +1082,7 @@ const TXF = {
       x.fillStyle='rgba(0,0,0,.5)'; x.fillRect(0,y+63,1024,1.4);
       x.fillStyle='rgba(255,235,200,.05)'; x.fillRect(0,y+4,1024,3);
     }
-    const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+    const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
     if(FLOOR_B64){
       const fi=new Image();
       fi.onload=()=>{ x.drawImage(fi,0,0,1024,1024); t.needsUpdate=true; FLOOR_CLONES.forEach(tt=>tt.needsUpdate=true); };
@@ -1120,7 +1120,7 @@ const TXF = {
     x.fillStyle=g; x.fillRect(0,451,512,61);
     x.fillStyle='rgba(255,235,205,.18)'; x.fillRect(0,456,512,3);
     noiseDots(x,512,512,1300,22,178,162,132,2);
-    const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4;
+    const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
     if(WALL_B64){
       const wi=new Image();
       wi.onload=()=>{ x.drawImage(wi,0,0,512,512); t.needsUpdate=true; WALL_CLONES.forEach(tt=>tt.needsUpdate=true); };
@@ -1249,7 +1249,7 @@ function glowTex(){
 /* =====================================================================
    МИР, КОЛЛИЗИИ, ИНТЕРАКТИВЫ
    ===================================================================== */
-let scene,camera,renderer,flashlight,hemi,breathSprite,chipsHands,tvCanvas,tvCtx,tvTex,tvGlow,tvStatic,moon,dust,headLight,carT=0;
+let scene,camera,renderer,flashlight,flashCone,hemi,breathSprite,chipsHands,tvCanvas,tvCtx,tvTex,tvGlow,tvStatic,moon,dust,headLight,carT=0;
 let bloodCtx, whisperT=0, whisperWords=['ты один','он везде','не смотри','уходи','помогите','слышишь?','оглянись','за тобой'];
 let aberCanvas, aberCtx, staticFlashT=0, postT=0;
 function initHorrorFX(){
@@ -1402,11 +1402,14 @@ function init3D(){
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   $('game').appendChild(renderer.domElement);
   buildSkyFireworks();
-  hemi=new THREE.HemisphereLight(0x506070,0x0a0608,.25); scene.add(hemi);
-  flashlight=new THREE.SpotLight(0xffedd0,0,28,PI/6,.45,1.4);
+  hemi=new THREE.HemisphereLight(0x54627a,0x0a0608,.3); scene.add(hemi);
+  flashlight=new THREE.SpotLight(0xffe2b8,0,30,PI/5.5,.55,1.3);
   flashlight.position.set(.1,-.1,0); flashlight.target.position.set(0,0,-1);
   flashlight.castShadow=!IS_TOUCH; flashlight.shadow.mapSize.set(IS_TOUCH?512:1024,IS_TOUCH?512:1024); flashlight.shadow.bias=-.0004;
   camera.add(flashlight); camera.add(flashlight.target);
+  const fcGeo=new THREE.ConeGeometry(4.2,9,24,1,true); fcGeo.translate(0,-4.5,0);
+  flashCone=new THREE.Mesh(fcGeo,new THREE.MeshBasicMaterial({color:0xffe6c0,transparent:true,opacity:.04,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  flashCone.rotation.x=PI/2; flashCone.visible=false; camera.add(flashCone);
   const bt=ctex(64,64,(x)=>{ const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,.5)'); g.addColorStop(.5,'rgba(255,255,255,.18)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); });
   breathSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,transparent:true,opacity:0,depthTest:false}));
   breathSprite.position.set(0,-.1,-.5); breathSprite.scale.set(.3,.3,1); camera.add(breathSprite);
@@ -4767,7 +4770,7 @@ function die(reason,killer){
   K.group.visible=true; K.state='kill'; K.wave=0; K.reach=true; K.moving=false;
   K.group.rotation.y=yaw+PI; K.dirx=-Math.sin(yaw); K.dirz=-Math.cos(yaw);
   K.group.position.set(P.x+K.dirx*S.deadDist,0,P.z+K.dirz*S.deadDist);
-  flashlight.intensity=P.flashlight?60:0; camera.fov=72; camera.updateProjectionMatrix();
+  flashlight.intensity=P.flashlight?75:0; camera.fov=72; camera.updateProjectionMatrix();
   Sound.stinger(); Sound.growl(2.2,1.8); Sound.monsterVoice('roar'); Sound.setAmbience('off');
   Music.sting(); Music.stop();
   $('hurt').style.opacity=1; $('scareText').style.display='block';
@@ -4816,7 +4819,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.24'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.25'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -5194,7 +5197,7 @@ function update(dt){
       const bob=Math.sin(P.bob)*.045; const sh=P.shake; P.shake=Math.max(0,P.shake-dt*1.4);
       camera.position.set(P.x+(Math.random()-.5)*sh*.15,P.y+bob+(Math.random()-.5)*sh*.15,P.z); camera.rotation.set(P.pitch,P.yaw,0);
     }else applyCamera(dt);
-    if(S.phase!=='dead') flashlight.intensity=P.flashlight?55:0;
+    if(S.phase!=='dead') flashlight.intensity=P.flashlight?68:0;
   }
   if(!['dead','chase'].includes(S.phase)){ S.fear=lerp(S.fear,(S.phase==='play'||S.phase==='search1')?S.fear:0,.05); }
   if(S.phase==='hide1'||S.phase==='breaking'){ S.fear=lerp(S.fear,.4+(1-clamp(S.hideTimer/(S.hideMax||15),0,1))*.5,.05); }
@@ -5247,6 +5250,7 @@ function loop(){
   }
   if(!S.paused) update(dt);
   if(S.phase==='menu'){ menuFrame^=1; if(menuFrame) return; }
+  if(flashCone) flashCone.visible=flashlight.intensity>1;
   renderer.render(scene,camera);
 }
 
