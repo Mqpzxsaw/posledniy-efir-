@@ -273,7 +273,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.1</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.2</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -4178,13 +4178,14 @@ function stealthMonster(dt){
   const grace = M.grace>0;
   const dx=P.x-M.x,dz=P.z-M.z,d=Math.hypot(dx,dz)||.001;
   const fx=-Math.sin(M.yaw),fz=-Math.cos(M.yaw), dot=(dx*fx+dz*fz)/d;
+  const pvx=P.x-(P._lx==null?P.x:P._lx), pvz=P.z-(P._lz==null?P.z:P._lz); P._lx=P.x; P._lz=P.z;
   let vis=false;
   if(!P.hidden){
-    const range=(P.flashlight?15:6.5)*(P.crouching?.7:1)*L.sight*D().sight*(grace?.6:1);
-    if(d<range&&(dot>.3||d<2.2)&&hasLOS(M.x,M.z,P.x,P.z)) vis=true;
+    const range=(P.flashlight?17:8.5)*(P.crouching?.7:1)*L.sight*D().sight*(grace?.6:1);
+    if(d<range&&(dot>.18||d<2.2)&&hasLOS(M.x,M.z,P.x,P.z)) vis=true;
   }
   M.canSee=vis;
-  const hearR=P.noise*L.hear*(grace?.5:1);
+  const hearR=P.noise*L.hear*1.2*(grace?.5:1);
   if(!grace && !P.hidden&&d<hearR&&(M.state==='patrol'||M.state==='look'||M.state==='search'||M.state==='investigate')){
     if(M.state!=='investigate'||Math.hypot(M.tx-P.x,M.tz-P.z)>2){ M.state='investigate'; M.tx=P.x; M.tz=P.z; M.stateT=0; }
   }
@@ -4233,12 +4234,12 @@ function stealthMonster(dt){
       if(navMove(M.tx,M.tz,L.patrolSpd*1.7*DS,dt)){ M.state='look'; M.stateT=3.5; M.nextState='patrol'; }
       break;
     case 'chase':{
-      if(vis){ M.lx=P.x; M.lz=P.z; M.lostT=0; } else M.lostT+=dt;
+      if(vis){ M.lx=P.x+pvx*14; M.lz=P.z+pvz*14; M.lostT=0; } else M.lostT+=dt;
       let tx=M.lx,tz=M.lz;
       if(P.hidden&&M.sawHide){ const e=P.hideSpot.enter; tx=e.x; tz=e.z; if(Math.hypot(M.x-e.x,M.z-e.z)<1.4){ die('Он видел, куда ты спрятался.'); return; } }
       const arrived=navMove(tx,tz,L.chaseSpd*DS*((S.o&&S.o.bk>0)?1.25:1),dt);
       if(!P.hidden&&d<1.05){ die('Тварь настигла тебя.'); return; }
-      if((arrived&&!vis&&!(P.hidden&&M.sawHide))||M.lostT>4||(d>22&&M.lostT>2)){ M.state='search'; M.stateT=9; M.alert=.5; M.tx=M.lx; M.tz=M.lz; M.pickT=0; }
+      if((arrived&&!vis&&!(P.hidden&&M.sawHide))||M.lostT>5.5||(d>26&&M.lostT>2.5)){ M.state='search'; M.stateT=9; M.alert=.5; M.tx=M.lx; M.tz=M.lz; M.pickT=0; }
       break; }
     case 'search':{
       M.stateT-=dt; M.pickT-=dt;
@@ -4297,8 +4298,8 @@ function stealthWhite(dt){
   const fx=-Math.sin(W.yaw),fz=-Math.cos(W.yaw), dot=(dx*fx+dz*fz)/d;
   let vis=false;
   if(!P.hidden){
-    const range=(P.flashlight?15:6.5)*(P.crouching?.7:1)*L.sight*D().sight*.92*(grace?.6:1);
-    if(d<range&&(dot>.3||d<2.2)&&hasLOS(W.x,W.z,P.x,P.z)) vis=true;
+    const range=(P.flashlight?17:8.5)*(P.crouching?.7:1)*L.sight*D().sight*.92*(grace?.6:1);
+    if(d<range&&(dot>.18||d<2.2)&&hasLOS(W.x,W.z,P.x,P.z)) vis=true;
   }
   W.canSee=vis;
   const hearR=P.noise*L.hear*.9*(grace?.5:1);
@@ -4490,7 +4491,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.1'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.2'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
