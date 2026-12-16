@@ -1864,6 +1864,17 @@ function mallFeet(x,z,cf){
   }
   return 7*Math.round(cf/7);
 }
+let _signC={};
+function shopSignTex(name,color){
+  if(_signC[name]) return _signC[name];
+  const c=document.createElement('canvas'); c.width=256; c.height=64;
+  const x=c.getContext('2d');
+  x.fillStyle='#0a1016'; x.fillRect(0,0,256,64);
+  x.strokeStyle=color; x.lineWidth=4; x.strokeRect(4,4,248,56);
+  x.fillStyle=color; x.font='bold 28px Arial'; x.textAlign='center'; x.textBaseline='middle';
+  x.shadowColor=color; x.shadowBlur=16; x.fillText(name,128,34);
+  return _signC[name]=new THREE.CanvasTexture(c);
+}
 let _goodsC={};
 function goodsTex(v){
   if(_goodsC[v]) return _goodsC[v];
