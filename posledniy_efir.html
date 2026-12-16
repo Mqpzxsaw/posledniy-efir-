@@ -1931,12 +1931,15 @@ function buildMallShell(g,A){
 }
 function buildMallFloor(g,A,fy,f){
   const tA=tmat('tile',23,27,.55), tB=tmat('tile',10,6.2,.55);
-  tA.side=THREE.DoubleSide; tB.side=THREE.DoubleSide;
   [[200,26,45,52.8,tA],[187.25,58.4,19.5,12,tB],[212.75,58.4,19.5,12,tB],[200,63.875,6,1.05,tB]].forEach(r=>{
     const pl=new THREE.Mesh(new THREE.PlaneGeometry(r[2],r[3]),r[4]);
     pl.rotation.x=-PI/2; pl.position.set(r[0],fy,r[1]); pl.receiveShadow=true; g.add(pl);
   });
-  if(f===3){ const top=new THREE.Mesh(new THREE.PlaneGeometry(45,66),smat(0x14181d,.95,.95)); top.rotation.x=PI/2; top.position.set(200,28,32); g.add(top); }
+  const ceilM=tmat('concrete',11,16,.95);
+  [[200,26,45,52.8],[187.25,58.4,19.5,12],[212.75,58.4,19.5,12],[200,63.875,6,1.05]].forEach(r=>{
+    const cl=new THREE.Mesh(new THREE.PlaneGeometry(r[2],r[3]),ceilM);
+    cl.rotation.x=PI/2; cl.position.set(r[0],fy+6.95,r[1]); g.add(cl);
+  });
   const woodM=smat(0x5a4632,.75,.6), metM=smat(0x3a424b,.6,.35);
   [[195,10],[195,22],[195,34],[205,10],[205,22],[205,34]].forEach(pp=>{
     const c1=new THREE.Mesh(new THREE.BoxGeometry(2.6,1,1.2),woodM); c1.position.set(pp[0],.5+fy,pp[1]); c1.castShadow=c1.receiveShadow=true; g.add(c1);
@@ -2029,11 +2032,17 @@ function buildMallFloor(g,A,fy,f){
   }
 }
 function buildMallStairs(g,A){
-  const rM=smat(0x55606c,.55,.55), sM=smat(0x22282e,.85);
+  const rM=tmat('concrete',1.6,5,.8), sM=smat(0x22282e,.85), hM=smat(0x9aa4ae,.4,.7);
   const ang=Math.atan2(7,10.8), len=Math.hypot(10.8,7);
   for(let k=0;k<3;k++){
     const ramp=new THREE.Mesh(new THREE.BoxGeometry(5.6,.3,len),rM);
     ramp.position.set(200,7*k+3.5,57.9); ramp.rotation.x=-ang; ramp.castShadow=ramp.receiveShadow=true; g.add(ramp);
+    [-2.5,2.5].forEach(dx=>{
+      const hr=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,11.3),hM);
+      hr.position.set(200+dx,7*k+3.5+1.05,57.85); hr.rotation.x=-ang; g.add(hr);
+      const post1=new THREE.Mesh(new THREE.BoxGeometry(.06,.9,.06),hM); post1.position.set(200+dx,7*k+3.5+.45,53.2); g.add(post1);
+      const post2=post1.clone(); post2.position.z=62.5; g.add(post2);
+    });
   }
   const sw1=new THREE.Mesh(new THREE.BoxGeometry(.15,21.6,9.95),sM); sw1.position.set(196.95,10.8,57.325); g.add(sw1);
   const sw2=sw1.clone(); sw2.position.x=203.05; g.add(sw2);
