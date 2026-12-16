@@ -282,7 +282,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.18</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.19</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -3964,6 +3964,7 @@ function startMall(){
   M.x=L.spawn.x; M.z=L.spawn.z; M.yaw=PI; M.state='patrol'; M.alert=0; M.grace=8; M.listen=0;
   { let bd=1e9; L.patrol.forEach((p,i)=>{ const dd=Math.hypot(p.x-M.x,p.z-M.z); if(dd<bd){ bd=dd; M.wp=i; } }); }
   M.group.visible=true; M.group.position.set(M.x,0,M.z);
+  a5.lights.forEach(l=>l.userData.bi=l.intensity);
   addBatteries(a5.batt,'act5');
   addNotes(NY_NOTES.mall,'act5');
   a5.boys.forEach(bb=>INT.push({g:'act5',x:bb.x,z:bb.z,r:1.9,label:'СПАСТИ МАЛЬЧИКА ('+bb.fl+' ЭТ.)',enabled:()=>!bb.saved&&Math.abs((P.gy||0)-bb.fy)<2.5,use(){
@@ -4118,8 +4119,8 @@ function levelUpdate(dt){
 
     if(S.o.bk>0){
       S.o.bk-=dt;
-      a5.lights.forEach(l=>l.intensity=0);
-      if(S.o.bk<=0){ say('Свет мигнул и включился. Он где-то рядом...',2.8); S.o.bkT=rand(40,75); }
+      a5.lights.forEach(l=>l.intensity=(l.userData.bi||15)*.08);
+      if(S.o.bk<=0){ a5.lights.forEach(l=>l.intensity=l.userData.bi||15); say('Свет мигнул и включился. Он где-то рядом...',2.8); S.o.bkT=rand(40,75); }
       return;
     }
     S.o.bkT=(S.o.bkT==null?rand(30,50):S.o.bkT-dt);
@@ -4128,7 +4129,7 @@ function levelUpdate(dt){
       say('СВЕТ ВЫРУБИЛО. СТОЙ ТИХО И НЕ ДЫШИ...',3.2);
       if(Math.random()<.65) Sound.monsterVoice(pick(['hiss','gurgle','whisper']));
     }
-    a5.lights.forEach(l=>{ if(Math.random()>.97) l.intensity=Math.random()>.5?3:15; });
+    a5.lights.forEach(l=>{ const bi=l.userData.bi||15; if(Math.random()>.97) l.intensity=Math.random()>.5?bi*.15:bi; });
     if(Math.random()<dt*.05){ Sound.jingle(); if(Math.random()<.4) say('Где-то звенят колокольчики...',2.6); }
     return;
   }
@@ -4793,7 +4794,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.18'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.19'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
