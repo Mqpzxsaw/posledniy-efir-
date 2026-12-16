@@ -284,7 +284,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.23</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.24</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1212,7 +1212,23 @@ function tmat(name,rx,ry,rough=.9,extra){
   if(TEX_OVERLAYS[name]) TEX_OVERLAYS[name].push(t);
   return MC[k] = new THREE.MeshStandardMaterial(Object.assign({map:t,roughness:rough},extra||{}));
 }
-const smat = (c,r=.9,m=0,e) => new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},e||{}));
+let NOISE_BUMP=null;
+function noiseBump(){
+  if(NOISE_BUMP) return NOISE_BUMP;
+  const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+  const im=x.createImageData(128,128);
+  for(let i=0;i<im.data.length;i+=4){ const v=112+(Math.random()*46|0); im.data[i]=v; im.data[i+1]=v; im.data[i+2]=v; im.data[i+3]=255; }
+  x.putImageData(im,0,0);
+  for(let i=0;i<70;i++){
+    const px=Math.random()*128, py=Math.random()*128, rr=6+Math.random()*22, lite=Math.random()>.5;
+    const g=x.createRadialGradient(px,py,0,px,py,rr);
+    g.addColorStop(0,lite?'rgba(255,255,255,.10)':'rgba(0,0,0,.10)'); g.addColorStop(1,'rgba(128,128,128,0)');
+    x.fillStyle=g; x.beginPath(); x.arc(px,py,rr,0,Math.PI*2); x.fill();
+  }
+  NOISE_BUMP=new THREE.CanvasTexture(c); NOISE_BUMP.wrapS=NOISE_BUMP.wrapT=THREE.RepeatWrapping;
+  return NOISE_BUMP;
+}
+const smat = (c,r=.9,m=0,e) => new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m,bumpMap:noiseBump(),bumpScale:.02},e||{}));
 function makeSkinTex(pal){
   const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
   x.fillStyle='#'+pal.skin.toString(16).padStart(6,'0'); x.fillRect(0,0,256,256);
@@ -1381,15 +1397,15 @@ function init3D(){
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
   renderer.setSize(innerWidth,innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
-  renderer.shadowMap.enabled=!IS_TOUCH; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.16;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   $('game').appendChild(renderer.domElement);
   buildSkyFireworks();
   hemi=new THREE.HemisphereLight(0x506070,0x0a0608,.25); scene.add(hemi);
   flashlight=new THREE.SpotLight(0xffedd0,0,28,PI/6,.45,1.4);
   flashlight.position.set(.1,-.1,0); flashlight.target.position.set(0,0,-1);
-  flashlight.castShadow=!IS_TOUCH; flashlight.shadow.mapSize.set(1024,1024); flashlight.shadow.bias=-.0004;
+  flashlight.castShadow=!IS_TOUCH; flashlight.shadow.mapSize.set(IS_TOUCH?512:1024,IS_TOUCH?512:1024); flashlight.shadow.bias=-.0004;
   camera.add(flashlight); camera.add(flashlight.target);
   const bt=ctex(64,64,(x)=>{ const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,.5)'); g.addColorStop(.5,'rgba(255,255,255,.18)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); });
   breathSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,transparent:true,opacity:0,depthTest:false}));
@@ -1407,7 +1423,7 @@ function applyQuality(){
   const q=Settings.quality||'high';
   const pr=q==='high'?Math.min(devicePixelRatio,1.6):(q==='medium'?1:.7);
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth,innerHeight);
-  const sh=q==='high'&&!IS_TOUCH;
+  const sh=q==='high';
   if(renderer.shadowMap.enabled!==sh){
     renderer.shadowMap.enabled=sh;
     scene.traverse(o=>{ if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true); } });
@@ -4800,7 +4816,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.23'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.24'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
