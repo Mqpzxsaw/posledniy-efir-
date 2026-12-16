@@ -92,12 +92,13 @@ button.main:hover{background:linear-gradient(180deg,#c73043,#8a1a28);border-colo
 #controls{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:flex-end;padding:12px;pointer-events:none}
 #joy{width:118px;height:118px;border:1.5px solid rgba(160,185,225,.28);background:radial-gradient(circle at 32% 26%,rgba(70,84,110,.4),rgba(9,11,17,.55));border-radius:50%;position:relative;pointer-events:auto;box-shadow:0 4px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
 #stick{width:46px;height:46px;background:radial-gradient(circle at 32% 28%,#cfd9ea,#5a6377);border:2px solid rgba(230,238,250,.85);border-radius:50%;position:absolute;left:33px;top:33px;box-shadow:0 0 15px rgba(0,0,0,.7);pointer-events:none}
-#btns{display:grid;grid-template-columns:repeat(3,62px);gap:10px;pointer-events:auto}
-#btns button{padding:0;font-size:8px;letter-spacing:1px;margin:0;min-height:58px;border-radius:16px;background:radial-gradient(circle at 30% 22%,rgba(70,84,110,.5),rgba(9,11,17,.88));border:1px solid rgba(150,175,215,.3);border-color:rgba(150,175,215,.3);color:#e2e9f5;box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none;transition:transform .08s,box-shadow .15s}
-#btns button:active{transform:scale(.93)}
-#btns button.active{background:linear-gradient(180deg,#a02532,#6a1520);border-color:#ff5a6e;color:#fff;box-shadow:0 0 16px rgba(220,60,80,.5),inset 0 1px 0 rgba(255,255,255,.2)}
-#btns .bi{font-size:20px;line-height:1.1;filter:drop-shadow(0 0 7px rgba(130,190,255,.45))}
-#btns button span:last-child{max-width:58px;line-height:1.25}
+#btns{display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:auto}
+#btns button{flex-direction:row;align-items:center;justify-content:flex-start;padding:0 18px 0 14px;font-size:10px;letter-spacing:1.5px;margin:0;min-height:44px;border-radius:26px;background:linear-gradient(90deg,rgba(16,19,27,.92),rgba(30,38,54,.88));border:1px solid rgba(150,175,215,.32);border-color:rgba(150,175,215,.32);color:#dfe7f3;box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.12);display:flex;touch-action:none;transition:transform .08s,box-shadow .15s}
+#btns button:active{transform:scale(.95)}
+#btns button.active{background:linear-gradient(90deg,#a02532,#6a1520);border-color:#ff5a6e;color:#fff;box-shadow:0 0 16px rgba(220,60,80,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+#btns .bi{font-size:18px;line-height:1;filter:drop-shadow(0 0 7px rgba(130,190,255,.45))}
+#btns button span:last-child{max-width:none;line-height:1.2}
+#actBtn{background:linear-gradient(90deg,rgba(122,26,40,.94),rgba(64,16,26,.9))!important;border-color:rgba(255,110,130,.5)!important;box-shadow:0 0 14px rgba(220,60,80,.35),inset 0 1px 0 rgba(255,255,255,.15)!important}
 /* ---------- Модальные ---------- */
 .modal{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;touch-action:pan-y}
 .modal-box{background:#0e1118;border:1px solid #3a2a30;border-radius:6px;max-width:540px;width:100%;max-height:92vh;overflow:auto;padding:26px;box-shadow:0 10px 40px rgba(0,0,0,.9);text-align:left}
@@ -198,9 +199,9 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
   #partCovers{gap:5px;padding:0 6px 8px}
   .coverBtn .cvT{font-size:7px;padding:4px 2px}
   .actBtn{font-size:10px;padding:12px 8px;letter-spacing:0}
-  #btns{grid-template-columns:repeat(3,54px);gap:7px}
-  #btns button{font-size:7px;min-height:50px}
-  #btns .bi{font-size:17px}
+  #btns{gap:6px}
+  #btns button{font-size:9px;min-height:40px;padding:0 14px 0 11px}
+  #btns .bi{font-size:16px}
   #joy{width:102px;height:102px}
   #stick{width:40px;height:40px;left:29px;top:29px}
   #taskBox{top:auto;bottom:110px;right:8px;max-width:170px;font-size:9px;padding:6px 8px}
@@ -279,7 +280,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.12</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.13</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1584,9 +1585,9 @@ function buildApartment(){
   roomDecor(g,A,0);
   // лампы (на проводах, с абажурами — не «парят» в воздухе)
   [[-4,2],[6,5]].forEach(p=>{
-    const cd=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.26,6),smat(0x141414)); cd.position.set(p[0],3.07,p[1]); g.add(cd);
-    const sh=new THREE.Mesh(new THREE.ConeGeometry(.3,.18,10,1,true),smat(0x6a5a3a,.75)); sh.position.set(p[0],2.97,p[1]); g.add(sh);
-    const m=new THREE.Mesh(new THREE.SphereGeometry(.1,10,10),new THREE.MeshBasicMaterial({color:0xffe0a0,toneMapped:false})); m.position.set(p[0],2.9,p[1]); g.add(m);
+    const cd=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.5,6),smat(0x141414)); cd.position.set(p[0],2.95,p[1]); g.add(cd);
+    const sh=new THREE.Mesh(new THREE.ConeGeometry(.36,.24,12,1,true),smat(0x8a6a3a,.55)); sh.position.set(p[0],2.66,p[1]); g.add(sh);
+    const m=new THREE.Mesh(new THREE.SphereGeometry(.09,10,10),new THREE.MeshBasicMaterial({color:0xffe0a0,toneMapped:false})); m.position.set(p[0],2.58,p[1]); g.add(m);
   });
   // Тусклые мигающие лампочки накаливания
   lightRoom=new THREE.PointLight(0xff9944,18,11,2); lightRoom.position.set(-4,2.7,2); lightRoom.castShadow=!IS_TOUCH; lightRoom.shadow.mapSize.set(512,512); g.add(lightRoom);
@@ -1699,7 +1700,7 @@ function buildChase(){
   const mkSplit=()=>{
     const grp=new THREE.Group();
     const lanes=[-1.8,0,1.8];
-    const tm=smat(0xd7e0f2,1), rm=smat(0xeef3fb,1);
+    const tm=smat(0xbfe0ff,.6,.1,{emissive:0x1c3f63,emissiveIntensity:.6}), rm=smat(0x9fc8e8,.85,.1,{emissive:0x14304a,emissiveIntensity:.45});
     const laneG=lanes.map(lx=>{
       const lg=new THREE.Group();
       const segA=new THREE.Mesh(new THREE.BoxGeometry(1.6,.1,8.2),tm);
@@ -1714,17 +1715,24 @@ function buildChase(){
       segB.position.set(lx,.12,5.15); segB.receiveShadow=true; lg.add(segB);
       const segC=new THREE.Mesh(new THREE.BoxGeometry(1.6,.1,5.6),tm);
       segC.position.set(lx/2,.12,9.5); segC.rotation.y=Math.atan2(-lx,5); segC.receiveShadow=true; lg.add(segC);
-      const wm=smat(0xb9c4dc,.95);
+      const wm=smat(0x9fc8e8,.8,.1,{emissive:0x14304a,emissiveIntensity:.5});
       [-.87,.87].forEach(ex=>{
-        const wA=new THREE.Mesh(new THREE.BoxGeometry(.14,.95,8.2),wm);
-        wA.position.set(lx/2+ex,.6,-2); wA.rotation.y=Math.atan2(lx,8); lg.add(wA);
-        const wB=new THREE.Mesh(new THREE.BoxGeometry(.14,.95,3.7),wm);
-        wB.position.set(lx+ex,.6,5.15); lg.add(wB);
+        const wA=new THREE.Mesh(new THREE.BoxGeometry(.14,1.1,8.2),wm);
+        wA.position.set(lx/2+ex,.62,-2); wA.rotation.y=Math.atan2(lx,8); lg.add(wA);
+        const wB=new THREE.Mesh(new THREE.BoxGeometry(.14,1.1,3.7),wm);
+        wB.position.set(lx+ex,.62,5.15); lg.add(wB);
       });
       lg.visible=false; grp.add(lg); return lg;
     });
     const chasm=new THREE.Mesh(new THREE.PlaneGeometry(11,19.5),new THREE.MeshBasicMaterial({color:0x04060a}));
     chasm.rotation.x=-PI/2; chasm.position.set(0,.045,2.4); grp.add(chasm);
+    const rimM=new THREE.MeshBasicMaterial({color:0x55ddff,toneMapped:false});
+    [[0,-7.3,11.2,.1],[0,12.1,11.2,.1]].forEach(r=>{
+      const rb=new THREE.Mesh(new THREE.BoxGeometry(r[2],.06,r[3]),rimM); rb.position.set(r[0],.07,r[1]); grp.add(rb);
+    });
+    [-5.55,5.55].forEach(r=>{
+      const rb=new THREE.Mesh(new THREE.BoxGeometry(.1,.06,19.5),rimM); rb.position.set(r,.07,2.4); grp.add(rb);
+    });
     const pl=new THREE.PointLight(0x44ccff,10,9,2); pl.position.set(0,1.6,3.2); grp.add(pl);
     const N=70, arr=new Float32Array(N*3), off=new Float32Array(N);
     for(let i=0;i<N;i++) off[i]=Math.random()*18;
@@ -2855,6 +2863,7 @@ function startWave(){
 }
 function waveUpdate(dt){
   const t=(S.phaseTimer+=dt);
+  P.x=0; P.z=12.5; P.y=1.65; P.noise=0;
   if(M.group.visible){
     M.moving=false;
     M.group.position.set(M.x,0,M.z);
@@ -2904,6 +2913,13 @@ function chaseUpdate(dt){
   let mSpd=CFG.monsterChase*D().spd*(Settings.mSpd||1)*(1+Math.min(P.z/420,.15));
   if(S.gap>14) mSpd*=1.12; else if(S.gap<5) mSpd*=.88;
   for(const o of chaseObs){
+    if(o.type==='split'&&!o.gapDone&&o.gapZ&&P.prevZ<o.gapZ&&P.z>=o.gapZ){
+      o.gapDone=true;
+      if((P.y-1.65)<.22){
+        P.stumbleT=.9; S.gap-=D().stumble; P.shake=.5; P.y=Math.max(P.y,1.2); Sound.thud(); $('hurt').style.opacity=.7; setTimeout(()=>$('hurt').style.opacity=0,250);
+        say('ПРЫГАЙ ЧЕРЕЗ ЯМУ! (ПРОБЕЛ / ⬆)',1.2);
+      } else Sound.pickup();
+    }
     if(o.done) continue;
     const hintDist = o.type==='split' ? 16 : 11;
     if(!o.hinted&&P.z>o.zIn-hintDist&&P.z<o.zIn){ o.hinted=true; say(o.hint,1.8); if(o.type==='split') Sound.tone(880,.12,.12,'sine'); }
@@ -2920,13 +2936,6 @@ function chaseUpdate(dt){
       } else if(o.type==='split'){
         Sound.pickup();
       }
-    }
-    if(o.type==='split'&&!o.gapDone&&o.gapZ&&P.prevZ<o.gapZ&&P.z>=o.gapZ){
-      o.gapDone=true;
-      if((P.y-1.65)<.22){
-        P.stumbleT=.9; S.gap-=D().stumble; P.shake=.5; P.y=Math.max(P.y,1.2); Sound.thud(); $('hurt').style.opacity=.7; setTimeout(()=>$('hurt').style.opacity=0,250);
-        say('ПРЫГАЙ ЧЕРЕЗ ЯМУ! (ПРОБЕЛ / ⬆)',1.2);
-      } else Sound.pickup();
     }
     if(o.type==='pipe'&&o.done&&P.crouching&&P.z>o.zIn+1.4){ P.crouching=false; $('crouchBtn').classList.remove('active'); }
   }
@@ -4738,7 +4747,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.12'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.13'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
