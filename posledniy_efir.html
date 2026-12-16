@@ -37,14 +37,14 @@ body.touch #crosshair.active{opacity:1}
 /* ---------- Экраны ---------- */
 .screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center;background:rgba(4,5,8,.82);backdrop-filter:blur(3px)}
 h1{color:#bd2635;letter-spacing:8px;font-size:clamp(28px,6vw,56px);text-shadow:0 0 10px #a00020,0 0 35px #a00020,0 0 70px #6b0015;margin:0 0 6px;font-weight:900}
-.sub{color:#5a6472;letter-spacing:6px;font-size:11px;margin-bottom:10px;text-transform:uppercase}
+.sub{color:#a8b0c0;letter-spacing:6px;font-size:11px;margin-bottom:10px;text-transform:uppercase}
 .warning-text{color:#ed6262;font-size:13px;letter-spacing:2px;margin-bottom:26px;font-style:italic;text-shadow:0 0 10px #a00020;animation:flicker 4s infinite}
 @keyframes flicker{0%,100%{opacity:1}50%{opacity:.6}52%{opacity:1}}
 p{color:#8a93a3;line-height:1.7;max-width:540px;font-size:14px}
 button{background:linear-gradient(180deg,#1c1f28,#0f1117);color:#e8e8ea;border:1px solid #3a2a30;padding:12px 22px;margin:5px;border-radius:3px;font-family:inherit;font-size:12px;letter-spacing:2.5px;cursor:pointer;transition:.18s;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.5)}
 button:hover{background:linear-gradient(180deg,#252935,#13161e);border-color:#7a2932;color:#fff}
 button:active{transform:scale(.97)}
-button.main{background:linear-gradient(180deg,#a02532,#6a1520);border-color:#bd2635;padding:16px 38px;font-size:14px;letter-spacing:5px;color:#fff;animation:pulse 2.5s infinite}
+button.main{background:#a01626;border:0;border-radius:6px;padding:16px 38px;font-size:15px;letter-spacing:5px;color:#fff;box-shadow:0 6px 30px rgba(160,22,38,.45);animation:pulse 2.5s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 0 rgba(189,38,53,0)}50%{box-shadow:0 4px 12px rgba(0,0,0,.5),0 0 30px rgba(189,38,53,.5)}}
 button.main:hover{background:linear-gradient(180deg,#c73043,#8a1a28);border-color:#ff3344;animation:none}
 #menuBg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -67,7 +67,11 @@ button.main:hover{background:linear-gradient(180deg,#c73043,#8a1a28);border-colo
 #menuContent::before,#menuContent::after{content:'';position:absolute;width:46px;height:46px;pointer-events:none;opacity:.55}
 #menuContent::before{left:22px;top:20px;border-left:2px solid #7a2932;border-top:2px solid #7a2932;box-shadow:-2px -2px 14px rgba(160,20,40,.25)}
 #menuContent::after{right:22px;bottom:46px;border-right:2px solid #7a2932;border-bottom:2px solid #7a2932;box-shadow:2px 2px 14px rgba(160,20,40,.25)}
-#menu h1{background:linear-gradient(180deg,#ff4d5e 0%,#c2273a 45%,#7c1322 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(200,30,55,.55)) drop-shadow(0 0 60px rgba(140,10,30,.5));animation:titleBreathe 3.6s ease-in-out infinite}
+#menu h1{font-family:Georgia,'Times New Roman',serif;color:#e8e3d8;letter-spacing:4px;line-height:.95;text-shadow:0 0 60px rgba(120,0,20,.55),0 0 18px rgba(0,0,0,.6);animation:titleBreathe 3.6s ease-in-out infinite}
+#recBadge{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:4px;color:#d8dbe2;border:1px solid #333846;padding:7px 16px;border-radius:3px;background:rgba(5,6,10,.6);margin-bottom:10px}
+#recBadge i{width:10px;height:10px;border-radius:50%;background:#e8323e;animation:blnk 1.4s infinite}
+@keyframes blnk{0%,100%{opacity:1}50%{opacity:.15}}
+#menuContent p{max-width:640px;font-size:15px;line-height:1.7;color:#b8bdc9}
 @keyframes titleBreathe{0%,100%{filter:drop-shadow(0 0 16px rgba(200,30,55,.5)) drop-shadow(0 0 55px rgba(140,10,30,.45))}50%{filter:drop-shadow(0 0 26px rgba(255,60,85,.7)) drop-shadow(0 0 80px rgba(170,15,40,.6))}}
 #menuHint{height:18px;font-size:12px;color:#ed6262;margin-top:8px;letter-spacing:1px}
 /* ---------- HUD ---------- */
@@ -268,6 +272,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
     <button class="actBtn locked" id="actBtn3" data-act="3">АКТ III<br>ВЫШКА ЭФИРА</button>
   </div>
   <div id="menuContent">
+    <div id="recBadge"><i></i>REC · 87.6 МГц</div>
     <h1>ПОСЛЕДНИЙ ЭФИР</h1>
     <div id="partSub">ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ</div>
     <div class="sub">частота 87.6 — мёртвая волна · 🎄 новогодний хоррор 🎄</div>
@@ -284,7 +289,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="mpBtn" style="opacity:.45">🌐 МУЛЬТИПЛЕЕР · СКОРО</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.26</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.27</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1406,11 +1411,11 @@ function init3D(){
   renderer.setSize(innerWidth,innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.16;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.22;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   $('game').appendChild(renderer.domElement);
   buildSkyFireworks();
-  hemi=new THREE.HemisphereLight(0x54627a,0x0a0608,.3); scene.add(hemi);
+  hemi=new THREE.HemisphereLight(0x5a6a84,0x0e0a10,.34); scene.add(hemi);
   flashlight=new THREE.SpotLight(0xffe2b8,0,30,PI/5.5,.55,1.3);
   flashlight.position.set(.1,-.1,0); flashlight.target.position.set(0,0,-1);
   flashlight.castShadow=!IS_TOUCH; flashlight.shadow.mapSize.set(IS_TOUCH?512:1024,IS_TOUCH?512:1024); flashlight.shadow.bias=-.0004;
@@ -4834,7 +4839,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=ACT_NAMES[S.partSel][i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.26'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3 · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.27'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
