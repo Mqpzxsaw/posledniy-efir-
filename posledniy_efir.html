@@ -1903,7 +1903,7 @@ function buildMall(){
   buildMallShell(g,A);
   for(let f=0;f<4;f++) buildMallFloor(g,A,7*f,f);
   buildMallStairs(g,A);
-  addCol(A,197,57.85,.25,11,false); addCol(A,203,57.85,.25,11,false);
+  addCol(A,197,57.325,.25,9.95,false); addCol(A,203,57.325,.25,9.95,false);
 }
 function buildMallShell(g,A){
   wallBox(g,A,177.5,32,.3,66,28,'paint'); wallBox(g,A,222.5,32,.3,66,28,'paint');
@@ -2023,18 +2023,23 @@ function buildMallFloor(g,A,fy,f){
       const l=new THREE.PointLight(0xcfeaf6,22,26,1.8); l.position.set(pp[0],6,pp[1]); g.add(l); a5.lights.push(l);
     });
   } else {
-    const l=new THREE.PointLight(0x9fc4de,13,30,1.8); l.position.set(200,6.4+fy,32); g.add(l); a5.lights.push(l);
+    [[200,14],[200,46]].forEach(pp=>{
+      const l=new THREE.PointLight(0xbfd8ea,17,34,1.7); l.position.set(pp[0],6.4+fy,pp[1]); g.add(l); a5.lights.push(l);
+    });
   }
 }
 function buildMallStairs(g,A){
-  const rM=smat(0x39424c,.55,.55), sM=smat(0x22282e,.85);
+  const rM=smat(0x55606c,.55,.55), sM=smat(0x22282e,.85);
   const ang=Math.atan2(7,10.8), len=Math.hypot(10.8,7);
   for(let k=0;k<3;k++){
     const ramp=new THREE.Mesh(new THREE.BoxGeometry(5.6,.3,len),rM);
     ramp.position.set(200,7*k+3.5,57.9); ramp.rotation.x=-ang; ramp.castShadow=ramp.receiveShadow=true; g.add(ramp);
   }
-  const sw1=new THREE.Mesh(new THREE.BoxGeometry(.15,21.6,11),sM); sw1.position.set(196.95,10.8,57.85); g.add(sw1);
+  const sw1=new THREE.Mesh(new THREE.BoxGeometry(.15,21.6,9.95),sM); sw1.position.set(196.95,10.8,57.325); g.add(sw1);
   const sw2=sw1.clone(); sw2.position.x=203.05; g.add(sw2);
+  for(let k=0;k<3;k++){
+    const sl=new THREE.PointLight(0xbfd8ea,14,17,1.6); sl.position.set(200,2.3+7*k,58); g.add(sl); a5.lights.push(sl);
+  }
 }
 /* ===================== ТВАРИ (чёрная и белая) ===================== */
 function buildCreature(pal){
