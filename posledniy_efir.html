@@ -295,7 +295,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.44</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.45</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -630,7 +630,27 @@ const ACH=[
   {id:'p1',ic:'📻',n:'ПОСЛЕДНИЙ ЭФИР',d:'Пройди все 3 акта части 1'},
   {id:'p2',ic:'🧸',n:'БРАТ ПО КРОВИ',d:'Пройди все 3 акта части 2'},
   {id:'p3',ic:'❄',n:'ДВА БРАТА',d:'Пройди все 3 акта части 3'},
-  {id:'d10',ic:'🔥',n:'УПРЯМЫЙ',d:'Погибни 10 раз — и не сдавайся'}
+  {id:'d10',ic:'🔥',n:'УПРЯМЫЙ',d:'Погибни 10 раз — и не сдавайся'},
+  {id:'p4',ic:'🟠',n:'ЦЕНТР «К-88»',d:'Пройди все 3 акта части 4'},
+  {id:'night6',ic:'🌙',n:'ДО ШЕСТИ УТРА',d:'Переживи «Одну ночь» — 6 минут против двух тварей'},
+  {id:'prol',ic:'📼',n:'СВИДЕТЕЛЬ 1986',d:'Пройди пролог — ночь побега К-87'},
+  {id:'end1',ic:'📼',n:'ПАМЯТЬ',d:'Оставь кассету братьям в финале'},
+  {id:'end2',ic:'🔥',n:'ТИШИНА',d:'Сотри кассету в финале'},
+  {id:'notes_all',ic:'📝',n:'АРХИВАРИУС',d:'Собери все записки во всех актах'},
+  {id:'boys2',ic:'🧒',n:'СТАРШИЙ БРАТ',d:'Спаси обоих мальчиков в закрытом ТЦ'},
+  {id:'bottler',ic:'🍾',n:'СТЕКЛЯНЩИК',d:'Отвлеки тварь бутылкой 5 раз'},
+  {id:'k88win',ic:'🏆',n:'УМНЕЕ К-88',d:'Победи на сложности «К-88»'},
+  {id:'ghost',ic:'👻',n:'БЕЗ ЕДИНОЙ ЦАРАПИНЫ',d:'Пройди любой акт с первого раза — без смертей'}
+];
+const DEATH_TIPS=[
+  'Приседай — шаги приседом почти неслышны.',
+  'Не беги без нужды: бег тварь слышит через всю карту.',
+  'Спрятался? Выключи фонарик и задержи дыхание (SHIFT).',
+  'Бутылка уводит тварь в сторону — кидай её подальше от цели.',
+  'Следы на полу покажут, где тварь ходила.',
+  'Стоит прямо у цели? Обойди через другое крыло или коридор.',
+  'В погоне ломай линию взгляда — прячься за угол и меняй направление.',
+  'Свет фонарика выдаёт тебя издалека — в темноте ты почти невидимка.'
 ];
 Save.ach=Save.ach||{}; Save.wins=Save.wins||{};
 function achv(id){
@@ -671,6 +691,8 @@ function achWinCheck(){
   const p=S.part||1,a=S.act||1;
   Save.wins[p+'-'+a]=1; store.set('save',Save);
   if([1,2,3].every(x=>Save.wins[p+'-'+x])) achv('p'+p);
+  if((S.actDeaths||0)===0) achv('ghost');
+  if(Settings.diff==='k88') achv('k88win');
   if(p===3&&a===2){
     achv('surv12');
     if(S.o&&S.o.orn>=6) achv('orn6');
@@ -4220,6 +4242,7 @@ function startMall(){
   a5.boys.forEach(bb=>INT.push({g:'act5',x:bb.x,z:bb.z,r:1.9,label:'СПАСТИ МАЛЬЧИКА ('+bb.fl+' ЭТ.)',enabled:()=>!bb.saved&&Math.abs((P.gy||0)-bb.fy)<2.5,use(){
     if(bb.saved) return;
     bb.saved=true; S.o.saved++; bb.m.visible=false;
+    if(S.o.saved>=2) achv('boys2');
     if(!mallBuddy&&S.o.saved===1){
       mallBuddy=new THREE.Group();
       const bbod=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.45,4,8),new THREE.MeshStandardMaterial({color:0x3a5a8a,roughness:.9})); bbod.position.y=.5; mallBuddy.add(bbod);
@@ -4352,7 +4375,7 @@ function levelUpdate(dt){
     const sf=$('staticFlash'); sf.style.background='#cfe0ff'; sf.style.opacity='.22'; setTimeout(()=>sf.style.opacity=0,120); }
   if(S.oneNight&&S.phase==='play'){
     S.nightT-=dt; setTask((S.daily?'📅 ВЫЗОВ ДНЯ · ':'🌙 ОДНА НОЧЬ · ДЕРЖИСЬ ')+Math.floor(Math.max(0,S.nightT)/60)+':'+('0'+Math.floor(Math.max(0,S.nightT)%60)).slice(-2));
-    if(S.nightT<=0){ S.oneNight=false; showEnd('win','ТЫ ПЕРЕЖИЛ НОЧЬ','6:00. Сирена вдалеке. Обе твари растворились в темноте — пока что.',{noStats:true}); return; }
+    if(S.nightT<=0){ S.oneNight=false; achv('night6'); showEnd('win','ТЫ ПЕРЕЖИЛ НОЧЬ','6:00. Сирена вдалеке. Обе твари растворились в темноте — пока что.',{noStats:true}); return; }
   }
   if(curG==='act4'&&a4.gens) a4.gens.forEach((gn,i)=>{ if(gn.on){
     gn.ring.rotation.x+=dt*2.4; gn.ring.rotation.y+=dt*1.6;
@@ -4689,7 +4712,7 @@ function startStoryFinale(){
   if(S.phase==='dead') return;
   closeRadio(); releaseInteract();
   if(S.part===5){
-    Sound.setAmbience('off'); Save.prologue=true; store.set('save',Save); addScore(3);
+    Sound.setAmbience('off'); Save.prologue=true; store.set('save',Save); addScore(3); achv('prol');
     M.group.visible=false; W.group.visible=false;
     ['hud','controls','pauseBtn','prompt','taskBox','crosshair'].forEach(i=>$(i).classList.add('hidden'));
     playStory(6,()=>{ showEnd('win','ПРОЛОГ ПРОЙДЕН','Капсулы заперты. К-87 внутри — он смотрел на тебя молча, не мигая.<br>Ты положил ключ в карман и подумал: «а вдруг он не монстр?»<br><br>Прошло 9 лет. Ты стоишь у рации в чужой квартире и слышишь 87.6...',{}); });
@@ -4906,7 +4929,7 @@ function distract(){
   if(S.throwCd>0){ say('Перезарядка: '+Math.ceil(S.throwCd)+' сек',1); return; }
   S.throwCd=7;
   if((P.bottles||0)<=0){ say('Нечего кидать. Ищи бутылки!',1.6); return; }
-  P.bottles--; elog('он снова швырнул бутылку');
+  P.bottles--; elog('он снова швырнул бутылку'); S.btl=(S.btl||0)+1; if(S.btl>=5) achv('bottler');
   const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
   let tx=P.x+fx*5, tz=P.z+fz*5; COLF=P.gy||0;
   if(blocked(tx,tz,.3)){ tx=P.x+fx*2.2; tz=P.z+fz*2.2; }
@@ -5159,7 +5182,9 @@ function updatePlayer(dt){
   let n=0; if(moving) n=(running?11:P.crouching?2.5:6)*Math.min(1,len+.2);
   if(P.holding) n=5; if(P.hidden) n=0; P.noise=lerp(P.noise,n,Math.min(1,dt*8));
   if(!P.hidden){ P.gy=(curG==='act5')?mallFeet(P.x,P.z,P.gy||0):0; P.y=lerp(P.y,P.gy+(P.crouching?1.05:1.65),Math.min(1,dt*10)); }
-  if(P.flashlight){ P.battery=Math.max(0,P.battery-dt*D().batt); if(P.battery<=0){ P.flashlight=false; $('flashBtn').classList.remove('active'); say('БАТАРЕЯ РАЗРЯЖЕНА!',2); } }
+  if(P.flashlight){ P.battery=Math.max(0,P.battery-dt*D().batt);
+    if(P.battery<=0){ P.flashlight=false; $('flashBtn').classList.remove('active'); say('БАТАРЕЯ РАЗРЯЖЕНА!',2); }
+    else if(P.battery<20&&Math.random()<dt*2.5){ flashlight.intensity=12; setTimeout(()=>{ if(S.phase==='play'&&flashlight) flashlight.intensity=P.flashlight?68:0; },90); } }
   if(P.hidden&&P.hideSpot){ P.yaw=P.hideSpot.yaw+clamp(P.yaw-P.hideSpot.yaw,-.5,.5); P.pitch=clamp(P.pitch,-.35,.35); }
 }
 function applyCamera(dt){
@@ -5246,7 +5271,7 @@ function deadUpdate(dt){
   if(t>.25&&!S.screamed){ S.screamed=true; Sound.scream(); Sound.monsterVoice('roar'); }
   if(t>2.6&&!S.endShown){ S.endShown=true; $('scareText').style.display='none';
     camera.fov=72; camera.updateProjectionMatrix();
-    showEnd('lose','ТЕБЯ НАШЛИ',(S.deadReason||'Трансляция оборвалась.')+'<br>Волна поглотила ещё одну душу.<br><br><span style="color:#5a6472;font-size:12px;letter-spacing:2px">СМЕРТЕЙ ВСЕГО: '+Save.deaths+'</span>',{retry:true});
+    showEnd('lose','ТЕБЯ НАШЛИ',(S.deadReason||'Трансляция оборвалась.')+'<br>Волна поглотила ещё одну душу.<br><br><span style="color:#8fa3b8;font-size:12px">💡 СОВЕТ: '+pick(DEATH_TIPS)+'</span><br><span style="color:#5a6472;font-size:12px;letter-spacing:2px">СМЕРТЕЙ ВСЕГО: '+Save.deaths+'</span>',{retry:true});
   }
 }
 function showEnd(kind,title,text,o={}){
@@ -5264,7 +5289,7 @@ function showEnd(kind,title,text,o={}){
     const box=document.createElement('div'); box.id='endChoices'; box.style.cssText='display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap';
     o.choices.forEach(pair=>{
       const b=document.createElement('button'); b.className='main'; b.textContent=pair[0];
-      b.onclick=()=>{ Save.endings=Save.endings||{}; Save.endings[pair[1]]=1; store.set('save',Save);
+      b.onclick=()=>{ Save.endings=Save.endings||{}; Save.endings[pair[1]]=1; store.set('save',Save); achv(pair[1]===1?'end1':'end2');
         const bx=document.getElementById('endChoices'); if(bx) bx.remove();
         showEnd('win', pair[1]===1?'КОНЦОВКА · ПАМЯТЬ':'КОНЦОВКА · ТИШИНА',
           pair[1]===1?'Ты оставил кассету. Голоса братьев остались на плёнке — и через девять лет кто-то снова услышит их в ночном эфире...<br><br><span style="color:#4dff9a;letter-spacing:2px">КОНЦОВКА 1 из 2 · «ПАМЯТЬ»</span>'
@@ -5303,7 +5328,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.44'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.45'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
 }
 function toMenu(){
@@ -5822,6 +5847,7 @@ function addNotes(list,g){
     if(GR[g]) GR[g].add(pm);
     INT.push({g,x:nn[0]+njx,z:nn[1]+njz,r:1.7,label:'ПРОЧИТАТЬ ЗАПИСКУ',enabled:()=>!nn[3],use(){
       nn[3]=true; pm.visible=false; Save.notes=(Save.notes||0)+1; store.set('save',Save);
+      if(Save.notes>=NY_NOTES.lab.length+NY_NOTES.mall.length+NY_NOTES.tower.length) achv('notes_all');
       Sound.page(); say('«'+nn[2]+'»',14); refreshUI();
     }});
   });
