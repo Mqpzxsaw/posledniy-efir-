@@ -15,6 +15,7 @@ html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden;color:#
 canvas{display:block}
 .hidden{display:none!important}
 /* ---------- Оверлеи ---------- */
+#frost{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.8s;background:radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(190,218,248,.13) 78%,rgba(215,238,255,.38) 100%)}
 #grade{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(ellipse at 50% 42%,rgba(255,208,140,.22),rgba(120,130,160,.08) 52%,rgba(24,34,66,.42) 100%)}
 #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 28%,rgba(0,0,0,.58) 72%,rgba(0,0,0,.96) 100%)}
 #fearVignette{position:fixed;inset:0;z-index:2;pointer-events:none;transition:background .2s}
@@ -252,6 +253,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 <div id="staticFlash"></div>
 <div id="crosshair"></div>
 <div id="achvToast"></div>
+<div id="frost"></div>
 <div id="grade"></div>
 <div id="vignette"></div>
 <div id="fearVignette"></div>
@@ -300,7 +302,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.56</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.57</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -544,6 +546,18 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 <script>
 if(!window.THREE){ document.write('<script src="https://unpkg.com/three@0.158.0/build/three.min.js"><\/script>'); }
 if(!window.THREE){ document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"><\/script>'); }
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js"}}</script>
+<script type="module">
+try{
+  const [ecm,rpm,ubm,opm]=await Promise.all([
+    import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/EffectComposer.js'),
+    import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/RenderPass.js'),
+    import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/UnrealBloomPass.js'),
+    import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/OutputPass.js')
+  ]);
+  window.VF_POST={EffectComposer:ecm.EffectComposer,RenderPass:rpm.RenderPass,UnrealBloomPass:ubm.UnrealBloomPass,OutputPass:opm.OutputPass};
+}catch(_){ window.VF_POST=null; }
+</script>
 </script>
 <script>
 "use strict";
@@ -1569,7 +1583,7 @@ function init3D(){
     dustMotes=new THREE.Points(dg,new THREE.PointsMaterial({color:0xcfd8e8,size:.022,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,toneMapped:false,sizeAttenuation:true}));
     dustMotes.frustumCulled=false; camera.add(dustMotes);
   }catch(_){ }
-  addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+  addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); if(window.__vfPost) window.__vfPost.comp.setSize(innerWidth,innerHeight); });
 }
 
 /* ===================== КАЧЕСТВО ГРАФИКИ ===================== */
@@ -5751,7 +5765,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.56'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.57'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
@@ -6199,6 +6213,19 @@ function update(dt){
   updateHorrorFX(dt, S.fear);
   if(ph==='menu'||(ph!=='dead'&&!PLAYSET.has(ph)&&!ph.startsWith('cs1'))){ $('fearVignette').style.background='none'; }
 }
+let vfPostOff=false;
+function tryPost(){
+  if(window.__vfPost||!window.VF_POST||!renderer) return;
+  try{
+    const P2=window.VF_POST;
+    const comp=new P2.EffectComposer(renderer);
+    comp.addPass(new P2.RenderPass(scene,camera));
+    const bl=new P2.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.6,.45,.8);
+    comp.addPass(bl); comp.addPass(new P2.OutputPass());
+    comp.setSize(innerWidth,innerHeight);
+    window.__vfPost={comp,bl};
+  }catch(_){ window.VF_POST=null; }
+}
 function loop(){
   COLF=0;
   requestAnimationFrame(loop);
@@ -6212,12 +6239,14 @@ function loop(){
       store.set('settings',Settings); applyQuality();
       say('Графика снижена для FPS',2);
     }
+    if(window.__vfPost&&!vfPostOff&&avg<36){ vfPostOff=true; window.__vfPost=null; say('Сияние выключено — слабый FPS',2.5); }
   }
   try{
     if(!S.paused) update(dt);
     if(S.phase==='menu'){ menuFrame^=1; if(menuFrame) return; }
     if(flashCone) flashCone.visible=flashlight.intensity>1;
     if(dustMotes){ dustMotes.material.opacity=Math.min(.5,flashlight.intensity*.008); dustMotes.rotation.y+=dt*.02; dustMotes.position.y=Math.sin(now*.0006)*.12; }
+    if($('frost')){ const fro=(GR.chase&&GR.chase.visible)?'1':'0'; if($('frost')._vf!==fro){ $('frost')._vf=fro; $('frost').style.opacity=fro; } }
     if(fpTorch){ fpTorch.visible=!!(P.flashlight&&(S.phase==='play'||S.phase==='chase')&&!P.hidden);
       if(fpTorch.visible){ fpTorch.position.y=-.24+Math.sin(P.bob)*.008; fpTorch.rotation.x=Math.sin(P.bob*.5)*.05; fpTorch.rotation.z=Math.cos(P.bob*.5)*.04; } }
     if(GR.chase&&GR.chase.visible){ const UD=GR.chase.userData;
@@ -6233,7 +6262,9 @@ function loop(){
     for(let i=puffs.length-1;i>=0;i--){ const pf=puffs[i]; pf.t+=dt; const kk=pf.t/.55;
       if(kk>=1){ scene.remove(pf.s); puffs.splice(i,1); continue; }
       pf.s.material.opacity=.22*(1-kk); pf.s.scale.setScalar(.35+kk*.7); pf.s.position.y+=dt*.5; }
-    renderer.render(scene,camera);
+    tryPost();
+    if(window.__vfPost&&!vfPostOff&&Settings.quality!=='low'){ window.__vfPost.comp.render(); }
+    else renderer.render(scene,camera);
     errStreak=0;
   }catch(e){
     console.error(e);
