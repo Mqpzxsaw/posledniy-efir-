@@ -298,7 +298,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.49</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.50</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1180,6 +1180,10 @@ const TXF = {
     const g=x.createLinearGradient(0,451,0,512); g.addColorStop(0,'#6e5233'); g.addColorStop(.2,'#7a5c3a'); g.addColorStop(1,'#402c16');
     x.fillStyle=g; x.fillRect(0,451,512,61);
     x.fillStyle='rgba(255,235,205,.18)'; x.fillRect(0,456,512,3);
+    for(let i=0;i<7;i++){ const sx=Math.random()*512, sy=140+Math.random()*280, rr=30+Math.random()*70; const gg=x.createRadialGradient(sx,sy,2,sx,sy,rr); gg.addColorStop(0,'rgba(52,40,22,.16)'); gg.addColorStop(1,'rgba(52,40,22,0)'); x.fillStyle=gg; x.fillRect(sx-rr,sy-rr,rr*2,rr*2); }
+    for(let i=0;i<10;i++){ const dx0=Math.random()*512, dy0=64+Math.random()*30, len=20+Math.random()*90; const gg=x.createLinearGradient(0,dy0,0,dy0+len); gg.addColorStop(0,'rgba(60,46,26,.22)'); gg.addColorStop(1,'rgba(60,46,26,0)'); x.fillStyle=gg; x.fillRect(dx0,dy0,1.5+Math.random()*2.5,len); }
+    x.strokeStyle='rgba(30,22,12,.35)'; x.lineWidth=1;
+    for(let i=0;i<5;i++){ let cx0=Math.random()*512, cy0=100+Math.random()*340; x.beginPath(); x.moveTo(cx0,cy0); for(let k=0;k<5;k++){ cx0+=rand(-18,18); cy0+=rand(6,26); x.lineTo(cx0,cy0); } x.stroke(); }
     noiseDots(x,512,512,1300,22,178,162,132,2);
     const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
     if(WALL_B64){
@@ -1459,7 +1463,7 @@ function mkCloset(grp,g,cx,cz,rot,w,d,h,mat,label,fy){
 /* =====================================================================
    3D ИНИЦИАЛИЗАЦИЯ
    ===================================================================== */
-let chaseSnow=null, chaseLights=[], guideLights=[];
+let chaseSnow=null, chaseLights=[], guideLights=[], dustMotes=null;
 function init3D(){
   scene=new THREE.Scene(); scene.background=new THREE.Color(0x030406); scene.fog=new THREE.FogExp2(0x030406,.038);
   camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.05,400); camera.rotation.order='YXZ'; scene.add(camera);
@@ -1469,6 +1473,15 @@ function init3D(){
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.22;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
+  try{
+    const pm=new THREE.PMREMGenerator(renderer);
+    const ec=document.createElement('canvas'); ec.width=16; ec.height=64; const ex2=ec.getContext('2d');
+    const eg=ex2.createLinearGradient(0,0,0,64);
+    eg.addColorStop(0,'#232a38'); eg.addColorStop(.42,'#0c0f16'); eg.addColorStop(.58,'#06070b'); eg.addColorStop(1,'#020304');
+    ex2.fillStyle=eg; ex2.fillRect(0,0,16,64);
+    const et=new THREE.CanvasTexture(ec); et.mapping=THREE.EquirectangularReflectionMapping; et.colorSpace=THREE.SRGBColorSpace;
+    scene.environment=pm.fromEquirectangular(et).texture; pm.dispose(); et.dispose();
+  }catch(_){ }
   $('game').appendChild(renderer.domElement);
   renderer.domElement.addEventListener('webglcontextlost',function(e){
     e.preventDefault();
@@ -1494,6 +1507,13 @@ function init3D(){
   const bt=ctex(64,64,(x)=>{ const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,.5)'); g.addColorStop(.5,'rgba(255,255,255,.18)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); });
   breathSprite=new THREE.Sprite(new THREE.SpriteMaterial({map:bt,transparent:true,opacity:0,depthTest:false}));
   breathSprite.position.set(0,-.1,-.5); breathSprite.scale.set(.3,.3,1); camera.add(breathSprite);
+  try{
+    const dn=IS_TOUCH?60:90, dp=new Float32Array(dn*3);
+    for(let i=0;i<dn;i++){ dp[i*3]=rand(-3.4,3.4); dp[i*3+1]=rand(-2.2,2.2); dp[i*3+2]=rand(-5,-.4); }
+    const dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+    dustMotes=new THREE.Points(dg,new THREE.PointsMaterial({color:0xcfd8e8,size:.022,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,toneMapped:false,sizeAttenuation:true}));
+    dustMotes.frustumCulled=false; camera.add(dustMotes);
+  }catch(_){ }
   addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 }
 
@@ -5584,7 +5604,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.49'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.50'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
@@ -6050,6 +6070,7 @@ function loop(){
     if(!S.paused) update(dt);
     if(S.phase==='menu'){ menuFrame^=1; if(menuFrame) return; }
     if(flashCone) flashCone.visible=flashlight.intensity>1;
+    if(dustMotes){ dustMotes.material.opacity=Math.min(.5,flashlight.intensity*.008); dustMotes.rotation.y+=dt*.02; dustMotes.position.y=Math.sin(now*.0006)*.12; }
     renderer.render(scene,camera);
     errStreak=0;
   }catch(e){
