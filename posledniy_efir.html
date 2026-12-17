@@ -300,7 +300,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.53</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.54</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1828,6 +1828,8 @@ function addNightSky(g,cx,cz){
     au1.position.set(cx+60,110,cz-60); au1.scale.set(150,45,1); au1.renderOrder=-1; g.add(au1);
     const au2=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x8a5aff,transparent:true,opacity:.08,blending:THREE.AdditiveBlending,fog:false,toneMapped:false,depthWrite:false}));
     au2.position.set(cx-40,125,cz-80); au2.scale.set(120,38,1); au2.renderOrder=-1; g.add(au2);
+    for(let i=0;i<3;i++){ const cl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x1c2438,transparent:true,opacity:.5,fog:false,toneMapped:false,depthWrite:false}));
+      cl.position.set(cx+rand(-90,90),rand(80,130),cz+rand(-120,40)); cl.scale.set(rand(70,120),rand(18,30),1); cl.renderOrder=-1; g.add(cl); }
     const shoot=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xdfe8ff,transparent:true,opacity:0,fog:false,toneMapped:false,depthWrite:false}));
     shoot.position.set(0,90,cz); shoot.scale.set(3,3,1); shoot.renderOrder=-1; g.add(shoot);
     g.userData.shoot={s:shoot,t:9,active:false,vx:0,vy:0,life:0};
@@ -1853,19 +1855,27 @@ function buildChase(){
     const arm=new THREE.Mesh(new THREE.BoxGeometry(3.5,.08,.08),smat(0x222222)); arm.position.set(-1.8,5,z); g.add(arm);
     const head=new THREE.Mesh(new THREE.SphereGeometry(.2,8,8),new THREE.MeshBasicMaterial({color:0xffc070,toneMapped:false})); head.position.set(0,4.9,z); g.add(head);
     streetProps.push(pole,arm,head);
+    const hg=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xffc070,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));
+    hg.position.set(0,4.9,z); hg.scale.set(2.2,2.2,1); g.add(hg); streetProps.push(hg);
   }
   for(let i=0;i<3;i++){ const l=new THREE.PointLight(0xffaa44,26,16,2); chaseLights.push(l); g.add(l); }
   // новогодние гирлянды, натянутые через улицу
+  const glP=[], glC=[];
   for(let z=30;z<230;z+=26){
     const wire=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,11.6,5),smat(0x14161a));
     wire.rotation.z=PI/2; wire.position.set(0,5.6,z); g.add(wire); streetProps.push(wire);
     const gl=[];
     for(let i=0;i<9;i++){
-      const b=new THREE.Mesh(new THREE.SphereGeometry(.07,6,6),new THREE.MeshBasicMaterial({color:[0xff3050,0x30ff80,0x40a0ff,0xffd030,0xff60c0][i%5],toneMapped:false}));
+      const bc=[0xff3050,0x30ff80,0x40a0ff,0xffd030,0xff60c0][i%5];
+      const b=new THREE.Mesh(new THREE.SphereGeometry(.07,6,6),new THREE.MeshBasicMaterial({color:bc,toneMapped:false}));
       b.position.set(-5.2+i*1.3,5.55-Math.sin(i/8*PI)*.35,z); g.add(b); gl.push(b); streetProps.push(b);
+      const cv=new THREE.Color(bc); glP.push(b.position.x,b.position.y,b.position.z); glC.push(cv.r,cv.g,cv.b);
     }
     NY.garlands.push(gl);
   }
+  { const ggeo=new THREE.BufferGeometry(); ggeo.setAttribute('position',new THREE.Float32BufferAttribute(glP,3)); ggeo.setAttribute('color',new THREE.Float32BufferAttribute(glC,3));
+    const gpts=new THREE.Points(ggeo,new THREE.PointsMaterial({size:5,sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    g.add(gpts); streetProps.push(gpts); }
   // наряженные ёлочки у домов
   { const tg=new THREE.Group(); g.add(tg); for(let z=45;z<235;z+=45){ nyTree(tg,'chase',-5.65,z,.62); nyTree(tg,'chase',5.65,z+22,.62); } streetProps.push(tg); }
   // неоновые вывески и витрины на домах
@@ -1876,7 +1886,7 @@ function buildChase(){
       const s=new THREE.Mesh(new THREE.PlaneGeometry(1.4,2),new THREE.MeshBasicMaterial({color:nc,toneMapped:false}));
       s.position.set(bx>0?5.93:-5.93,3.4,z+rand(-7,7)); s.rotation.y=bx>0?-PI/2:PI/2; g.add(s);
       const ng=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:nc,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false}));
-      ng.position.set(s.position.x+(bx>0?.35:-.35),3.4,s.position.z); ng.scale.set(3,4.2,1); g.add(ng); streetProps.push(ng);
+      ng.position.set(s.position.x+(bx>0?.35:-.35),3.4,s.position.z); ng.scale.set(3,4.2,1); g.add(ng); streetProps.push(ng); (g.userData.neons=g.userData.neons||[]).push(ng);
       const w=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.5),new THREE.MeshBasicMaterial({color:0x8a7a4a,toneMapped:false}));
       w.position.set(bx>0?5.93:-5.93,1.1,z+rand(2,10)); w.rotation.y=bx>0?-PI/2:PI/2; g.add(w); streetProps.push(s,w);
     });
@@ -2150,7 +2160,8 @@ function buildAct3(){
   mkCloset(g,A,190.6,17.5,PI/2,1.1,.9,2.2,cm,'ШКАФ АППАРАТНОЙ');
   mkCloset(g,A,209.4,24.5,-PI/2,1.1,.9,2.2,cm,'ШКАФ АППАРАТНОЙ');
   mkCloset(g,A,190.6,32,PI/2,1.1,.9,2.2,cm,'ШКАФ АППАРАТНОЙ');
-  a3.lights=[6,18,30].map(z=>{ const l=new THREE.PointLight(0xff2a20,16,15,2); l.position.set(200,3.1,z); g.add(l); return l; });
+  a3.lights=[6,18,30].map(z=>{ const l=new THREE.PointLight(0xff2a20,16,15,2); l.position.set(200,3.1,z); g.add(l);
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshBasicMaterial({map:glowTex(),color:0xff2a20,transparent:true,opacity:.13,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false})); pl.rotation.x=-PI/2; pl.position.set(200,.02,z); g.add(pl); return l; });
   const fm=new THREE.MeshStandardMaterial({color:0x44ff88,emissive:0x22aa55,emissiveIntensity:.9});
   a3.batt=[{x:200,z:10.5},{x:200,z:24.5},{x:204,z:32}].map(p=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm); m.position.set(p.x,.18,p.z); m.rotation.z=PI/2; g.add(m); return Object.assign({m},p); });
   const hzTex=ctex(64,64,x=>{ x.fillStyle='#c8a018'; x.fillRect(0,0,64,64); x.fillStyle='#141414'; x.save(); x.translate(32,32); x.rotate(-PI/4); for(let i=-4;i<5;i+=2) x.fillRect(i*16-8,-64,16,128); x.restore(); });
@@ -2471,7 +2482,7 @@ function buildMallFloor(g,A,fy,f){
     const cl=new THREE.Mesh(new THREE.PlaneGeometry(r[2],r[3]),ceilM);
     cl.rotation.x=PI/2; cl.position.set(r[0],fy+6.95,r[1]); g.add(cl);
   });
-  for(let zi=0;zi<5;zi++) for(const xr of [196,204]) lampFixture(g,xr,fy+6.75,8+zi*10,3.2,PI/2,0xeef4ff,.26);
+  for(let zi=0;zi<5;zi++) for(const xr of [196,204]) lampFixture(g,xr,fy+6.75,8+zi*10,3.2,PI/2,0xeef4ff,.26,fy+.02);
   const woodM=smat(0x5a4632,.75,.6), metM=smat(0x3a424b,.6,.35);
   [[195,10],[195,22],[195,34],[205,10],[205,22],[205,34]].forEach(pp=>{
     const c1=new THREE.Mesh(new THREE.BoxGeometry(2.6,1,1.2),woodM); c1.position.set(pp[0],.5+fy,pp[1]); c1.castShadow=c1.receiveShadow=true; g.add(c1);
@@ -2747,6 +2758,7 @@ function animCreature(E,dt){
   const moving=E.moving;
   const fast=(E.state==='chase'||S.phase==='chase');
   const k=fast?1.1:.55;
+  if(E.aura) E.aura.material.opacity=.36+Math.sin(t*2.6)*.12;
   if(E.legs.length>=2){
     E.legs[0].rotation.x=moving?Math.sin(w)*k*.9:Math.sin(t*.7)*.04;
     E.legs[1].rotation.x=moving?-Math.sin(w)*k*.9:-Math.sin(t*.7)*.04;
@@ -3240,7 +3252,7 @@ function chaseUpdate(dt){
   P.z+=spd*fwd*dt;
   const sx=Input.joyX+((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0);
   P.x=clamp(P.x+clamp(sx,-1,1)*4.4*dt*(moving?1:.55),-2.8,2.8);
-  if(P.jumping){ P.vy-=CFG.gravity*dt; P.y+=P.vy*dt; if(P.y<=1.65){ P.y=1.65; P.jumping=false; P.vy=0; Sound.snowStep(); } }
+  if(P.jumping){ P.vy-=CFG.gravity*dt; P.y+=P.vy*dt; if(P.y<=1.65){ P.y=1.65; P.jumping=false; P.vy=0; Sound.snowStep(); addPuff(P.x,P.z,0x9aa8b8); } }
   else P.y=lerp(P.y,P.crouching?1.0:1.65,Math.min(1,dt*12));
   let mSpd=CFG.monsterChase*D().spd*(Settings.mSpd||1)*(1+Math.min(P.z/420,.15));
   if(S.part===4) mSpd*=1.12;
@@ -5687,7 +5699,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.53'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.54'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
@@ -6159,7 +6171,8 @@ function loop(){
         if(!sh.active&&sh.t<=0){ sh.active=true; sh.life=1; sh.s.position.set(rand(-70,70),rand(75,105),60); sh.vx=rand(35,60); sh.vy=-rand(8,18); }
         if(sh.active){ sh.life-=dt*.8; sh.s.position.x+=sh.vx*dt; sh.s.position.y+=sh.vy*dt; sh.s.material.opacity=Math.max(0,sh.life)*.9; if(sh.life<=0){ sh.active=false; sh.t=9+Math.random()*13; sh.s.material.opacity=0; } } }
       if(UD.mist) for(const mp of UD.mist){ mp.position.x=mp.userData.bx+Math.sin(now*.0012*mp.userData.sp+mp.userData.ph)*3; }
-      if(UD.twk) UD.twk.material.opacity=.3+.2*Math.sin(now*.004); }
+      if(UD.twk) UD.twk.material.opacity=.3+.2*Math.sin(now*.004);
+      if(UD.neons) for(const nn of UD.neons){ if(Math.random()<.02) nn.material.opacity=Math.random()<.5?.06:.4; } }
     for(let i=puffs.length-1;i>=0;i--){ const pf=puffs[i]; pf.t+=dt; const kk=pf.t/.55;
       if(kk>=1){ scene.remove(pf.s); puffs.splice(i,1); continue; }
       pf.s.material.opacity=.22*(1-kk); pf.s.scale.setScalar(.35+kk*.7); pf.s.position.y+=dt*.5; }
