@@ -298,7 +298,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.48</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.49</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2097,7 +2097,7 @@ function buildLab(){
     addCol(A,p[0],p[1],1.5,1.5,true);
   });
   const coreM=smat(0x1c242c,.5,.6), ringM=new THREE.MeshBasicMaterial({color:0x6fd8ff,toneMapped:false});
-  a4.gens=[{x:196.8,z:8.5,ix:197},{x:203.2,z:27,ix:203},{x:196.8,z:29.5,ix:197}].map(p=>{
+  a4.gens=[{x:203.2,z:27,ix:203},{x:194.2,z:41.2,ix:194},{x:205.7,z:40.1,ix:206}].map(p=>{
     const base=mkBox(g,A,p.x,.5,p.z,1.1,1,1.1,coreM,{tall:true});
     const core=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,1.4,10),coreM); core.position.set(p.x,1.5,p.z); g.add(core);
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.05,8,20),ringM.clone()); ring.position.set(p.x,1.5,p.z); g.add(ring);
@@ -3842,7 +3842,7 @@ const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},cloc
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:20},{x:186,z:32},{x:195.5,z:44},{x:200,z:49},{x:200,z:63.2},{x:206,z:52},{x:206,z:30},{x:200,z:16},{x:206,z:40},{x:206,z:56},{x:200,z:66},{x:200,z:52.6},{x:194,z:44},{x:186,z:32},{x:194,z:20},{x:200,z:10}],
       patrolSpd:2.5,chaseSpd:5.3,hear:1.55,sight:1.3};
 const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:200.5,z:31},
-      patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:204,z:18},{x:211,z:18},{x:211,z:9},{x:211,z:15},{x:211,z:27},{x:211,z:18},{x:204,z:18},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2},{x:196,z:18},{x:189,z:18},{x:189,z:9},{x:189,z:15},{x:189,z:27},{x:189,z:18},{x:196,z:18},{x:200,z:38},{x:200,z:42.5},{x:197.6,z:40.05},{x:195.7,z:40.2},{x:202.4,z:40.05},{x:204.3,z:40.2},{x:200,z:-3},{x:196.5,z:-6},{x:203.5,z:-6}],
+      patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:204,z:18},{x:211,z:18},{x:211,z:9},{x:211,z:15},{x:211,z:27},{x:211,z:18},{x:204,z:18},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2},{x:196,z:18},{x:189,z:18},{x:189,z:9},{x:189,z:15},{x:189,z:27},{x:189,z:18},{x:196,z:18},{x:200,z:38},{x:200,z:42.5},{x:197.6,z:40.05},{x:194.4,z:41.4},{x:202.4,z:40.05},{x:205.6,z:40.1},{x:200,z:-3},{x:196.5,z:-6},{x:203.5,z:-6}],
       patrolSpd:1.9,chaseSpd:4.4,hear:.85,sight:1.12};
 const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:48,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:8},{x:195.5,z:20},{x:186,z:20},{x:195.5,z:20},{x:195.5,z:32},{x:186,z:32},{x:195.5,z:32},{x:195.5,z:44},{x:186,z:44},{x:195.5,z:44},{x:195.5,z:52},{x:200,z:56},{x:204.5,z:52},{x:204.5,z:44},{x:214,z:44},{x:204.5,z:44},{x:204.5,z:32},{x:214,z:32},{x:204.5,z:32},{x:204.5,z:20},{x:214,z:20},{x:204.5,z:20},{x:204.5,z:8},{x:214,z:8},{x:204.5,z:8},{x:204.5,z:4},{x:200,z:4}],
@@ -4228,7 +4228,7 @@ function startStealth(n){
   refreshUI();
   const lvName=(S.part===2)?'ЛАБОРАТОРИЯ':(S.part===4?'ЦЕНТР ПО РАБОТАМ':'ВЫШКА ЭФИРА');
   actCard('АКТ '+['I','II','III'][S.act-1], lvName);
-  if(S.part===4){ setTask('ЗАПУСТИ 3 РЕАКТОРА И НАСТРОЙ ГЛАВНЫЙ ПУЛЬТ. ОРАНЖЕВЫЙ ЗНАЕТ ЗДЕСЬ КАЖДЫЙ КОРИДОР!'); say('К-88 ВЕРНУЛСЯ ТУДА, ГДЕ РОДИЛСЯ. ОН ПРЕДСКАЗЫВАЕТ ТВОЙ ПУТЬ. НЕ БЕГИ И НЕ СВЕТИ!',4.5); W.group.visible=false; if(renderer){ renderer.setPixelRatio(Math.min(devicePixelRatio,1.1)); renderer.setSize(innerWidth,innerHeight); } }
+  if(S.part===4){ setTask('ЗАПУСТИ 3 РЕАКТОРА И БЕГИ К СЕВЕРНОМУ ВЫХОДУ. ОРАНЖЕВЫЙ ЗНАЕТ ЗДЕСЬ КАЖДЫЙ КОРИДОР!'); say('К-88 ВЕРНУЛСЯ ТУДА, ГДЕ РОДИЛСЯ. ЗАПУСТИ 3 РЕАКТОРА (ДВА — В КАБИНЕТАХ ЮГА) И БЕГИ К СЕВЕРНОМУ ВЫХОДУ. НЕ БЕГИ БЕЗ НАДОБНОСТИ И НЕ СВЕТИ!',5.5); W.group.visible=false; if(renderer){ renderer.setPixelRatio(Math.min(devicePixelRatio,1.1)); renderer.setSize(innerWidth,innerHeight); } }
 }
 function startMall(){
   resetCommon(); curG='act5'; showLevel('act5'); setEnv('mall'); Sound.setAmbience('hall');
@@ -4322,17 +4322,28 @@ function setupLab(){
 
         say('РЕАКТОР '+O.gens+' / 3 ЗАПУЩЕН',2.5);
         if(M.state!=='chase'){ M.state='investigate'; M.tx=gn.ix; M.tz=gn.z; M.stateT=0; M.alert=0; }
-        if(O.gens>=3){
+        if(O.gens>=3&&S.part===4){
+          setTask('ПИТАНИЕ ЕСТЬ! БЕГИ К СЕВЕРНОМУ ВЫХОДУ (ТАМ, ГДЕ НАЧАЛ)!');
+          say('ПИТАНИЕ ЕСТЬ! ВСЁ, ТЕПЕРЬ ТОЛЬКО ОДНО — БЕГИ К ВЫХОДУ!',3.5);
+          if(M.state!=='chase'){ M.state='investigate'; M.tx=200; M.tz=6; M.stateT=0; M.alert=.8; }
+        }
+        else if(O.gens>=3){
           setTask('ГЛАВНЫЙ ПУЛЬТ В ЦЕНТРЕ ЛАБОРАТОРИИ: НАСТРОЙ 87.6');
           say('ПИТАНИЕ ЕСТЬ! К ГЛАВНОМУ ПУЛЬТУ!',3);
           if(M.state!=='chase'){ M.state='search'; M.stateT=24; M.alert=.7; M.lx=P.x; M.lz=P.z; M.tx=P.x; M.tz=P.z; M.pickT=0; }
         }
       }});
   });
-  INT.push({g:'act4',x:200,z:20.5,r:2.2,label:'ГЛАВНЫЙ ПУЛЬТ',use(){ if(O.gens<3) say('Нет питания. Запусти все 3 реактора ('+O.gens+'/3).',2.5); else openRadio(); }});
+  INT.push({g:'act4',x:200,z:20.5,r:2.2,label:'ГЛАВНЫЙ ПУЛЬТ',use(){ if(O.gens<3) say('Нет питания. Запусти все 3 реактора ('+O.gens+'/3).',2.5); else if(S.part===4) say('Пульт больше не нужен. БЕГИ К СЕВЕРНОМУ ВЫХОДУ!',2.5); else openRadio(); }});
+  INT.push({g:'act4',x:200,z:2.2,r:2.8,label:'🚪 УБЕЖАТЬ ЧЕРЕЗ СЕВЕРНЫЙ ВЫХОД',enabled:()=>O.gens>=3&&S.part===4,use(){ Sound.powerUp(); startStoryFinale(); }});
   addBatteries(a4.batt,'act4');
-  setTask('ЗАПУСТИ 3 РЕАКТОРА (УДЕРЖИВАЙ [E]). ПРЯЧЬСЯ В КРИО-ШКАФЫ!');
-  say('ЗАБРОШЕННАЯ ЛАБОРАТОРИЯ «ЦЕНТР». Ты в доме Белого брата — здесь он родился. Он охраняет свои капсулы. Запусти 3 реактора и настрой главный пульт на 87.6.',5.5);
+  if(S.part===4){
+    setTask('ЗАПУСТИ 3 РЕАКТОРА (УДЕРЖИВАЙ [E]) И БЕГИ К СЕВЕРНОМУ ВЫХОДУ');
+    say('ЗАБРОШЕННАЯ ЛАБОРАТОРИЯ «ЦЕНТР». Реактор 1 — в зале. Реакторы 2 и 3 — В КАБИНЕТАХ южного блока (справа и слева внизу карты). Запусти все три — и сразу БЕГИ К СЕВЕРНОМУ ВЫХОДУ, где ты начал!',6.5);
+  } else {
+    setTask('ЗАПУСТИ 3 РЕАКТОРА (УДЕРЖИВАЙ [E]). ПРЯЧЬСЯ В КРИО-ШКАФЫ!');
+    say('ЗАБРОШЕННАЯ ЛАБОРАТОРИЯ «ЦЕНТР». Реактор 1 — в зале, реакторы 2 и 3 — в кабинетах южного блока. Запусти все 3 и настрой главный пульт на 87.6.',5.5);
+  }
 }
 function finishLab2(){
   if(S.phase==='dead') return;
@@ -5098,7 +5109,7 @@ function stepMonster(E,tx,tz,spd,dt,free){
   if(d<.3){ E.moving=false; return true; }
   const base=Math.atan2(dx,dz), step=Math.min(spd*dt,d);
   let moved=false,a=base;
-  for(const o0 of [0,.5,-.5,1,-1,1.6,-1.6]){
+  for(const o0 of [0,.5,-.5,1,-1,1.6,-1.6,2.4,-2.4,3.1]){
     const o=o0*E.steer; a=base+o; const nx=E.x+Math.sin(a)*step,nz=E.z+Math.cos(a)*step;
     if(free||!blocked(nx,nz,.42)){ E.x=nx; E.z=nz; moved=true; E.stuckT=o0===0?Math.max(0,E.stuckT-dt):E.stuckT+dt; break; }
   }
@@ -5202,6 +5213,12 @@ function stealthMonster(dt){
     if(d<range&&(dot>.18||d<1.3)&&hasLOS(M.x,M.z,P.x,P.z)&&(curG!=='act5'||Math.abs((M.gy||0)-(P.gy||0))<3)) vis=true;
   }
   M.canSee=vis;
+  if((M.state==='patrol'||M.state==='investigate')&&M.group.visible){
+    if(M._px==null||Math.hypot(M.x-M._px,M.z-M._pz)>2){ M._px=M.x; M._pz=M.z; M._pt=S.elapsed; }
+    else if(S.elapsed-M._pt>4.5){ M._pt=S.elapsed; M.steer*=-1; M.stuckT=0;
+      if(M.state==='investigate'){ M.state='look'; M.stateT=1.5; M.nextState='patrol'; }
+      else M.wp=(M.wp+1)%L.patrol.length; }
+  }
   const hearR=P.noise*L.hear*1.2*(grace?.5:1);
   if(!grace&&!P.hidden&&M.state==='patrol'&&S.elapsed-lastPrt.t<9&&Math.hypot(lastPrt.x-M.x,lastPrt.z-M.z)<7&&Math.random()<.008){
     M.state='investigate'; M.tx=lastPrt.x; M.tz=lastPrt.z; M.stateT=0; M.alert=Math.max(M.alert,.3);
@@ -5567,7 +5584,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.48'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.49'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
