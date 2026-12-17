@@ -298,7 +298,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.47</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.48</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -3213,7 +3213,8 @@ function chaseUpdate(dt){
   }
 }
 function finishAct1(){
-  if(S.part===4&&S.epi){ S.epi=false; showEnd('win','ИСТОРИЯ ЗАВЕРШЕНА','Ты добежал к свету. Разноцветный забрал всех четверых домой — даже Оранжевого. Портал закрылся, волна 87.6 умолкла навсегда.<br><br>Ты прошёл «ПОСЛЕДНИЙ ЭФИР» ПОЛНОСТЬЮ. В меню открылось ✦ СЕКРЕТНОЕ МЕНЮ — там вся правда о них.<br><br><span style="color:#ffd24a;letter-spacing:3px">✦ СПАСИБО ЗА ИГРУ ✦</span>',{retry:true}); return; }
+  if(S.part===4&&S.epi){ S.epi=false; startRainbowCine(); return; }
+  if(false){ showEnd('win','ИСТОРИЯ ЗАВЕРШЕНА','Ты добежал к свету. Разноцветный забрал всех четверых домой — даже Оранжевого. Портал закрылся, волна 87.6 умолкла навсегда.<br><br>Ты прошёл «ПОСЛЕДНИЙ ЭФИР» ПОЛНОСТЬЮ. В меню открылось ✦ СЕКРЕТНОЕ МЕНЮ — там вся правда о них.<br><br><span style="color:#ffd24a;letter-spacing:3px">✦ СПАСИБО ЗА ИГРУ ✦</span>',{retry:true}); return; }
   if(S.part===4&&S.act===2){ Save.prog[4]=Math.max(Save.prog[4]||1,2); store.set('save',Save); addScore(2); Sound.breakDoor(); Sound.stinger(); showEnd('win','АКТ II ПРОЙДЕН','Ты вырываешься через КПП закрытого порта. К-88 останавливается у самых ворот — он не может покинуть свою территорию.<br>Но ты уже знаешь, куда он направится: к вышке. За братьями.',{next:true}); return; }
   if(S.part===4){ startPart4Finale(); return; }
   Save.prog[S.part]=Math.max(Save.prog[S.part]||1,S.part===3?3:2); store.set('save',Save);
@@ -4779,6 +4780,187 @@ function startPart4Finale(){
   if(document.pointerLockElement) document.exitPointerLock();
   playStory(5,()=>{ startEpilogue(); });
 }
+let rainbowCine=null; const rainFx=[]; let rainCast=null;
+function buildRainbow(){
+  const R={g:new THREE.Group()};
+  const mat=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x88aaff,emissiveIntensity:1.4,roughness:.3});
+  R.mat=mat;
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.5,1.6,6,14),mat); body.position.y=1.5; R.g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.38,14,14),mat); head.position.y=2.75; R.g.add(head);
+  const halo=new THREE.Mesh(new THREE.TorusGeometry(.55,.045,8,26),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false})); halo.position.y=3.25; halo.rotation.x=PI/2; R.g.add(halo); R.halo=halo;
+  R.light=new THREE.PointLight(0xffffff,18,20,2); R.light.position.set(0,2.2,0); R.g.add(R.light);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.4,2.3,34,18,1,true),new THREE.MeshBasicMaterial({color:0xbfd8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  beam.position.y=17; R.g.add(beam); R.beam=beam;
+  scene.add(R.g);
+  return R;
+}
+function rainRing(x,z,hue){
+  const m=new THREE.Mesh(new THREE.TorusGeometry(1,.14,8,36),new THREE.MeshBasicMaterial({color:new THREE.Color().setHSL((hue||0),.7,.7),transparent:true,opacity:.95,toneMapped:false}));
+  m.rotation.x=PI/2; m.position.set(x,.3,z); scene.add(m); rainFx.push({m,t0:S.elapsed});
+}
+function startRainbowCine(){
+  if(S.phase==='dead') return;
+  closeRadio(); releaseInteract();
+  ['hud','controls','pauseBtn','prompt','taskBox','crosshair'].forEach(i=>$(i).classList.add('hidden'));
+  $('hideOv').classList.add('hidden'); $('fearVignette').style.background='none';
+  $('hurt').style.opacity=0; $('scareText').style.display='none';
+  if(document.pointerLockElement) document.exitPointerLock();
+  Sound.setAmbience('street');
+  P.crouching=false; P.flashlight=false; flashlight.intensity=0;
+  if(W.group) W.group.visible=false;
+  rainCast=[
+    Object.assign(buildCreature(PAL_WHITE),{x:P.x+3.4,z:P.z+5,yaw:0,moving:false,state:'idle',reach:false,jaw:0}),
+    Object.assign(buildCreature(PAL_BLACK),{x:P.x-3.4,z:P.z+5,yaw:0,moving:false,state:'idle',reach:false,jaw:0})
+  ];
+  rainCast.forEach(E=>{ E.group.visible=false; E.group.position.set(E.x,0,E.z); });
+  const bmat=new THREE.MeshStandardMaterial({color:0x14231a,roughness:1});
+  rainBushes=[P.x+3.4,P.z+5,P.x-3.4,P.z+5].reduce((acc,_,i)=>{
+    if(i%2) return acc;
+    const bx=[P.x+3.4,P.x-3.4][i/2], bz=P.z+5;
+    const b=new THREE.Mesh(new THREE.SphereGeometry(1.05,8,7),bmat); b.position.set(bx,.55,bz); b.scale.y=.75; scene.add(b); acc.push(b); return acc;
+  },[]);
+  M.group.visible=true; M.reach=false; M.jaw=.3; M.moving=true; M.state='idle';
+  M.x=P.x-Math.sin(P.yaw)*3.8; M.z=P.z-Math.cos(P.yaw)*3.8;
+  M.group.position.set(M.x,0,M.z); M.group.rotation.y=Math.atan2(P.x-M.x,P.z-M.z);
+  rainbowCine=buildRainbow(); rainbowCine.g.position.set(P.x-Math.sin(P.yaw)*0-Math.sin(P.yaw)*4.5, 24, P.z-Math.cos(P.yaw)*4.5);
+  rainbowCine.g.visible=true;
+  S.phase='rain'; S.phaseTimer=0; S.o={};
+  Sound.monsterVoice('roar'); Sound.stinger();
+}
+let rainBushes=[];
+function rainUpdate(dt){
+  const t=(S.phaseTimer+=dt);
+  const R=rainbowCine; if(!R) return;
+  const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
+  const px=P.x, pz=P.z, rx=R.g.position.x, rz=R.g.position.z;
+  const hue=(t*.12)%1;
+  R.mat.color.setHSL(hue,.65,.6); R.mat.emissive.setHSL(hue,.8,.45);
+  R.light.color.setHSL(hue,.6,.68); R.halo.material.color.setHSL((hue+.5)%1,.7,.75);
+  R.beam.material.color.setHSL(hue,.5,.72);
+  R.halo.rotation.z+=dt*2;
+  for(let i=rainFx.length-1;i>=0;i--){ const f=rainFx[i], age=S.elapsed-f.t0;
+    f.m.scale.setScalar(1+age*7); f.m.material.opacity=Math.max(0,.95*(1-age/1.4));
+    if(age>1.4){ scene.remove(f.m); rainFx.splice(i,1); } }
+  if(t<4){
+    M.moving=true; M.reach=false; M.jaw=.4+.2*Math.sin(t*3);
+    M.x=lerp(M.x,px+fx*2.6,Math.min(1,dt*1.2)); M.z=lerp(M.z,pz+fz*2.6,Math.min(1,dt*1.2));
+    M.group.position.set(M.x,0,M.z); M.group.rotation.y=Math.atan2(px-M.x,pz-M.z);
+    animCreature(M,dt);
+    P.shake=.55; applyHandheld(dt,.028);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.38; Sound.heartbeat(1.5); }
+    if(t<dt*2) say('ОН ДОГОНЯЕТ! КУДА БЕЖАТЬ — НИЧЕГО КРУГОМ!',2.5);
+  } else if(t<5.4){
+    if(!S.o.bush){ S.o.bush=true; M.moving=false; M.reach=true; M.jaw=.7;
+      Sound.growl(1.5,1.3); P.shake=.7;
+      rainBushes.forEach(b=>{ b.userData.sh=1; });
+      say('Кусты зашевелились. С ДВУХ СТОРОН.',2.5); }
+    rainBushes.forEach(b=>{ if(b.userData.sh){ b.position.x+=Math.sin(t*40)*.05; b.rotation.z=Math.sin(t*33)*.12; } });
+    M.group.position.set(M.x+Math.sin(t*26)*.02,0,M.z+Math.cos(t*22)*.02);
+    M.group.rotation.y=Math.atan2(px-M.x,pz-M.z);
+    animCreature(M,dt);
+    P.shake=.6; applyHandheld(dt,.022);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.36; Sound.heartbeat(1.6); }
+  } else if(t<7.2){
+    if(!S.o.out2){ S.o.out2=true;
+      rainBushes.forEach(b=>{ b.visible=false; });
+      rainCast.forEach(E=>{ E.group.visible=true; E.reach=true; E.jaw=.6; E.moving=true; });
+      Sound.growl(1.2,1.1); setTimeout(()=>Sound.monsterVoice('roar'),350);
+      say('БЕЛЫЙ И ЧЁРНЫЙ! ОНИ ЗДЕСЬ ВСЕ ТРОЕ!',2.6); }
+    rainCast.forEach((E,i)=>{
+      const dir=i===0?1:-1;
+      const tx=px+fz*dir*1.9+fx*1.4, tz=pz-fx*dir*1.9+fz*1.4;
+      E.x=lerp(E.x,tx,Math.min(1,dt*2.2)); E.z=lerp(E.z,tz,Math.min(1,dt*2.2));
+      E.group.position.set(E.x,0,E.z); E.group.rotation.y=Math.atan2(px-E.x,pz-E.z);
+      animCreature(E,dt);
+    });
+    M.x=lerp(M.x,px+fx*2,Math.min(1,dt*2)); M.z=lerp(M.z,pz+fz*2,Math.min(1,dt*2));
+    M.group.position.set(M.x,0,M.z); M.group.rotation.y=Math.atan2(px-M.x,pz-M.z);
+    animCreature(M,dt);
+    P.shake=.7; applyHandheld(dt,.026);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.32; Sound.heartbeat(1.7); }
+  } else if(t<8.8){
+    if(!S.o.pounce){ S.o.pounce=true;
+      [M].concat(rainCast).forEach(E=>{ E.reach=true; E.jaw=1; });
+      Sound.scream(); Sound.monsterVoice('roar'); Sound.stinger(); P.shake=1;
+      try{ hemi.intensity=.07; }catch(_){ }
+      say('...',1); }
+    [M].concat(rainCast).forEach(E=>{
+      E.x=lerp(E.x,px+fx*1,Math.min(1,dt*1.6)); E.z=lerp(E.z,pz+fz*1,Math.min(1,dt*1.6));
+      E.group.position.set(E.x,0,E.z); E.group.rotation.y=Math.atan2(px-E.x,pz-E.z);
+      animCreature(E,dt);
+    });
+    $('hurt').style.opacity=.35+.3*Math.sin(t*24);
+    applyHandheld(dt,.035);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.28; Sound.heartbeat(1.9); }
+  } else if(t<12.6){
+    if(!S.o.flash){ S.o.flash=true;
+      const sf=$('staticFlash'); sf.style.background='#fff'; sf.style.opacity='.7'; setTimeout(()=>sf.style.opacity=0,200);
+      try{ hemi.intensity=.5; }catch(_){ }
+      [M].concat(rainCast).forEach(E=>{ E.reach=false; E.jaw=.15; E.moving=true; });
+      [523,659,784,1046].forEach((f,i)=>setTimeout(()=>Sound.tone(f,.5,.22),i*160));
+      Sound.powerUp();
+      say('Небо вскрылось. ОН ПРИШЁЛ.',3); }
+    const land=clamp((t-8.8)/3.4,0,1), e=1-Math.pow(1-land,2);
+    R.g.position.set(px+fx*4.5, 24*(1-e), pz+fz*4.5);
+    R.beam.material.opacity=.05+.22*e;
+    R.light.intensity=10+16*e;
+    [M].concat(rainCast).forEach(E=>{
+      const dx=rx-E.x, dz=rz-E.z, dd=Math.hypot(dx,dz)||1;
+      const want=dd<6?dd+dt*4:dd;
+      E.x=lerp(E.x,rx-dx/dd*Math.min(want,6.5),Math.min(1,dt*2.5)); E.z=lerp(E.z,rz-dz/dd*Math.min(want,6.5),Math.min(1,dt*2.5));
+      E.group.position.set(E.x,0,E.z); E.group.rotation.y=Math.atan2(px-E.x,pz-E.z);
+      animCreature(E,dt);
+    });
+    applyHandheld(dt,.018);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.5; Sound.heartbeat(1.2); }
+    if(t>12.2&&!S.o.landed){ S.o.landed=true; P.shake=.9; Sound.noise(.4,.4,300); rainRing(rx,rz,hue); }
+  } else if(t<16.8){
+    if(!S.o.fight){ S.o.fight=true; R.g.position.y=0; R.beam.material.opacity=.24; say('ФАЙТ: РАЗНОЦВЕТНЫЙ ПРОТИВ ВСЕХ ТРЁХ.',2.5); }
+    R.g.position.y=Math.abs(Math.sin(t*3))*.4;
+    const waves=[[12.8,523],[13.7,659],[14.6,784],[15.4,988]];
+    waves.forEach(w=>{ if(t>w[0]&&!S.o['w'+w[0]]){ S.o['w'+w[0]]=1; rainRing(rx,rz,(t*.12)%1); Sound.tone(w[1],.3,.25); Sound.noise(.3,.2,500); P.shake=.8; } });
+    [M].concat(rainCast).forEach(E=>{
+      if(t<15.6){
+        const dx=rx-E.x, dz=rz-E.z, dd=Math.hypot(dx,dz)||1;
+        if(dd>2.6){ E.moving=true; E.reach=true; E.jaw=.9;
+          E.x+=dx/dd*dt*4.2; E.z+=dz/dd*dt*4.2;
+        } else { E.reach=false; E.jaw=.1; E.moving=false;
+          E.x=lerp(E.x,rx-dx/dd*7,Math.min(1,dt*5)); E.z=lerp(E.z,rz-dz/dd*7,Math.min(1,dt*5));
+          E.group.rotation.z=Math.sin(S.elapsed*13)*.3; }
+      } else {
+        E.moving=false; E.reach=false;
+        const sc=Math.max(.02,1-(t-15.6)*1.8);
+        E.group.scale.set(1,sc,1); E.group.position.y=-(1-sc)*1.1;
+        if(t>16.3) E.group.visible=false;
+      }
+      E.group.position.x=E.x; E.group.position.z=E.z;
+      E.group.rotation.y=Math.atan2(rx-E.x,rz-E.z);
+      animCreature(E,dt);
+    });
+    R.light.intensity=16+Math.sin(t*9)*6;
+    applyHandheld(dt,.02);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.5; Sound.heartbeat(1.1); }
+  } else if(t<19.6){
+    if(!S.o.bye){ S.o.bye=true;
+      rainCast.forEach(E=>{ E.group.visible=false; });
+      M.group.visible=false;
+      [392,523,659].forEach((f,i)=>setTimeout(()=>Sound.tone(f,.8,.14),i*300));
+      say('Тишина. Впервые за девять лет — настоящая тишина.',4); }
+    const up=clamp((t-16.8)/2.6,0,1);
+    R.g.position.y=up*26; R.beam.material.opacity=.24*(1-up); R.light.intensity=16*(1-up)+2;
+    applyHandheld(dt,.008);
+  } else {
+    if(!S.o.ended){
+      S.o.ended=true;
+      const sf=$('staticFlash'); sf.style.background='#fff'; sf.style.opacity='.9';
+      setTimeout(()=>sf.style.opacity=0,300);
+      try{ hemi.intensity=.34; }catch(_){ }
+      try{ scene.remove(R.g); rainCast.forEach(E=>scene.remove(E.group)); rainBushes.forEach(b=>scene.remove(b)); rainFx.forEach(f=>scene.remove(f.m)); }catch(_){ }
+      rainbowCine=null; rainCast=null; rainBushes=[];
+      showEnd('win','ИСТОРИЯ ЗАВЕРШЕНА','Разноцветный вышел из облаков — и трое пали перед ним, как перед рассветом.<br>Он забрал всех четверых домой. Даже Оранжевого. Даже Чёрного и Белого.<br>Портал закрылся, волна 87.6 умолкла навсегда.<br><br>Ты прошёл «ПОСЛЕДНИЙ ЭФИР» ПОЛНОСТЬЮ. В меню открылось ✦ СЕКРЕТНОЕ МЕНЮ — там вся правда о них.<br><br><span style="color:#ffd24a;letter-spacing:3px">✦ СПАСИБО ЗА ИГРУ ✦</span>',{retry:true});
+    }
+  }
+}
 function startPrologue(){
   Sound.init(); Sound.resume();
   S.part=5; S.act=1; S.sel=1; S.partSel=5;
@@ -5385,7 +5567,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.47'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.48'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
@@ -5786,6 +5968,7 @@ function update(dt){
   else if(ph==='a2out'){ updatePlayer(dt); a2mUpdate(dt); }
   else if(ph==='cams'){ a2mUpdate(dt); }
   else if(ph==='outro'){ outroUpdate(dt); }
+  else if(ph==='rain'){ rainUpdate(dt); }
   else if(ph==='dead'){ deadUpdate(dt); }
   else if(ph==='story'){ updateStory(dt); }
   if(WALKSET.has(S.phase)||S.phase==='chase'){
