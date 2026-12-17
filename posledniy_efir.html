@@ -295,7 +295,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.43</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.44</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -4286,9 +4286,11 @@ function setupAct3(){
 }
 function setupLab(){
   const O=S.o={gens:0,done:false};
-  a4.gens.forEach((gn,i)=>{ gn.on=false; gn.lamp.material.color.setHex(0xff2020); gn.ring.material.color.setHex(0x224455);
+  a4.gens.forEach((gn,i)=>{ gn.on=false; gn.lamp.material.color.setHex(0xff2020); gn.ring.material.color.setHex(0x224455); if(gn.glow) gn.glow.visible=false; gn.lamp.scale.setScalar(1);
     INT.push({g:'act4',x:gn.ix,z:gn.z,r:1.8,hold:3.5,label:'ЗАПУСТИТЬ РЕАКТОР '+(i+1),enabled:()=>!gn.on,
       use(){ gn.on=true; O.gens++; gn.lamp.material.color.setHex(0x40ff80); gn.ring.material.color.setHex(0x6fd8ff); Sound.powerUp(); P.shake=.25; elog('он запустил реактор');
+        if(!gn.glow){ gn.glow=new THREE.PointLight(0x40ff80,6,7,2); gn.glow.position.set(gn.x,1.6,gn.z); GR.act4.add(gn.glow); } else gn.glow.visible=true;
+
         say('РЕАКТОР '+O.gens+' / 3 ЗАПУЩЕН',2.5);
         if(M.state!=='chase'){ M.state='investigate'; M.tx=gn.ix; M.tz=gn.z; M.stateT=0; M.alert=0; }
         if(O.gens>=3){
@@ -4351,6 +4353,15 @@ function levelUpdate(dt){
   if(S.oneNight&&S.phase==='play'){
     S.nightT-=dt; setTask((S.daily?'📅 ВЫЗОВ ДНЯ · ':'🌙 ОДНА НОЧЬ · ДЕРЖИСЬ ')+Math.floor(Math.max(0,S.nightT)/60)+':'+('0'+Math.floor(Math.max(0,S.nightT)%60)).slice(-2));
     if(S.nightT<=0){ S.oneNight=false; showEnd('win','ТЫ ПЕРЕЖИЛ НОЧЬ','6:00. Сирена вдалеке. Обе твари растворились в темноте — пока что.',{noStats:true}); return; }
+  }
+  if(curG==='act4'&&a4.gens) a4.gens.forEach((gn,i)=>{ if(gn.on){
+    gn.ring.rotation.x+=dt*2.4; gn.ring.rotation.y+=dt*1.6;
+    if(gn.glow) gn.glow.intensity=5+Math.sin(S.elapsed*5+i*2.1)*1.6;
+    gn.lamp.scale.setScalar(1+Math.sin(S.elapsed*6+i)*.25);
+  } });
+  if(prints.length&&S.elapsed-(S._prtFade||0)>.5){ S._prtFade=S.elapsed;
+    prints.forEach(pr=>{ if(pr&&pr.m.visible){ const age=S.elapsed-pr.born;
+      if(age>25){ pr.m.material.opacity=Math.max(0,.55*(1-(age-25)/8)); if(age>33){ pr.m.visible=false; } } } });
   }
   S.evt=(S.evt==null?rand(50,90):S.evt-dt);
   if(S.evt<=0){ S.evt=rand(60,110);
@@ -5292,7 +5303,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.43'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.44'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
 }
 function toMenu(){
