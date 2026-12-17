@@ -291,7 +291,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.37</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.38</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -5089,7 +5089,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.37'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.38'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
 }
 function toMenu(){
@@ -5538,7 +5538,7 @@ function loop(){
     errStreak++;
     try{ if(errStreak===1) say('СБОЙ КАДРА — ИГРА ПРОДОЛЖАЕТСЯ',2); }catch(_){}
     try{ renderer.render(scene,camera); }catch(_){}
-    if(errStreak>45){ errStreak=0; try{ toMenu(); say('ИГРА ВОССТАНОВЛЕНА ПОСЛЕ СБОЯ. Зайди в акт заново — прогресс сохранён.',4); }catch(_){} }
+    if(errStreak>300){ errStreak=0; try{ toMenu(); say('ИГРА ВОССТАНОВЛЕНА ПОСЛЕ СБОЯ. Зайди в акт заново — прогресс сохранён.',4); }catch(_){} }
   }
 }
 let errStreak=0;
