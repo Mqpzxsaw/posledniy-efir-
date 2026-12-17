@@ -295,7 +295,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.42</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.43</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -2054,7 +2054,8 @@ function buildLab(){
   const A='act4';
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,34),tmat('tile',6,17,.55)); fl.rotation.x=-PI/2; fl.position.set(200,0,18); fl.receiveShadow=true; g.add(fl);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(12,34),smat(0x10161c,1)); ce.rotation.x=PI/2; ce.position.set(200,3.4,18); g.add(ce);
-  wallBox(g,A,195,18,.2,34,3.4,'metal'); wallBox(g,A,205,18,.2,34,3.4,'metal');
+  wallBox(g,A,195,8.75,.2,15.5,3.4,'metal'); wallBox(g,A,195,27.25,.2,15.5,3.4,'metal');
+  wallBox(g,A,205,8.75,.2,15.5,3.4,'metal'); wallBox(g,A,205,27.25,.2,15.5,3.4,'metal');
   wallBox(g,A,195.85,1.9,5.1,.2,3.4,'metal'); wallBox(g,A,204.15,1.9,5.1,.2,3.4,'metal');
   wallBox(g,A,195.85,34.1,5.1,.2,3.4,'metal'); wallBox(g,A,204.15,34.1,5.1,.2,3.4,'metal');
   wallBox(g,A,196.5,12,3,.2,3.4,'metal'); wallBox(g,A,203.5,12,3,.2,3.4,'metal');
@@ -2127,6 +2128,29 @@ function buildLab(){
   const ln2=new THREE.PointLight(0x9fc8e0,10,11,2); ln2.position.set(200,2.8,-5); g.add(ln2);
   const nb3=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm2); nb3.position.set(197.6,.18,37.5); nb3.rotation.z=PI/2; g.add(nb3); a4.batt.push({x:197.6,z:37.5,m:nb3});
   mkCloset(g,A,205.3,-8.5,-PI/2,1.1,.9,2.2,cm2,'АРХИВНЫЙ ШКАФ');
+  [[189,'ЗАПАДНОЕ КРЫЛО',PI/2,194.85],[211,'ВОСТОЧНОЕ КРЫЛО',-PI/2,205.15]].forEach(W2=>{
+    const wx=W2[0], sx=wx===189?1:-1;
+    const flW=new THREE.Mesh(new THREE.PlaneGeometry(12,24),tmat('tile',6,12,.55)); flW.rotation.x=-PI/2; flW.position.set(wx,0,18); flW.receiveShadow=true; g.add(flW);
+    const ceW=new THREE.Mesh(new THREE.PlaneGeometry(12,24),smat(0x10161c,1)); ceW.rotation.x=PI/2; ceW.position.set(wx,3.4,18); g.add(ceW);
+    wallBox(g,A,wx-6*sx,18,.2,24,3.4,'metal');
+    wallBox(g,A,wx,6,12,.2,3.4,'metal'); wallBox(g,A,wx,30,12,.2,3.4,'metal');
+    [12,24].forEach(z=>{ const lW=new THREE.PointLight(0x6fb8e8,15,14,2); lW.position.set(wx,3.1,z); g.add(lW); lampFixture(g,wx,3.32,z,3,PI/2,0xd8f2ff,.3); });
+    [[wx-3*sx,10],[wx-3*sx,26]].forEach(q=>{
+      const podW=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,2.6,14),glass); podW.position.set(q[0],1.3,q[1]); g.add(podW);
+      const capW=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.16,14),smat(0x2a323c,.6,.5)); capW.position.set(q[0],2.68,q[1]); g.add(capW);
+      const glowW=new THREE.PointLight(0x6fd8ff,3,4,2); glowW.position.set(q[0],1.6,q[1]); g.add(glowW);
+      addCol(A,q[0],q[1],1.5,1.5,true);
+    });
+    [[wx+3.2*sx,14],[wx+3.2*sx,22]].forEach(q=>{
+      const shW=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.3,.8),arcM); shW.position.set(q[0],1.15,q[1]); shW.castShadow=true; g.add(shW);
+      for(let i=0;i<4;i++){ const bxW=new THREE.Mesh(new THREE.BoxGeometry(.5,.34,.5),boxM); bxW.position.set(q[0]+((i%2)?0.42*sx:-0.42*sx),.5+Math.floor(i/2)*.75,q[1]+rand(-.12,.12)); g.add(bxW); }
+      addCol(A,q[0],q[1],2,.95,true);
+    });
+    const tbW=new THREE.Mesh(new THREE.BoxGeometry(2.6,.8,1.2),cm2); tbW.position.set(wx,.4,18); tbW.castShadow=true; g.add(tbW);
+    addCol(A,wx,18,2.8,1.4,false);
+    const btW=new THREE.Mesh(new THREE.BoxGeometry(.12,.3,.12),fm2); btW.position.set(wx-1.5*sx,.18,18.8); btW.rotation.z=PI/2; g.add(btW); a4.batt.push({x:wx-1.5*sx,z:18.8,m:btW});
+    const sgW=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.45),new THREE.MeshBasicMaterial({map:labSign(W2[1]),toneMapped:false})); sgW.position.set(W2[3],2.6,18); sgW.rotation.y=W2[2]; g.add(sgW);
+  });
 }
 
 /* ===================== ЧАСТЬ 2 АКТ I: ЗАКРЫТЫЙ ТЦ «ВОЛНА» ===================== */
@@ -3790,8 +3814,8 @@ const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},cloc
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:20},{x:186,z:32},{x:195.5,z:44},{x:200,z:49},{x:200,z:63.2},{x:206,z:52},{x:206,z:30},{x:200,z:16},{x:206,z:40},{x:206,z:56},{x:200,z:66},{x:200,z:52.6},{x:194,z:44},{x:186,z:32},{x:194,z:20},{x:200,z:10}],
       patrolSpd:2.5,chaseSpd:5.3,hear:1.55,sight:1.3};
 const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:200.5,z:31},
-      patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2},{x:200,z:38},{x:200,z:42.5},{x:197.6,z:40.05},{x:195.7,z:40.2},{x:202.4,z:40.05},{x:204.3,z:40.2},{x:200,z:-3},{x:196.5,z:-6},{x:203.5,z:-6}],
-      patrolSpd:1.9,chaseSpd:4.4,hear:1.25,sight:1.12};
+      patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:204,z:18},{x:211,z:18},{x:211,z:9},{x:211,z:15},{x:211,z:27},{x:211,z:18},{x:204,z:18},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2},{x:196,z:18},{x:189,z:18},{x:189,z:9},{x:189,z:15},{x:189,z:27},{x:189,z:18},{x:196,z:18},{x:200,z:38},{x:200,z:42.5},{x:197.6,z:40.05},{x:195.7,z:40.2},{x:202.4,z:40.05},{x:204.3,z:40.2},{x:200,z:-3},{x:196.5,z:-6},{x:203.5,z:-6}],
+      patrolSpd:1.9,chaseSpd:4.4,hear:.85,sight:1.12};
 const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:48,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:8},{x:195.5,z:20},{x:186,z:20},{x:195.5,z:20},{x:195.5,z:32},{x:186,z:32},{x:195.5,z:32},{x:195.5,z:44},{x:186,z:44},{x:195.5,z:44},{x:195.5,z:52},{x:200,z:56},{x:204.5,z:52},{x:204.5,z:44},{x:214,z:44},{x:204.5,z:44},{x:204.5,z:32},{x:214,z:32},{x:204.5,z:32},{x:204.5,z:20},{x:214,z:20},{x:204.5,z:20},{x:204.5,z:8},{x:214,z:8},{x:204.5,z:8},{x:204.5,z:4},{x:200,z:4}],
       patrolSpd:1.6,chaseSpd:4.2,hear:1.2,sight:1.1};
@@ -4902,7 +4926,7 @@ function stealthMonster(dt){
   let vis=false;
   if(!P.hidden){
     const range=(P.flashlight?17:8.5)*(P.crouching?.7:1)*L.sight*D().sight*(grace?.6:1);
-    if(d<range&&(dot>.18||d<2.2)&&hasLOS(M.x,M.z,P.x,P.z)&&(curG!=='act5'||Math.abs((M.gy||0)-(P.gy||0))<3)) vis=true;
+    if(d<range&&(dot>.18||d<1.3)&&hasLOS(M.x,M.z,P.x,P.z)&&(curG!=='act5'||Math.abs((M.gy||0)-(P.gy||0))<3)) vis=true;
   }
   M.canSee=vis;
   const hearR=P.noise*L.hear*1.2*(grace?.5:1);
@@ -4960,7 +4984,7 @@ function stealthMonster(dt){
       if(M.stateT<=0) M.state=M.nextState||'patrol';
       break;
     case 'investigate':
-      if(navMove(M.tx,M.tz,L.patrolSpd*1.7*DS,dt)){ M.state='look'; M.stateT=3.5; M.nextState='patrol'; }
+      if(navMove(M.tx,M.tz,L.patrolSpd*1.7*DS,dt)){ M.state='look'; M.stateT=2.2; M.nextState='patrol'; }
       break;
     case 'chase':{
       if(vis){ M.lx=P.x+pvx*(SM?26:14); M.lz=P.z+pvz*(SM?26:14); M.lostT=0; } else M.lostT+=dt;
@@ -5268,7 +5292,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.42'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.43'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
 }
 function toMenu(){
