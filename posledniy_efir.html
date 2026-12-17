@@ -291,7 +291,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.40</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.41</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -504,6 +504,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <b style="color:#7de87d">РАЗНОЦВЕТНЫЙ</b> — тот, кто сделал их всех. Не монстр: он как бог, только не кровожадный. Спустился из облаков, посмотрел — и всё закончилось. Забрал всех четверых домой.<br><br>
       <span style="color:#5a6472">Ты прошёл всё. Волна 87.6 больше не выйдет в эфир... но если долго слушать тишину, в ней слышно гудение портала.</span>
     </p>
+    <p id="secretNotes" style="font-size:13px;line-height:1.7;color:#b0b6c2;border-top:1px solid #2a2f3a;padding-top:12px"></p>
      <div style="text-align:right;margin-top:16px"><button id="closeSecretBtn" class="main" style="padding:10px 24px">ЗАКРЫТЬ</button></div>
   </div>
 </div>
@@ -2837,7 +2838,7 @@ function resetCommon(){
   Input.running=false; Input.breath=false; $('sprintBtn').classList.remove('active'); $('crouchBtn').classList.remove('active'); $('flashBtn').classList.remove('active');
   [M,W].forEach(E=>Object.assign(E,{state:'idle',alert:0,canSee:false,sawHide:false,wp:0,queue:null,wave:0,jaw:0,reach:false,moving:false,steer:1,stuckT:0,listen:0,grace:0}));
   M.group.visible=false; W.group.visible=false; if(H) H.group.visible=false; if(mLamp) mLamp.visible=false; releaseInteract();
-  S.fear=0; S.paused=false; S.radio=false; S.deadT=0; S.creakT=12; S.port=false; S.throwCd=0; S.mplay=false; S.mAtkCd=0; try{ applyQuality(); }catch(_){ }
+  S.fear=0; S.paused=false; S.radio=false; S.deadT=0; S.creakT=12; S.port=false; S.throwCd=0; S.mplay=false; S.mAtkCd=0; S.epi=false; try{ applyQuality(); }catch(_){ }
   ['mall_amb','creepy_amb','drone','rain','music_box','trailer2','horror_music','step_monster','breathing','projector','cry','radio_static','heartbeat','step_tile','step_wood','step_snow','christmas','knock','whisper','growl','jumpscare2','ding','siren'].forEach(k=>SFX.stop(k)); S._xm=0;
   $('radioModal').classList.add('hidden'); Sound.radioStop();
   $('camsUI').classList.add('hidden'); $('officeUI').classList.add('hidden');
@@ -3138,6 +3139,7 @@ function chaseUpdate(dt){
   }
 }
 function finishAct1(){
+  if(S.part===4&&S.epi){ S.epi=false; showEnd('win','ИСТОРИЯ ЗАВЕРШЕНА','Ты добежал к свету. Разноцветный забрал всех четверых домой — даже Оранжевого. Портал закрылся, волна 87.6 умолкла навсегда.<br><br>Ты прошёл «ПОСЛЕДНИЙ ЭФИР» ПОЛНОСТЬЮ. В меню открылось ✦ СЕКРЕТНОЕ МЕНЮ — там вся правда о них.<br><br><span style="color:#ffd24a;letter-spacing:3px">✦ СПАСИБО ЗА ИГРУ ✦</span>',{retry:true}); return; }
   if(S.part===4&&S.act===2){ Save.prog[4]=Math.max(Save.prog[4]||1,2); store.set('save',Save); addScore(2); Sound.breakDoor(); Sound.stinger(); showEnd('win','АКТ II ПРОЙДЕН','Ты вырываешься через КПП закрытого порта. К-88 останавливается у самых ворот — он не может покинуть свою территорию.<br>Но ты уже знаешь, куда он направится: к вышке. За братьями.',{next:true}); return; }
   if(S.part===4){ startPart4Finale(); return; }
   Save.prog[S.part]=Math.max(Save.prog[S.part]||1,S.part===3?3:2); store.set('save',Save);
@@ -4164,7 +4166,7 @@ function startMall(){
     if(bb.saved) return;
     bb.saved=true; S.o.saved++; bb.m.visible=false;
     Sound.cry(.4); Sound.powerUp();
-    if(S.o.saved>=2){ setTask('ОБА СПАСЕНЫ!'); setTimeout(()=>finishMall(),800); }
+    if(S.o.saved>=2){ setTask('ОБА СПАСЕНЫ! УХОДИ!'); S.o.dark=true; a5.lights.forEach((l,i)=>{ if(i%2) l.intensity=(l.userData.bi||15)*.38; }); Sound.stinger(); Sound.growl(1.2,1); P.shake=.3; say('ОБА СПАСЕНЫ. НО СВЕТ НАЧИНАЕТ УМИРАТЬ — БЕГИ К ВЫХОДУ!',3.5); setTimeout(()=>finishMall(),1500); }
     else setTask('СПАСИ МАЛЬЧИКОВ: 1/2 · ВТОРОЙ ПЛАЧЕТ ВЫШЕ');
     say(S.o.saved>=2?'Ты вывел обоих братьев из ТЦ. Они больше не плачут.':'Мальчик утирает слёзы и бежит к выходу. ОСТАЛСЯ ЕЩЁ ОДИН — СЛУШАЙ ПЛАЧ!',3.2);
   }}));
@@ -4256,6 +4258,25 @@ function updateRadio(dt){
   $('freqText').textContent=f.toFixed(2); $('sigFill').style.width=(q*100)+'%'; Sound.radioSet(q); SFX.loop('radio_static',.15+q*.25);
   P.noise=Math.max(P.noise,5.5*(1-q)+1.5);
   if(diff<.07){ S.radioOk+=dt; if(S.radioOk>1.4){ if(S.part===2&&S.act===2) finishLab2(); else startStoryFinale(); } } else S.radioOk=0;
+}
+let silMesh=null;
+function ambientScare(dt){
+  if(curG!=='act4'&&curG!=='act3'&&curG!=='act5') return;
+  if(silMesh&&S.scT2>0){ S.scT2-=dt; if(S.scT2<=0) silMesh.visible=false; }
+  S.scT=(S.scT==null?rand(45,90):S.scT-dt);
+  if(S.scT>0) return;
+  S.scT=rand(70,140);
+  const r=Math.random();
+  if(r<.38){ Sound.creak(); }
+  else if(r<.62){ SFX.play('whisper',.35); }
+  else if(r<.82){ Sound.tone(52,.9,.5,'sine',18); P.shake=.12; }
+  else {
+    if(!silMesh){ silMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.1),new THREE.MeshBasicMaterial({color:0x04060a,transparent:true,opacity:.92})); scene.add(silMesh); }
+    const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
+    silMesh.position.set(P.x+fx*6.5+rand(-2,2),1.05,P.z+fz*6.5+rand(-2,2));
+    silMesh.lookAt(camera.position.x,1.05,camera.position.z);
+    silMesh.visible=true; S.scT2=.55; SFX.play('whisper',.22);
+  }
 }
 function levelUpdate(dt){
   S.thT=(S.thT==null?rand(14,30):S.thT-dt);
@@ -4363,6 +4384,18 @@ function stFloor(c,w,h,k){ const u=h/100; c.fillStyle='#0a0e16'; c.fillRect(0,62
 function stSnow(c,w,h,k){ const u=h/100; c.fillStyle='rgba(215,225,240,.65)'; for(let i=0;i<70;i++){ const x=(i*97.31)%w, y=((i*61.7)+k*160)%(100*u); c.fillRect(x,y,2,2); } }
 function stCity(c,w,h,k){ const u=h/100; c.fillStyle='#070a12'; for(let i=0;i<9;i++){ const bw=w/9, x=i*bw, bh=(28+((i*53)%23))*u; c.fillRect(x,62*u-bh,bw*.92,bh+40*u); c.fillStyle='rgba(255,220,140,.14)'; for(let j=0;j<6;j++) for(let m=0;m<3;m++){ if((i*7+j*3+m)%4===0) c.fillRect(x+4*u+m*7*u,62*u-bh+5*u+j*8*u,3*u,4*u); } c.fillStyle='#070a12'; } }
 const STORIES={
+6:[
+ {d:6,t:'Четыре записки. Четыре коротких жизни, спрятанные в чужих домах.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#07090f','#020308'); stFloor(c,w,h,k);
+   stBot(c,w*.2,64*u,7*u,'#0a080f',ST_RED,k*7,true);
+   stBot(c,w*.4,64*u,7*u,'#0a080f',ST_BLU,k*9,true);
+   stBot(c,w*.6,64*u,7*u,'#140a06','#ff7a1e',k*8,true);
+   stBot(c,w*.8,64*u,7*u,'#0a080f','#8a5adf',k*6,true); }},
+ {d:8,t:'К-87. К-88. Тот, кто ждал у окна. И тот, кто их всех сделал. Они не чудовища — они дети, которых забыли выключить.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0b0d14','#020308');
+   stGlow(c,w*.5,55*u,40*u,'rgba(120,220,255,'+(.06+.04*Math.sin(k*6)).toFixed(3)+')');
+   stFloor(c,w,h,k);
+   stBot(c,w*.5,64*u,(9+Math.sin(k*3)*1.5)*u,'#0a080f','#7de87d',k*4,false);
+   stGlow(c,w*.5,30*u,30*u,'rgba(125,232,125,'+(.08+.05*Math.sin(k*5)).toFixed(3)+')'); }}
+],
 1:[
  {d:5,t:'Центр по работам. Подземный уровень −7. Здесь строили машины, которые не должны были чувствовать.',draw(c,w,h,k){ const u=h/100; stBg(c,w,h,'#0a0e1a','#02030a'); stFloor(c,w,h,k);
    stPod(c,w*.2,62*u,u,'#233648','rgba(40,90,140,.14)'); stPod(c,w*.5,62*u,u,'#233648','rgba(40,90,140,.14)');
@@ -4520,7 +4553,7 @@ function playStory(part,onEnd){
   ['hud','controls','pauseBtn','prompt','taskBox','crosshair','officeUI'].forEach(i=>$(i).classList.add('hidden'));
   if(document.pointerLockElement) document.exitPointerLock();
   const cv=$('storyCv'); cv.width=innerWidth; cv.height=innerHeight;
-  $('storyTitle').textContent={1:'ЧЁРНЫЙ БРАТ',2:'БЕЛЫЙ БРАТ',3:'ДВОЕ',4:'ОРАНЖЕВЫЙ',5:'РАЗНОЦВЕТНЫЙ'}[part]||'';
+  $('storyTitle').textContent={1:'ЧЁРНЫЙ БРАТ',2:'БЕЛЫЙ БРАТ',3:'ДВОЕ',4:'ОРАНЖЕВЫЙ',5:'РАЗНОЦВЕТНЫЙ',6:'ЗАПИСКИ'}[part]||'';
   $('storyOv').classList.remove('hidden');
   Sound.setAmbience('off'); Sound.tone(140,1.8,.08,'sine',50);
   $('storyText').textContent=STORIES[part][0].t;
@@ -4600,9 +4633,15 @@ function startPart4Finale(){
   $('hideOv').classList.add('hidden'); $('fearVignette').style.background='none';
   $('hurt').style.opacity=0; $('scareText').style.display='none';
   if(document.pointerLockElement) document.exitPointerLock();
-  playStory(5,()=>{
-    showEnd('win','ИСТОРИЯ ЗАВЕРШЕНА','Разноцветный забрал всех четверых домой — даже Оранжевого. Портал закрылся, волна 87.6 умолкла навсегда.<br><br>Ты прошёл «ПОСЛЕДНИЙ ЭФИР» ПОЛНОСТЬЮ. В меню открылось ✦ СЕКРЕТНОЕ МЕНЮ — там вся правда о них.<br><br><span style="color:#ffd24a;letter-spacing:3px">✦ СПАСИБО ЗА ИГРУ ✦</span>',{retry:true});
-  });
+  playStory(5,()=>{ startEpilogue(); });
+}
+function startEpilogue(){
+  if(S.phase==='dead') return;
+  resetCommon(); applyPartCreatures(4,true);
+  S.epi=true; curG='chase';
+  startChase(false);
+  setTask('ЭПИЛОГ · БЕГИ К СВЕТУ, НЕ ОГЛЯДЫВАЯСЬ');
+  say('ЭПИЛОГ. Ты — самый младший из четверых. Оранжевый нашёл тебя последним. БЕГИ!',4.5);
 }
 function startOutro(){
   if(S.phase==='dead') return;
@@ -4806,7 +4845,9 @@ function stealthMonster(dt){
     case 'patrol':{
       const wp=L.patrol[M.wp%L.patrol.length];
       if(M.alert>.3){ M.moving=false; break; }
-      if(navMove(wp.x,wp.z,L.patrolSpd*DS,dt)){ M.state='look'; M.stateT=rand(1.2,2.6); M.nextState='patrol'; M.wp=(M.wp+1)%L.patrol.length; }
+      if(navMove(wp.x,wp.z,L.patrolSpd*DS,dt)){ M.state='look'; M.stateT=rand(1.2,2.6); M.nextState='patrol'; M.wp=(M.wp+1)%L.patrol.length;
+        if(SM&&S.part===4&&S.act===1&&a4.gens&&S.o&&S.o.gens<3&&Math.random()<.5){ const gn=a4.gens.find(g=>!g.on);
+          if(gn){ let b=0,bd=1e9; L.patrol.forEach((pp2,i)=>{ const dd=Math.hypot(pp2.x-gn.ix,pp2.z-gn.z); if(dd<bd){ bd=dd; b=i; } }); M.wp=b; } } }
       break; }
     case 'look':
       M.moving=false; M.stateT-=dt; M.yaw+=Math.sin(S.elapsed*1.6)*dt*1.2; M.group.rotation.y=M.yaw;
@@ -4820,7 +4861,7 @@ function stealthMonster(dt){
       if(SM&&!vis&&!P.hidden){ M.predT=(M.predT||0)-dt; if(M.predT<=0){ M.predT=4; M.lx=P.x+pvx*20; M.lz=P.z+pvz*20; if(d<14) say('ОН ПРЕДСКАЗАЛ, КУДА ТЫ ИДЁШЬ!',1.5); } }
       let tx=M.lx,tz=M.lz;
       if(P.hidden&&M.sawHide){ const e=P.hideSpot.enter; tx=e.x; tz=e.z; if(Math.hypot(M.x-e.x,M.z-e.z)<1.4){ die('Он видел, куда ты спрятался.'); return; } }
-      const arrived=navMove(tx,tz,L.chaseSpd*DS*((S.o&&S.o.bk>0)?1.08:1),dt);
+      const arrived=navMove(tx,tz,L.chaseSpd*DS*((S.o&&S.o.bk>0)?1.08:1)*((S.o&&S.o.dark)?1.12:1),dt);
       if(!P.hidden&&d<1.05&&(curG!=='act5'||Math.abs((M.gy||0)-(P.gy||0))<2.2)){ die('Тварь настигла тебя.'); return; }
       if((arrived&&!vis&&!(P.hidden&&M.sawHide))||M.lostT>(SM?9:5.5)||(d>26&&M.lostT>2.5)){ M.state='search'; M.stateT=9; M.alert=.5; M.tx=M.lx; M.tz=M.lz; M.pickT=0; }
       break; }
@@ -4942,6 +4983,9 @@ function updatePlayer(dt){
   const len=Math.hypot(f,s); if(len>1){ f/=len; s/=len; }
   const moving=!P.hidden&&len>.08;
   if(P.stamina<=0) P.tired=true; else if(P.stamina>25) P.tired=false;
+  if(P.stamina<30&&!P.hidden&&!S.mplay){ P.noise=Math.max(P.noise,4.2); S.fear=Math.max(S.fear,.3);
+    if(!S.breathTold){ S.breathTold=true; say('Ты дышишь слишком громко... он может услышать.',2.5); } }
+  else if(P.stamina>40) S.breathTold=false;
   const wantRun=(Input.running||k.ShiftLeft||k.ShiftRight);
   const running=wantRun&&moving&&!P.crouching&&!P.tired;
   if(running) P.stamina=Math.max(0,P.stamina-dt*22); else P.stamina=Math.min(100,P.stamina+dt*(moving?9:15));
@@ -5059,6 +5103,11 @@ function deadUpdate(dt){
   }
 }
 function showEnd(kind,title,text,o={}){
+  if(kind==='win'&&!o.noStats&&(S.actTime||0)>1){
+    const t=Math.round(S.actTime), mm=(t/60|0), ss=('0'+(t%60)).slice(-2), d=S.actDeaths||0;
+    const rank=d===0&&t<300?'S':(d<=1&&t<480?'A':(d<=3?'B':'C'));
+    text+='<div style="margin-top:14px;color:#8fa3b8;font-size:14px;letter-spacing:1px">ВРЕМЯ '+mm+':'+ss+' · СМЕРТИ: '+d+' · РАНГ: <b style="color:'+(rank==='S'?'#ffd24a':rank==='A'?'#4dff9a':'#e8e8e8')+';font-size:17px">'+rank+'</b></div>';
+  }
   if(kind==='win'&&S.act===3) SFX.play('siren',.35);
   if(kind==='win') S.phase='end';
   if(kind==='win') achWinCheck();
@@ -5091,7 +5140,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.40'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.41'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
 }
 function toMenu(){
@@ -5370,7 +5419,13 @@ function setupUI(){
   $('closeSettingsBtn').onclick=()=>$('settingsModal').classList.add('hidden');
   $('creditsBtn').onclick=()=>$('creditsModal').classList.remove('hidden');
   $('closeCreditsBtn').onclick=()=>$('creditsModal').classList.add('hidden');
-  $('secretBtn').onclick=()=>$('secretModal').classList.remove('hidden');
+  $('secretBtn').onclick=()=>{
+    const tot=NY_NOTES.lab.length+NY_NOTES.mall.length+NY_NOTES.tower.length, got=Save.notes||0;
+    const el=$('secretNotes');
+    if(el) el.innerHTML='📝 ЗАПИСКИ: '+got+' / '+tot+(got>=tot?'<br><b style="color:#ffd24a">✦ ВСЕ ЗАПИСКИ НАЙДЕНЫ — ТАЙНА ЧЕТВЕРЫХ ОТКРЫТА ✦</b>':'<br><span style="color:#5a6472">Собери все записки в актах — и узнаешь, что было после портала...</span>');
+    $('secretModal').classList.remove('hidden');
+    if(got>=tot&&!Save.bonusSeen){ Save.bonusSeen=true; store.set('save',Save); setTimeout(()=>{ try{ playStory(6,()=>{}); }catch(_){}} ,400); }
+  };
   $('closeSecretBtn').onclick=()=>$('secretModal').classList.add('hidden');
   $('radioCancel').onclick=closeRadio;
   $('pauseBtn').onclick=()=>setPause(true);
@@ -5464,7 +5519,7 @@ function update(dt){
   else if(ph==='search1'){ updatePlayer(dt); searchUpdate(dt); }
   else if(ph==='after1'){ updatePlayer(dt); after1Update(dt); }
   else if(ph==='chase'){ chaseUpdate(dt); }
-  else if(ph==='play'){ updatePlayer(dt); if(S.phase==='play'){ if(S.mplay) monsterModeUpdate(dt); else { stealthMonster(dt); if(S.part===3) stealthWhite(dt); levelUpdate(dt); updateRadio(dt); } } }
+  else if(ph==='play'){ updatePlayer(dt); if(S.phase==='play'){ if(S.mplay) monsterModeUpdate(dt); else { stealthMonster(dt); if(S.part===3) stealthWhite(dt); levelUpdate(dt); updateRadio(dt); if(!S.radio) SFX.loop('radio_static',.03+S.fear*.07); ambientScare(dt); } } }
   else if(ph==='a2intro'){ a2introUpdate(dt); }
   else if(ph==='a2night'){ updatePlayer(dt); act2Update(dt); }
   else if(ph==='wave'){ updatePlayer(dt); waveUpdate(dt); }
@@ -5512,7 +5567,9 @@ function update(dt){
   if(M.group.visible) animCreature(M,dt);
   if(W.group.visible) animCreature(W,dt);
   updateNewYear(dt);
-  if(ph==='menu'){ S.mbT=(S.mbT===undefined?15:S.mbT-dt); if(S.mbT<=0){ S.mbT=54; Sound.musicBox(); } }
+  if(ph==='menu'){ S.mbT=(S.mbT===undefined?15:S.mbT-dt); if(S.mbT<=0){ S.mbT=54; Sound.musicBox(); }
+    if(S.etherT==null) S.etherT=rand(6,16); S.etherT-=dt;
+    if(S.etherT<=0){ S.etherT=rand(9,24); SFX.play('radio_static',.14); Sound.tone(500+Math.random()*900,.1,.045,'sine',260); } }
   updateHorrorFX(dt, S.fear);
   if(ph==='menu'||(ph!=='dead'&&!PLAYSET.has(ph)&&!ph.startsWith('cs1'))){ $('fearVignette').style.background='none'; }
 }
