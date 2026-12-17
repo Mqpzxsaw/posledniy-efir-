@@ -291,7 +291,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.35</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.36</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1429,6 +1429,18 @@ function init3D(){
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.22;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   $('game').appendChild(renderer.domElement);
+  renderer.domElement.addEventListener('webglcontextlost',function(e){
+    e.preventDefault();
+    try{ S.paused=true; }catch(_){ }
+    try{
+      var ov=document.createElement('div');
+      ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#ff4d5e;display:flex;flex-direction:column;align-items:center;justify-content:center;font:bold 22px monospace;text-align:center;padding:24px';
+      ov.innerHTML='<div style="font-size:15px;color:#999;margin-bottom:20px;max-width:520px">Браузеру кончилась память — видео сбросило картинку.<br>Закрой лишние вкладки, игра сейчас перезапустится сама.</div><div style="border:2px solid #ff4d5e;padding:14px 30px">ПЕРЕЗАПУСТИТЬ ИГРУ</div>';
+      ov.onclick=function(){ location.reload(); };
+      document.body.appendChild(ov);
+      setTimeout(function(){ location.reload(); },4000);
+    }catch(_){ }
+  });
   buildSkyFireworks();
   hemi=new THREE.HemisphereLight(0x5a6a84,0x0e0a10,.34); scene.add(hemi);
   flashlight=new THREE.SpotLight(0xffe2b8,0,30,PI/5.5,.55,1.3);
@@ -1452,7 +1464,7 @@ function refreshQualityBtn(){
 function applyQuality(){
   if(!renderer) return;
   const q=Settings.quality||'high';
-  const pr=q==='high'?Math.min(devicePixelRatio,1.6):(q==='medium'?1:.7);
+  const pr=q==='high'?Math.min(devicePixelRatio,IS_TOUCH?1.25:1.6):(q==='medium'?1:.7);
   renderer.setPixelRatio(pr); renderer.setSize(innerWidth,innerHeight);
   const sh=q==='high';
   if(renderer.shadowMap.enabled!==sh){
@@ -5077,7 +5089,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.35'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.36'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
 }
 function toMenu(){
@@ -5581,7 +5593,7 @@ function addNotes(list,g){
     if(GR[g]) GR[g].add(pm);
     INT.push({g,x:nn[0],z:nn[1],r:1.7,label:'ПРОЧИТАТЬ ЗАПИСКУ',enabled:()=>!nn[3],use(){
       nn[3]=true; pm.visible=false; Save.notes=(Save.notes||0)+1; store.set('save',Save);
-      Sound.page(); say('«'+nn[2]+'»',8); refreshUI();
+      Sound.page(); say('«'+nn[2]+'»',14); refreshUI();
     }});
   });
 }
