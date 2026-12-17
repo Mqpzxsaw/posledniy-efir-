@@ -298,7 +298,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.46</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.47</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -4831,33 +4831,74 @@ function outroUpdate(dt){
     if(t>4.5&&!S.o.glitch){ S.o.glitch=true; const sf=$('staticFlash'); sf.style.background='#fff'; sf.style.opacity='.5'; setTimeout(()=>sf.style.opacity=0,90); Sound.tvStatic(); }
     applyHandheld(dt,.006);
   }
-  else if(t<8){
+  else if(t<9){
     if(!S.o.died){ S.o.died=true; pf.style.display='block'; $('phRec').style.display='none'; $('phDead').style.display='block'; setHud2('phBatt','1%'); Sound.noise(.8,.2,9000); say('Видео обрывается...',2); }
     applyHandheld(dt,.012);
   }
-  else if(t<11.5){
-    if(!S.o.hit){
-      S.o.hit=true;
-      pf.style.display='none';
+  else if(t<10.4){
+    if(!S.o.oops){ S.o.oops=true; pf.style.display='none';
+      try{ hemi.intensity=.09; }catch(_){ }
+      flashlight.intensity=0;
+      Sound.creak(); Sound.monsterStep(.85); setTimeout(()=>Sound.monsterStep(.7),700);
+      say('Половица скрипнула. Не у тебя в руках — в комнате.',3.2);
+      P.shake=.25; Sound.setAmbience('apt');
+    }
+    applyHandheld(dt,.015);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.75; Sound.heartbeat(1); }
+  }
+  else if(t<11.6){
+    if(!S.o.stand){ S.o.stand=true;
       const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
-      M.x=P.x+fx*1.5; M.z=P.z+fz*1.5;
+      M.x=P.x+fx*6.2; M.z=P.z+fz*6.2;
       M.group.visible=true; M.group.position.set(M.x,0,M.z);
       M.group.rotation.y=Math.atan2(P.x-M.x,P.z-M.z);
-      M.jaw=1; M.reach=true; M.wave=0; M.moving=false;
-      const sf=$('staticFlash'); sf.style.background='#ff0010'; sf.style.opacity='.85'; setTimeout(()=>sf.style.opacity=0,130);
-      Sound.scream(); Sound.monsterVoice('roar'); Sound.stinger();
-      P.shake=.95; $('hurt').style.opacity=1; $('scareText').textContent='ЭТО НЕ СОН'; $('scareText').style.display='block';
-      Sound.setAmbience('apt');
+      M.jaw=.15; M.reach=false; M.wave=0; M.moving=false;
+      SFX.play('whisper',.5);
+      P.shake=.35;
     }
-    M.group.position.set(M.x+Math.sin(t*30)*.02,0,M.z+Math.cos(t*26)*.02);
-    applyHandheld(dt,.02);
-    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.4; Sound.heartbeat(1.4); }
+    M.group.position.set(M.x+Math.sin(t*18)*.015,0,M.z+Math.cos(t*15)*.015);
+    M.group.rotation.y=Math.atan2(P.x-M.x,P.z-M.z)+Math.sin(t*1.7)*.05;
+    applyHandheld(dt,.016);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.6; Sound.heartbeat(1.15); }
+  }
+  else if(t<14.2){
+    const k=clamp((t-11.6)/2.6,0,1);
+    if(!S.o.hit){
+      S.o.hit=true;
+      const fx=-Math.sin(P.yaw), fz=-Math.cos(P.yaw);
+      M.x=P.x+fx*3.2; M.z=P.z+fz*3.2;
+      M.group.position.set(M.x,0,M.z);
+      M.group.rotation.y=Math.atan2(P.x-M.x,P.z-M.z);
+      M.reach=true; M.wave=0;
+      const sf=$('staticFlash'); sf.style.background='#ff0010'; sf.style.opacity='.8'; setTimeout(()=>sf.style.opacity=0,140);
+      Sound.scream(); Sound.monsterVoice('roar'); Sound.stinger();
+      P.shake=.8; $('scareText').textContent='ЭТО НЕ СОН'; $('scareText').style.display='block';
+    }
+    const fx2=-Math.sin(P.yaw), fz2=-Math.cos(P.yaw);
+    M.x=lerp(M.x,P.x+fx2*.75,Math.min(1,dt*1.3)); M.z=lerp(M.z,P.z+fz2*.75,Math.min(1,dt*1.3));
+    M.jaw=.15+.85*k;
+    M.group.position.set(M.x+Math.sin(t*30)*.02*k,0,M.z+Math.cos(t*26)*.02*k);
+    M.group.rotation.y=Math.atan2(P.x-M.x,P.z-M.z);
+    if(k>.55&&!S.o.w2){ S.o.w2=true;
+      if(W.group){ const wx=P.x+Math.cos(P.yaw)*2.6, wz=P.z+Math.sin(P.yaw)*2.6;
+        W.x=wx; W.z=wz; W.group.visible=true; W.group.position.set(wx,0,wz);
+        W.group.rotation.y=Math.atan2(P.x-wx,P.z-wz); }
+      SFX.play('growl',.7); P.shake=.95;
+    }
+    $('hurt').style.opacity=.35+.6*k*(0.6+0.4*Math.sin(t*22));
+    P.shake=Math.max(P.shake,.5+.5*k);
+    applyHandheld(dt,.02+.035*k);
+    P.heartT-=dt; if(P.heartT<=0){ P.heartT=.42-.14*k; Sound.heartbeat(1.4+k); }
   }
   else {
     if(!S.o.ended){
       S.o.ended=true;
+      try{ hemi.intensity=.34; }catch(_){ }
+      const sf=$('staticFlash'); sf.style.background='#fff'; sf.style.opacity='1';
+      setTimeout(()=>{ sf.style.opacity=0; },260);
+      try{ if(W.group) W.group.visible=false; M.reach=false; M.jaw=0; M.group.visible=false; }catch(_){ }
       $('scareText').style.display='none'; $('hurt').style.opacity=0;
-      showEnd('lose','ЭТО НЕ СОН','Вся «игра» была записью на чужом телефоне. Ты сидел в тёмной квартире и смотрел видео, которое никому не показывали.<br>Чёрный и Белый. Двое из портала. Теперь ты знаешь, как всё началось.<br>Экран погас. А из прихожей раздался скрип половицы.<br><br>Чёрное чучело уже в комнате. Волна не кончилась.<br><br><span style="color:#5a6472;font-size:12px;letter-spacing:2px">ЭФИР 87.6 · СПАСИБО ЗА ИГРУ «ПОСЛЕДНИЙ ЭФИР»</span>',{retry:true});
+      showEnd('lose','ЭТО НЕ СОН','Оно шло на тебя. Медленно. Не потому что хотело поймать — а потому что знало: бежать некуда.<br>В последний момент сбоку, из темноты прихожей, показалось второе — белое.<br><br>Вся «игра» была записью на чужом телефоне. Чёрный и Белый. Двое из портала. Теперь ты знаешь, как всё началось.<br>Экран погас. А из прихожей раздался скрип половицы.<br><br>Волна не кончилась.<br><br><span style="color:#5a6472;font-size:12px;letter-spacing:2px">ЭФИР 87.6 · СПАСИБО ЗА ИГРУ «ПОСЛЕДНИЙ ЭФИР»</span>',{retry:true});
     }
   }
 }
@@ -5344,7 +5385,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.46'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.47'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
