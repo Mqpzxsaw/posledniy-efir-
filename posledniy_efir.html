@@ -291,7 +291,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.39</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.40</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -5078,19 +5078,20 @@ function showEnd(kind,title,text,o={}){
 const PART_SUB={1:'ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ',2:'ЧАСТЬ 2 · БЕЛЫЙ БРАТ',3:'ЧАСТЬ 3 · ОБА БРАТА',4:'ЧАСТЬ 4 · ОРАНЖЕВЫЙ ✦'};
 const ACT_NAMES={1:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']],2:[['АКТ I','ЗАКРЫТЫЙ ТЦ'],['АКТ II','ЛАБОРАТОРИЯ'],['АКТ III','ИСТОРИЯ']],3:[['АКТ I','ОБОРОНА ЭФИРА'],['АКТ II','КВАРТИРА 12'],['АКТ III','ДВОЙНАЯ ПОГОНЯ']],4:[['АКТ I','ЦЕНТР «К-88»'],['АКТ II','ЗАКРЫТЫЙ ПОРТ'],['АКТ III','ПОГОНЯ С К-88']]};
 function refreshActButtons(){
-  const p4ok=(Save.prog[1]||0)>=3&&(Save.prog[2]||0)>=3&&(Save.prog[3]||0)>=3;
+  const mod=isMod();
+  const p4ok=mod||((Save.prog[1]||0)>=3&&(Save.prog[2]||0)>=3&&(Save.prog[3]||0)>=3);
   if(p4ok&&(Save.prog[4]||0)<1){ Save.prog[4]=1; store.set('save',Save); }
   for(let p=1;p<=4;p++){
     const pb=$('partBtn'+p); if(!pb) continue;
-    const unlocked=p===1||(p<4?(Save.prog[p-1]||0)>=3:p4ok);
-    pb.classList.toggle('locked',!unlocked); pb.classList.toggle('active',p===S.partSel);
+    const unlocked=mod||p===1||(p<4?(Save.prog[p-1]||0)>=3:p4ok);
+    pb.classList.toggle('locked',!unlocked&&!mod); pb.classList.toggle('active',p===S.partSel);
     pb.style.display='';
   }
-  const up=Save.prog[S.partSel]||0;
+  const up=mod?3:(Save.prog[S.partSel]||0);
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.39'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.40'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
 }
 function toMenu(){
@@ -5383,8 +5384,9 @@ function setupUI(){
   }));
   $('playBtn').onclick=()=>{ Sound.init(); Sound.resume(); Sound.tone(440,.08,.25); Sound.tone(220,.12,.15,'triangle'); startAct(S.sel,false); };
   [1,2,3,4].forEach(p=>$('partBtn'+p).addEventListener('click',()=>{
-    const p4ok=(Save.prog[1]||0)>=3&&(Save.prog[2]||0)>=3&&(Save.prog[3]||0)>=3;
-    const unlocked=p===1||(p<4?(Save.prog[p-1]||0)>=3:p4ok);
+    const mod=isMod();
+    const p4ok=mod||((Save.prog[1]||0)>=3&&(Save.prog[2]||0)>=3&&(Save.prog[3]||0)>=3);
+    const unlocked=mod||p===1||(p<4?(Save.prog[p-1]||0)>=3:p4ok);
     if(!unlocked){ $('menuHint').textContent=p===4?'ЧАСТЬ 4 ОТКРОЕТСЯ ПОСЛЕ ПРОХОЖДЕНИЯ ВСЕХ ТРЁХ ЧАСТЕЙ!':'ЧАСТЬ '+p+' ЗАБЛОКИРОВАНА. ПРОЙДИ ПРЕДЫДУЩУЮ ДО КОНЦА!'; setTimeout(()=>$('menuHint').textContent='',2600); return; }
     S.partSel=p; S.sel=1; refreshActButtons();
   }));
