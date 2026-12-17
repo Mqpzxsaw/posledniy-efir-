@@ -302,7 +302,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.57</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.58</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -553,9 +553,10 @@ try{
     import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/EffectComposer.js'),
     import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/RenderPass.js'),
     import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/UnrealBloomPass.js'),
-    import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/OutputPass.js')
+    import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/OutputPass.js'),
+    import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/ShaderPass.js')
   ]);
-  window.VF_POST={EffectComposer:ecm.EffectComposer,RenderPass:rpm.RenderPass,UnrealBloomPass:ubm.UnrealBloomPass,OutputPass:opm.OutputPass};
+  window.VF_POST={EffectComposer:ecm.EffectComposer,RenderPass:rpm.RenderPass,UnrealBloomPass:ubm.UnrealBloomPass,OutputPass:opm.OutputPass,ShaderPass:spm.ShaderPass};
 }catch(_){ window.VF_POST=null; }
 </script>
 </script>
@@ -1849,7 +1850,7 @@ function addNightSky(g,cx,cz){
       sp[i*3]=cx+Math.cos(a)*Math.sin(e)*r; sp[i*3+1]=Math.cos(e)*r*.95+4; sp[i*3+2]=cz+Math.sin(a)*Math.sin(e)*r; }
     const sge=new THREE.BufferGeometry(); sge.setAttribute('position',new THREE.BufferAttribute(sp,3));
     const stars=new THREE.Points(sge,new THREE.PointsMaterial({color:0xcfe0ff,size:1.1,transparent:true,opacity:.85,fog:false,toneMapped:false,sizeAttenuation:false,depthWrite:false}));
-    stars.renderOrder=-1; g.add(stars);
+    stars.renderOrder=-1; g.add(stars); g.userData.stars=stars;
     const core=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xf4f6ff,transparent:true,opacity:.95,fog:false,toneMapped:false,depthWrite:false}));
     core.position.set(cx-70,95,cz+40); core.scale.set(22,22,1); core.renderOrder=-1; g.add(core);
     const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x93a8dc,transparent:true,opacity:.3,fog:false,toneMapped:false,depthWrite:false,blending:THREE.AdditiveBlending}));
@@ -1858,6 +1859,7 @@ function addNightSky(g,cx,cz){
     au1.position.set(cx+60,110,cz-60); au1.scale.set(150,45,1); au1.renderOrder=-1; g.add(au1);
     const au2=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x8a5aff,transparent:true,opacity:.08,blending:THREE.AdditiveBlending,fog:false,toneMapped:false,depthWrite:false}));
     au2.position.set(cx-40,125,cz-80); au2.scale.set(120,38,1); au2.renderOrder=-1; g.add(au2);
+    g.userData.auroras=[au1,au2];
     for(let i=0;i<3;i++){ const cl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0x1c2438,transparent:true,opacity:.5,fog:false,toneMapped:false,depthWrite:false}));
       cl.position.set(cx+rand(-90,90),rand(80,130),cz+rand(-120,40)); cl.scale.set(rand(70,120),rand(18,30),1); cl.renderOrder=-1; g.add(cl); }
     const shoot=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(),color:0xdfe8ff,transparent:true,opacity:0,fog:false,toneMapped:false,depthWrite:false}));
@@ -1905,6 +1907,15 @@ function buildChase(){
       m4.makeScale(1+Math.random()*.8,.3+Math.random()*.15,.7+Math.random()*.5);
       m4.setPosition(sx*rand(4,5.2),.02,rand(15,245)); pc.setMatrixAt(pi++,m4); }
     pc.count=pi; pc.instanceMatrix.needsUpdate=true; g.add(pc); }
+  g.userData.sl=[];
+  [[9,80],[-9,160]].forEach((pp,i)=>{
+    const piv=new THREE.Group(); piv.position.set(pp[0],14.6,pp[1]); g.add(piv);
+    const cg=new THREE.ConeGeometry(7,55,14,1,true); cg.translate(0,-27.5,0);
+    const cone=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:0xbfd4ff,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false,toneMapped:false}));
+    cone.rotation.z=PI-.5; piv.add(cone);
+    const base=new THREE.Mesh(new THREE.BoxGeometry(.8,.5,.8),smat(0x22262c,.7,.6)); base.position.set(0,-.2,0); piv.add(base);
+    piv.rotation.x=.12; g.userData.sl.push(piv);
+  });
   g.userData.smoke=[];
   for(let k=0;k<5;k++){
     const sz=30+k*45, sx=(k%2)?9.5:-9.5;
@@ -2727,7 +2738,7 @@ function buildCreature(pal){
   const darkSkin=new THREE.MeshStandardMaterial({color:pal.dark,roughness:1});
   const bone=new THREE.MeshStandardMaterial({color:pal.bone,roughness:.7,emissive:0x201810,emissiveIntensity:.1});
   const eyeM=new THREE.MeshBasicMaterial({color:pal.eye,fog:false,toneMapped:false});
-  const eyeGlow=new THREE.MeshBasicMaterial({color:pal.eyeGlow,fog:false,toneMapped:false,transparent:true,opacity:.6});
+  const eyeGlow=new THREE.MeshBasicMaterial({color:pal.eyeGlow,fog:false,toneMapped:false,transparent:true,opacity:.85});
   const mesh=(geo,mat,x,y,z,p)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; (p||g).add(m); return m; };
   const bsh=new THREE.Mesh(new THREE.PlaneGeometry(1.6,1.6),new THREE.MeshBasicMaterial({map:glowTex(),color:0x000000,transparent:true,opacity:.5,depthWrite:false}));
   bsh.rotation.x=-PI/2; bsh.position.y=.03; g.add(bsh);
@@ -5765,7 +5776,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.57'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.58'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
@@ -6222,6 +6233,8 @@ function tryPost(){
     comp.addPass(new P2.RenderPass(scene,camera));
     const bl=new P2.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.6,.45,.8);
     comp.addPass(bl); comp.addPass(new P2.OutputPass());
+    const CA={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec2 c=vUv-.5;float d=dot(c,c);vec2 off=c*d*.012;float r=texture2D(tDiffuse,vUv+off).r;float g=texture2D(tDiffuse,vUv).g;float b=texture2D(tDiffuse,vUv-off).b;gl_FragColor=vec4(mix(vec3(g),vec3(r,g,b),smoothstep(0.0,0.06,d)),1.0);}'}; 
+    comp.addPass(new P2.ShaderPass(CA));
     comp.setSize(innerWidth,innerHeight);
     window.__vfPost={comp,bl};
   }catch(_){ window.VF_POST=null; }
@@ -6256,6 +6269,9 @@ function loop(){
       if(UD.mist) for(const mp of UD.mist){ mp.position.x=mp.userData.bx+Math.sin(now*.0012*mp.userData.sp+mp.userData.ph)*3; }
       if(UD.twk) UD.twk.material.opacity=.3+.2*Math.sin(now*.004);
       if(UD.neons) for(const nn of UD.neons){ if(Math.random()<.02) nn.material.opacity=Math.random()<.5?.06:.4; }
+      if(UD.sl) for(let i=0;i<UD.sl.length;i++){ UD.sl[i].rotation.y=now*.00025*(i%2?-1:1)+i*2.1; }
+      if(UD.auroras) for(let i=0;i<UD.auroras.length;i++){ const aa=UD.auroras[i]; aa.material.opacity=(i?.06:.09)+Math.sin(now*.0004+i*2)*.03; aa.position.x+=Math.sin(now*.0001+i)*dt*2; }
+      if(UD.stars) UD.stars.material.opacity=.75+.15*Math.sin(now*.0016);
       if(UD.smoke) for(const sm of UD.smoke){ const tt=now*.0006+sm.userData.ph; const kk=(tt%1.6)/1.6;
         sm.position.set(sm.userData.bx+Math.sin(tt*2)*.3,14.8+kk*4,sm.userData.bz+Math.sin(tt*1.3)*.2);
         sm.material.opacity=.16*(1-kk); sm.scale.setScalar(.8+kk*2.2); } }
