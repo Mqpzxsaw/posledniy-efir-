@@ -85,6 +85,8 @@ button.main:hover{background:linear-gradient(180deg,#c73043,#8a1a28);border-colo
 #noiseBar{background:linear-gradient(90deg,#3a8a3a,#e5c453,#e53a3a);transition:width .1s}
 #danger{margin-top:10px;font-size:11px;letter-spacing:3px;color:#6a7280;font-weight:700;transition:color .3s}
 #taskBox{position:fixed;top:16px;right:16px;background:rgba(10,12,18,.75);border-left:3px solid #bd2635;padding:8px 14px;font-size:11px;letter-spacing:1.5px;color:#d8dce2;z-index:15;pointer-events:none;border-radius:0 4px 4px 0;max-width:280px;text-transform:uppercase;line-height:1.5}
+#threatBadge{position:fixed;top:52px;left:50%;transform:translateX(-50%);font-weight:900;font-size:14px;letter-spacing:3px;text-shadow:0 0 10px currentColor,0 2px 8px #000;z-index:15;display:none;pointer-events:none;white-space:nowrap;animation:tbPulse 1.1s infinite}
+@keyframes tbPulse{0%,100%{opacity:.5}50%{opacity:1}}
 #pauseBtn{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:16;padding:6px 14px;font-size:11px;margin:0;opacity:.6}
 #skipBtn{position:fixed;top:10px;left:calc(50% + 90px);transform:translateX(0);z-index:16;padding:6px 14px;font-size:11px;margin:0;opacity:.75;border-color:#3a6a3a;color:#8affa8}
 #timer{position:fixed;top:12%;left:50%;transform:translateX(-50%);font-size:76px;color:#ff2233;z-index:16;display:none;text-shadow:0 0 30px #a00018,0 0 60px #a00018;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:4px;pointer-events:none}
@@ -275,6 +277,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
         <button class="actBtn" id="nightBtn" style="flex:1">🌙 ОДНА НОЧЬ</button>
         <button class="actBtn" id="dailyBtn" style="flex:1">📅 ВЫЗОВ ДНЯ</button>
       </div>
+      <button class="actBtn" id="resumeBtn" style="margin-top:8px;width:100%">▶ ПРОДОЛЖИТЬ</button>
   </div>
   <div id="menuContent">
     <div id="recBadge"><i></i>REC · 87.6 МГц</div>
@@ -295,7 +298,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.45</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.46</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -324,6 +327,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
   <div id="danger">ТИХО...</div>
 </div>
 <div id="taskBox" class="hidden">ЗАДАНИЕ</div>
+<div id="threatBadge"></div>
 <button id="pauseBtn" class="hidden">❚❚ ПАУЗА</button>
 <button id="skipBtn" class="hidden">⏭ СКИП</button>
 <div id="timer">15</div>
@@ -2925,6 +2929,7 @@ function setupSpots(g){
 function startAct(n,retry){
   Sound.init(); Sound.resume();
   S.part=S.partSel||1; S.act=n; S.sel=n; S.actTime=0; S.actDeaths=0;
+  Save.last={part:S.part,act:n}; store.set('save',Save);
   applyPartCreatures(S.part);
   if(n===1){
     if(S.part===4){ LV[1]=LV_LAB; LV[1].nav=null; startStealth(1); }
@@ -4386,6 +4391,17 @@ function levelUpdate(dt){
     prints.forEach(pr=>{ if(pr&&pr.m.visible){ const age=S.elapsed-pr.born;
       if(age>25){ pr.m.material.opacity=Math.max(0,.55*(1-(age-25)/8)); if(age>33){ pr.m.visible=false; } } } });
   }
+  const tb=$('threatBadge');
+  if(tb){
+    const mOn=M.group&&M.group.visible, wOn=W.group&&W.group.visible;
+    const ch=(mOn&&M.state==='chase')||(wOn&&W.state==='chase');
+    const inv=!ch&&mOn&&M.state==='investigate'&&Math.hypot(M.tx-P.x,M.tz-P.z)<8;
+    const hear=!ch&&!inv&&mOn&&(M.alert||0)>.45;
+    if(ch){ tb.textContent='❗ ОН ГОНИТСЯ ЗА ТОБОЙ'; tb.style.color='#ff4050'; tb.style.display='block'; }
+    else if(inv){ tb.textContent='👂 ИДЁТ ПРОВЕРЯТЬ ШУМ'; tb.style.color='#ffd24a'; tb.style.display='block'; }
+    else if(hear){ tb.textContent='👂 ЧТО-ТО УСЛЫШАЛ'; tb.style.color='#ffd24a'; tb.style.display='block'; }
+    else tb.style.display='none';
+  }
   S.evt=(S.evt==null?rand(50,90):S.evt-dt);
   if(S.evt<=0){ S.evt=rand(60,110);
     if(S.eLog&&S.eLog.length&&!S.radio){ const line=pick(S.eLog); SFX.play('radio_static',.32); say('ЭФИР: «...'+line+'...»',4);
@@ -5328,8 +5344,12 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.45'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.46'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
+  const rb=$('resumeBtn');
+  if(rb){ const has=Save.last&&Save.last.part>=1;
+    rb.style.display=has?'':'none';
+    if(has) rb.textContent='▶ ПРОДОЛЖИТЬ · ЧАСТЬ '+Save.last.part+' · АКТ '+Save.last.act; }
 }
 function toMenu(){
   resetCommon(); S.phase='menu'; curG='apt'; showLevel('apt'); setEnv('apt'); Sound.setAmbience('apt');
@@ -5631,6 +5651,11 @@ function setupUI(){
     S.sel=i; refreshActButtons();
   }));
   $('playBtn').onclick=()=>{ Sound.init(); Sound.resume(); Sound.tone(440,.08,.25); Sound.tone(220,.12,.15,'triangle'); startAct(S.sel,false); };
+  $('resumeBtn').onclick=()=>{ Sound.init(); Sound.resume(); const l=Save.last||{}; const mod=isMod();
+    S.partSel=Math.min(4,Math.max(1,l.part||1));
+    const up=mod?3:(Save.prog[S.partSel]||0);
+    S.sel=Math.min(3,Math.max(1,l.act||1)); if(S.sel>up) S.sel=Math.max(1,up);
+    refreshActButtons(); startAct(S.sel,false); };
   [1,2,3,4].forEach(p=>$('partBtn'+p).addEventListener('click',()=>{
     const mod=isMod();
     const p4ok=mod||((Save.prog[1]||0)>=3&&(Save.prog[2]||0)>=3&&(Save.prog[3]||0)>=3);
