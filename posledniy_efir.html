@@ -302,7 +302,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.58</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.59</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1359,6 +1359,33 @@ function glowTex(){
   _glowT=ctex(64,64,(x)=>{ const g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,.55)'); g.addColorStop(.4,'rgba(255,255,255,.22)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); });
   return _glowT;
 }
+let WEB_T=null;
+function webTex(){
+  if(WEB_T) return WEB_T;
+  const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d');
+  x.strokeStyle='rgba(230,235,245,.5)'; x.lineWidth=1;
+  for(let i=0;i<7;i++){ x.beginPath(); x.moveTo(0,0); x.lineTo(128,i*20-30); x.stroke(); }
+  for(let r=18;r<130;r+=22){ x.beginPath(); x.arc(0,0,r,0,PI/2); x.stroke(); }
+  WEB_T=new THREE.CanvasTexture(c); return WEB_T;
+}
+function decorate(g,x0,x1,z0,z1,fy,cy,webs){
+  try{
+    const n=14, m4=new THREE.Matrix4(), q=new THREE.Quaternion(), e=new THREE.Euler(), v=new THREE.Vector3(), sc=new THREE.Vector3(1,1,1);
+    const pap=new THREE.InstancedMesh(new THREE.PlaneGeometry(.26,.36),new THREE.MeshStandardMaterial({color:0xb8b2a0,roughness:1,side:THREE.DoubleSide}),n);
+    for(let i=0;i<n;i++){ e.set(-PI/2,0,rand(0,PI*2)); q.setFromEuler(e); v.set(rand(x0,x1),fy+.02,rand(z0,z1)); m4.compose(v,q,sc); pap.setMatrixAt(i,m4); }
+    pap.instanceMatrix.needsUpdate=true; g.add(pap);
+    const bot=new THREE.InstancedMesh(new THREE.CylinderGeometry(.035,.045,.22,7),smat(0x3a5a3a,.4,.1),10);
+    for(let i=0;i<10;i++){ e.set(PI/2,0,rand(0,PI*2)); q.setFromEuler(e); v.set(rand(x0,x1),fy+.05,rand(z0,z1)); m4.compose(v,q,sc); bot.setMatrixAt(i,m4); }
+    bot.instanceMatrix.needsUpdate=true; g.add(bot);
+    if(webs&&webTex()){
+      const wm=new THREE.MeshBasicMaterial({map:webTex(),transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false});
+      [[x0,z0,0],[x1,z1,PI]].forEach(cc=>{
+        const w1=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),wm); w1.position.set(cc[0]+(cc[2]?-.55:.55),cy-.55,cc[1]+(cc[2]?-.04:.04)); w1.rotation.y=cc[2]; g.add(w1);
+        const w2=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.1),wm); w2.position.set(cc[0]+(cc[2]?-.04:.04),cy-.55,cc[1]+(cc[2]?-.55:.55)); w2.rotation.y=cc[2]+PI/2; g.add(w2);
+      });
+    }
+  }catch(_){ }
+}
 let puffs=[];
 function addPuff(x,z,col){
   try{
@@ -2203,6 +2230,7 @@ function buildAct3(){
   const A='act3';
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(20,36),tmat('tile',10,18,.5)); fl.rotation.x=-PI/2; fl.position.set(200,0,18); fl.receiveShadow=true; g.add(fl);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(20,36),smat(0x15141a,1)); ce.rotation.x=PI/2; ce.position.set(200,3.4,18); g.add(ce);
+  decorate(g,191,209,1,35,0,3.35,true);
   wallBox(g,A,190,18,.2,36,3.4,'foam'); wallBox(g,A,210,18,.2,36,3.4,'foam');
   wallBox(g,A,200,0,20,.2,3.4,'foam'); wallBox(g,A,200,36,20,.2,3.4,'foam');
   const dv=(cx,z)=>mkBox(g,A,cx,1.3,z,10,2.6,.8,tmat('rack',10,1.3,.5),{tall:true});
@@ -2258,6 +2286,9 @@ function buildLab(){
   const A='act4';
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(12,34),tmat('tile',6,17,.55)); fl.rotation.x=-PI/2; fl.position.set(200,0,18); fl.receiveShadow=true; g.add(fl);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(12,34),smat(0x10161c,1)); ce.rotation.x=PI/2; ce.position.set(200,3.4,18); g.add(ce);
+  decorate(g,186,214,7,41,0,3.35,true);
+  { const cabM=smat(0x17181c,.9,.3);
+    [[6,18],[18,30]].forEach(zz=>{ const curve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(200,3.28,zz[0]),new THREE.Vector3(200,2.98,(zz[0]+zz[1])/2),new THREE.Vector3(200,3.28,zz[1])); g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,8,.015,5),cabM)); }); }
   wallBox(g,A,195,8.75,.2,15.5,3.4,'metal'); wallBox(g,A,195,27.25,.2,15.5,3.4,'metal');
   wallBox(g,A,205,8.75,.2,15.5,3.4,'metal'); wallBox(g,A,205,27.25,.2,15.5,3.4,'metal');
   wallBox(g,A,195.85,1.9,5.1,.2,3.4,'metal'); wallBox(g,A,204.15,1.9,5.1,.2,3.4,'metal');
@@ -3671,6 +3702,7 @@ function buildMansion(){
   const g=GR.act2, A='act2';
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(26,40),tmat('tile',13,20,.6)); fl.rotation.x=-PI/2; fl.position.set(200,0,18); fl.receiveShadow=true; g.add(fl);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(26,40),smat(0x1c1812,1)); ce.rotation.x=PI/2; ce.position.set(200,3.6,18); g.add(ce);
+  decorate(g,188,212,1,36,0,3.55,true);
   wallBox(g,A,187,18,.3,40,3.6,'paint'); wallBox(g,A,213,18,.3,40,3.6,'paint');
   wallBox(g,A,200,-1,26.6,.3,3.6,'paint'); wallBox(g,A,200,37,26.6,.3,3.6,'paint');
   wallBox(g,A,197,1.4,.3,2.8,3.6,'paint'); wallBox(g,A,197,5.7,.3,2.6,3.6,'paint');
@@ -4055,6 +4087,7 @@ function buildApt3Floor(g,A,ox,f){
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(18,18),floorM); fl.rotation.x=-PI/2; fl.position.set(ox,.01*f,0); fl.receiveShadow=true; g.add(fl);
   const cp=new THREE.Mesh(new THREE.PlaneGeometry(3.6,5.2),new THREE.MeshStandardMaterial({map:base('carpet'),roughness:1})); cp.rotation.x=-PI/2; cp.position.set(ox-4.6,.012,.8); cp.receiveShadow=true; g.add(cp);
   const ce=new THREE.Mesh(new THREE.PlaneGeometry(18,18),smat(0xd9d2bc,1)); ce.rotation.x=PI/2; ce.position.set(ox,3.2,0); g.add(ce);
+  decorate(g,ox-7.5,ox+7.5,-7.5,7.5,.01*f,3.15,false);
   wallBox(g,A,ox-9,0,.2,18,3.2,'wall'); wallBox(g,A,ox+9,0,.2,18,3.2,'wall'); wallBox(g,A,ox,-9,18,.2,3.2,'wall');
   wallBox(g,A,ox-5.1,9,7.8,.2,3.2,'wall'); wallBox(g,A,ox+5.1,9,7.8,.2,3.2,'wall');
   wallBox(g,A,ox-3,-4,.15,9,3.2,'wall'); wallBox(g,A,ox+3,-6,.15,2,3.2,'wall'); wallBox(g,A,ox+3,4,.15,4,3.2,'wall');
@@ -5776,7 +5809,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.58'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.59'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
