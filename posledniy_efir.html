@@ -546,10 +546,11 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
 <script>
 if(!window.THREE){ document.write('<script src="https://unpkg.com/three@0.158.0/build/three.min.js"><\/script>'); }
 if(!window.THREE){ document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"><\/script>'); }
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js"}}</script>
 <script type="module">
 try{
-  const [ecm,rpm,ubm,opm]=await Promise.all([
+  const [ecm,rpm,ubm,opm,spm]=await Promise.all([
     import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/EffectComposer.js'),
     import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/RenderPass.js'),
     import('https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/postprocessing/UnrealBloomPass.js'),
@@ -558,7 +559,6 @@ try{
   ]);
   window.VF_POST={EffectComposer:ecm.EffectComposer,RenderPass:rpm.RenderPass,UnrealBloomPass:ubm.UnrealBloomPass,OutputPass:opm.OutputPass,ShaderPass:spm.ShaderPass};
 }catch(_){ window.VF_POST=null; }
-</script>
 </script>
 <script>
 "use strict";
@@ -2088,6 +2088,27 @@ function buildChase(){
 function buildPortProps(g){
   portProps=new THREE.Group(); g.add(portProps);
   const cols=[0x8a3020,0x20506a,0x2f6038,0x7a5a18,0x5a5a62];
+  const waterM=smat(0x09252e,.48,.32,{emissive:0x03141a,emissiveIntensity:.3});
+  const quayM=smat(0x39464a,.88,.12);
+  [-1,1].forEach(side=>{
+    const water=new THREE.Mesh(new THREE.PlaneGeometry(10,240),waterM);
+    water.rotation.x=-PI/2; water.position.set(side*11.2,-.015,110); portProps.add(water);
+    const quay=new THREE.Mesh(new THREE.BoxGeometry(.4,.6,240),quayM);
+    quay.position.set(side*6.2,.25,110); portProps.add(quay);
+  });
+  const ship=new THREE.Group();
+  const hull=new THREE.Mesh(new THREE.BoxGeometry(4.8,1.8,15),smat(0x202c32,.72,.24));
+  hull.position.y=1;
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.1,3.8),smat(0x35434a,.78,.18));
+  cabin.position.set(0,2.9,4.2);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,4.2,6),smat(0x4b5355,.72,.3));
+  mast.position.set(0,5.9,4.2);
+  ship.add(hull,cabin,mast);
+  [[-1.25,3.2,0xff463d],[1.25,3.2,0x46c9ff]].forEach(([x,y,color])=>{
+    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),new THREE.MeshBasicMaterial({color,toneMapped:false}));
+    lamp.position.set(x,y,4.2); ship.add(lamp);
+  });
+  ship.position.set(12.2,0,124); portProps.add(ship);
   for(let z=26;z<176;z+=13){
     [-4.4,4.4].forEach(x=>{
       const h=1+(((z/13)|0)+(x>0?1:0))%2;
@@ -2108,6 +2129,14 @@ function buildPortProps(g){
   }
   [-2.9,2.9].forEach(x=>{ const gp=new THREE.Mesh(new THREE.BoxGeometry(.6,4.6,.6),smat(0x5a1414,.8,.3)); gp.position.set(x,2.3,CHASE_END_Z+2); portProps.add(gp); });
   const gate=new THREE.Mesh(new THREE.BoxGeometry(6.4,.5,.5),smat(0x7a1a1a,.8,.3)); gate.position.set(0,4.6,CHASE_END_Z+2); portProps.add(gate);
+  const signTex=ctex(512,96,(c,w,h)=>{
+    c.fillStyle='#132229'; c.fillRect(0,0,w,h);
+    c.strokeStyle='#69c1b6'; c.lineWidth=6; c.strokeRect(5,5,w-10,h-10);
+    c.fillStyle='#d5e6df'; c.font='bold 30px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText('КПП · СУДОХОДНЫЙ ПОРТ',w/2,h/2);
+  });
+  const sign=new THREE.Mesh(new THREE.PlaneGeometry(6.2,1.15),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide,toneMapped:false}));
+  sign.position.set(0,3.4,CHASE_END_Z+1.72); sign.rotation.y=PI; portProps.add(sign);
   portProps.visible=false;
 }
 function applyPortLook(on){
@@ -2973,7 +3002,7 @@ function doSkip(){
     done=true;
   }
   else if(ph==='hide1'||ph==='breaking'){ S.hideTimer=Math.min(S.hideTimer||1,.4); done=true; }
-  else if(ph==='chase'){ P.z=Math.max(P.z,CHASE_END_Z-7); P.x=0; done=true; }
+  else if(ph==='chase'){ P.z=Math.max(P.z,S.port?CHASE_END_Z+2:CHASE_END_Z-6); P.x=0; done=true; }
   else if(ph==='a2night'){
     if(S.o.nightT<S.o.nightDur){ S.o.nightT=S.o.nightDur-.01; [M,W].forEach(E=>{ if(E.group.visible) a2CreatureRetreat(E); }); }
     done=true;
@@ -3343,7 +3372,9 @@ function startChase(keepPos){
   chaseObs.forEach(o=>{ o.done=false; o.hinted=false; o.gapDone=false; });
   chaseSnow.position.z=Math.floor(P.z/60)*60-10; carT=0; if(headLight) headLight.intensity=0; refreshUI();
   say(S.port?'ОРАНЖЕВЫЙ ЗА ТОБОЙ! ОН БЫСТРЕЕ БРАТЬЕВ — НЕ ОСТАНАВЛИВАЙСЯ!':S.part===2?'БЕГИ! БЕЛЫЙ БРАТ ПОДАЛСЯ ЗА ТОБОЙ! ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ!':S.part===4?'ОРАНЖЕВЫЙ ГОНИТСЯ ЗА ТОБОЙ! ОН ЗНАЕТ ТВОЙ ПУТЬ — МЕНЯЙ ПОЛОСУ!':'ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ! НЕ ОСТАНАВЛИВАЙСЯ!',3);
-  setTask(S.port?'ДОБЕРИ ДО КПП ПОРТА! РАЗВИЛКИ — ЗА ГОЛУБЫМИ ЧАСТИЦАМИ И ПРЫГАЙ':'БЕГИ К УБЕЖИЩУ! РАЗВИЛКИ — ЗА ГОЛУБЫМИ ЧАСТИЦАМИ И ПРЫГАЙ'); Sound.stinger(); Sound.growl(2,1.3); Sound.monsterVoice('roar');
+  setTask(S.port?'ДОБЕРИСЬ ДО КПП МЕЖДУ КОНТЕЙНЕРАМИ · ИДИ ЗА ГОЛУБЫМИ МАЯКАМИ':'БЕГИ К УБЕЖИЩУ! РАЗВИЛКИ — ЗА ГОЛУБЫМИ ЧАСТИЦАМИ И ПРЫГАЙ');
+  S.portTaskStage=0;
+  Sound.stinger(); Sound.growl(2,1.3); Sound.monsterVoice('roar');
   if(!S.port) applyPortLook(false);
 }
 function chaseUpdate(dt){
@@ -3358,6 +3389,18 @@ function chaseUpdate(dt){
   if(P.crouching) spd*=.8;
   if(P.stumbleT>0){ spd*=.35; P.stumbleT-=dt; }
   P.z+=spd*fwd*dt;
+  if(S.port){
+    const stage=P.z>=172?3:(P.z>=128?2:(P.z>=64?1:0));
+    if(stage>S.portTaskStage){
+      S.portTaskStage=stage;
+      setTask([
+        'ДОБЕРИСЬ ДО КПП МЕЖДУ КОНТЕЙНЕРАМИ · ИДИ ЗА ГОЛУБЫМИ МАЯКАМИ',
+        'ПРОДОЛЖАЙ К КПП · ПРИСЕДАЙ ПОД ТРУБАМИ И ПРЫГАЙ ЧЕРЕЗ БАРЬЕРЫ',
+        'КПП ВПЕРЕДИ · ПРОЙДИ ПОСЛЕДНИЕ РАЗВИЛКИ ПО ГОЛУБОМУ СВЕТУ',
+        'ПЕРЕСЕКИ ВОРОТА КПП!'
+      ][stage]);
+    }
+  }
   const sx=Input.joyX+((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.ArrowLeft)?1:0);
   P.x=clamp(P.x+clamp(sx,-1,1)*4.4*dt*(moving?1:.55),-2.8,2.8);
   if(P.jumping){ P.vy-=CFG.gravity*dt; P.y+=P.vy*dt; if(P.y<=1.65){ P.y=1.65; P.jumping=false; P.vy=0; Sound.snowStep(); addPuff(P.x,P.z,0x9aa8b8); } }
@@ -3426,7 +3469,7 @@ function chaseUpdate(dt){
   S.fear=clamp(1-S.gap/9,0,1);
   P.heartT-=dt; if(S.fear>.3&&P.heartT<=0){ P.heartT=lerp(.8,.4,S.fear); Sound.heartbeat(S.fear); }
   if(S.gap<1.2){ if(D().canCatch){ die('Тварь догнала тебя на улице.'); return; } else { S.gap=4.5; P.stumbleT=.4; P.shake=.4; Sound.growl(1,.8); say('Тварь почти схватила тебя... но ты вырвался!',1.5); } }
-  if(P.z>=CHASE_END_Z-6){ finishAct1(); }
+  if(P.z>=(S.port?CHASE_END_Z+2:CHASE_END_Z-6)){ finishAct1(); }
   if(S.part===3&&!S.port&&W.group){
     W.group.visible=true;
     W.x=clamp(M.x+1.7,-2.8,2.8); W.z=Math.max(2,M.z-1.4); W.yaw=PI; W.moving=true; W.walkPhase+=dt*12;
@@ -5832,7 +5875,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.61'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.62'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
