@@ -277,10 +277,6 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
     <button class="actBtn active" id="actBtn1" data-act="1">АКТ I<br>ПОСЛЕДНИЙ ЭФИР</button>
     <button class="actBtn locked" id="actBtn2" data-act="2">АКТ II<br>ОСОБНЯК</button>
     <button class="actBtn locked" id="actBtn3" data-act="3">АКТ III<br>ВЫШКА ЭФИРА</button>
-      <div style="display:flex;gap:8px;margin-top:10px;width:100%">
-        <button class="actBtn" id="nightBtn" style="flex:1">🌙 ОДНА НОЧЬ</button>
-        <button class="actBtn" id="dailyBtn" style="flex:1">📅 ВЫЗОВ ДНЯ</button>
-      </div>
       <button class="actBtn" id="resumeBtn" style="margin-top:8px;width:100%">▶ ПРОДОЛЖИТЬ</button>
   </div>
   <div id="menuContent">
@@ -302,7 +298,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.63</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.64</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -653,7 +649,6 @@ const ACH=[
   {id:'p3',ic:'❄',n:'ДВА БРАТА',d:'Пройди все 3 акта части 3'},
   {id:'d10',ic:'🔥',n:'УПРЯМЫЙ',d:'Погибни 10 раз — и не сдавайся'},
   {id:'p4',ic:'🟠',n:'ЦЕНТР «К-88»',d:'Пройди все 3 акта части 4'},
-  {id:'night6',ic:'🌙',n:'ДО ШЕСТИ УТРА',d:'Переживи «Одну ночь» — 6 минут против двух тварей'},
   {id:'prol',ic:'📼',n:'СВИДЕТЕЛЬ 1986',d:'Пройди пролог — ночь побега К-87'},
   {id:'end1',ic:'📼',n:'ПАМЯТЬ',d:'Оставь кассету братьям в финале'},
   {id:'end2',ic:'🔥',n:'ТИШИНА',d:'Сотри кассету в финале'},
@@ -1459,8 +1454,8 @@ function updateHorrorFX(dt, fear){
   }
 }
 const GR = {};
-const COL = {apt:[],apt3:[],chase:[],act2:[],act3:[],act4:[],act5:[]};
-const SPOTS = {apt:[],apt3:[],act2:[],act3:[],act4:[],act5:[]};
+const COL = {apt:[],apt3:[],chase:[],act2:[],act3:[],act4:[],act5:[],port:[]};
+const SPOTS = {apt:[],apt3:[],act2:[],act3:[],act4:[],act5:[],port:[]};
 let curG = 'apt';
 let INT = [];
 const ENV = {
@@ -1469,6 +1464,7 @@ const ENV = {
   act2:{bg:0x040604,fog:.05,h:[0x35432f,0x080a08,.22]},
   act3:{bg:0x050408,fog:.045,h:[0x3c2036,0x0c080c,.2]},
   lab:{bg:0x040810,fog:.042,h:[0x32586a,0x061018,.24]},
+  port:{bg:0x08131a,fog:.026,h:[0x6a9298,0x0b161b,.42]},
   mall:{bg:0x080d14,fog:.028,h:[0x3c5468,0x080e16,.34]}
 };
 function setEnv(k){ const e=ENV[k]; scene.background.setHex(e.bg); scene.fog.color.setHex(e.bg); scene.fog.density=e.fog; hemi.color.setHex(e.h[0]); hemi.groundColor.setHex(e.h[1]); hemi.intensity=e.h[2]; }
@@ -1485,6 +1481,7 @@ function showLevel(k){
   GR.apt.visible = (k==='apt'||k==='street');
   if(GR.apt3) GR.apt3.visible = (k==='apt3');
   GR.chase.visible = (k==='street');
+  if(GR.port) GR.port.visible = (k==='port');
   GR.act2.visible = (k==='act2');
   GR.act3.visible = (k==='act3');
   if(GR.act4) GR.act4.visible = (k==='act4');
@@ -2162,6 +2159,107 @@ function buildPortProps(g){
   const sign=new THREE.Mesh(new THREE.PlaneGeometry(6.2,1.15),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide,toneMapped:false}));
   sign.position.set(0,3.4,CHASE_END_Z+1.72); sign.rotation.y=PI; portProps.add(sign);
   portProps.visible=false;
+}
+let portRepairNodes=[], portStealthGate=null, portStealthGateBlock=null;
+function buildPortStealth(){
+  const g=GR.port=new THREE.Group(); scene.add(g);
+  const deck=new THREE.Mesh(new THREE.PlaneGeometry(38,76),smat(0x303b3d,.92,.16));
+  deck.rotation.x=-PI/2; deck.position.set(200,.01,34); deck.receiveShadow=true; g.add(deck);
+  const waterM=smat(0x08242d,.38,.42,{emissive:0x03141a,emissiveIntensity:.3});
+  [-1,1].forEach(side=>{
+    const water=new THREE.Mesh(new THREE.PlaneGeometry(14,86),waterM);
+    water.rotation.x=-PI/2; water.position.set(200+side*25,-.08,34); g.add(water);
+    const quay=new THREE.Mesh(new THREE.BoxGeometry(1.2,.7,76),smat(0x586365,.86,.12));
+    quay.position.set(200+side*18.6,.25,34); g.add(quay);
+    const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,1.3,76),smat(0x293537,.65,.42));
+    rail.position.set(200+side*17.9,.95,34); g.add(rail);
+  });
+  addCol('port',181.5,34,.8,74,true); addCol('port',218.5,34,.8,74,true);
+  addCol('port',200,-2,38,.8,true); addCol('port',200,70,38,.8,true);
+  const palette=[0x8a3020,0x20506a,0x2f6038,0x7a5a18,0x5a5a62];
+  const makeContainer=(x,z,w,d,i)=>{
+    const mat=smat(palette[i%palette.length],.86,.28);
+    const box=new THREE.Mesh(new THREE.BoxGeometry(w,4.7,d),mat);
+    box.position.set(x,2.38,z); g.add(box);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(w+.08,.16,d+.08),smat(0x303a3d,.72,.44));
+    top.position.set(x,4.82,z); g.add(top);
+    for(let n=0;n<Math.floor(w/1.35);n++){
+      const rib=new THREE.Mesh(new THREE.BoxGeometry(.055,4.25,.075),smat(0x161e20,.62,.48));
+      rib.position.set(x-w/2+.55+n*1.35,2.38,z-d/2-.04); g.add(rib);
+    }
+    addCol('port',x,z,w,d,true);
+  };
+  [[191,12,7.5,10.5],[209,12,7.5,10.5],[191,31,7.5,10.5],[209,31,7.5,10.5],[191,50,7.5,10.5],[209,50,7.5,10.5]]
+    .forEach((p,i)=>makeContainer(...p,i));
+  makeContainer(200,24,6.2,3.8,3);
+  makeContainer(202,44,6.2,3.8,4);
+  const hideAt=[
+    {x:185.4,z:16,yaw:PI,label:'ПОД ТЕНТОМ У КОНТЕЙНЕРА'},
+    {x:214.6,z:35,yaw:0,label:'В ТЕХНИЧЕСКОЙ НИШЕ'},
+    {x:185.4,z:55,yaw:PI,label:'ЗА ГРУЗОВЫМИ ЯЩИКАМИ'}
+  ];
+  hideAt.forEach((p,i)=>{
+    const hide=new THREE.Group();
+    const metal=smat(0x202c2e,.72,.4), tarp=smat(i===1?0x344047:0x273337,.95,.05);
+    const side=i===1?1:-1, cx=p.x+side*.65;
+    [[-.7,1.05,0],[.7,1.05,0],[0,2.1,0]].forEach(([dx,y,dz])=>{
+      const top=y===2.1;
+      const b=new THREE.Mesh(new THREE.BoxGeometry(top ? 1.5 : .12,top ? .12 : 2.1,.12),metal);
+      b.position.set(cx+dx,y,p.z+dz); hide.add(b);
+    });
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,1.55),tarp);
+    roof.position.set(cx,2.16,p.z); hide.add(roof);
+    const back=new THREE.Mesh(new THREE.BoxGeometry(1.5,2.1,.12),tarp);
+    back.position.set(cx,1.05,p.z+side*.72); hide.add(back);
+    g.add(hide);
+    SPOTS.port.push({g:'port',label:p.label,cx:p.x,cz:p.z,yaw:p.yaw,enter:{x:p.x,z:p.z},inside:{x:p.x-side*.32,z:p.z,y:.48},route:[]});
+  });
+  portRepairNodes=[];
+  [15,36,57].forEach((z,i)=>{
+    const unit=new THREE.Group();
+    const caseM=smat(0x344044,.62,.5), faceM=smat(0x10191b,.42,.52);
+    const baseBox=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.5,.55),caseM); baseBox.position.y=.78; unit.add(baseBox);
+    const face=new THREE.Mesh(new THREE.BoxGeometry(.84,.9,.08),faceM); face.position.set(0,.92,-.31); unit.add(face);
+    const lever=new THREE.Mesh(new THREE.BoxGeometry(.1,.42,.1),smat(0x9a753b,.5,.65));
+    lever.position.set(.26,1.55,-.33); lever.rotation.x=-.25; unit.add(lever);
+    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xff3229,toneMapped:false}));
+    lamp.position.set(-.25,1.32,-.35); unit.add(lamp);
+    const labelTex=ctex(128,44,(c,w,h)=>{
+      c.fillStyle='#11191b'; c.fillRect(0,0,w,h); c.fillStyle='#d5e0dc';
+      c.font='bold 17px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText('ЩИТОК '+(i+1),w/2,h/2);
+    });
+    const label=new THREE.Mesh(new THREE.PlaneGeometry(.8,.27),new THREE.MeshBasicMaterial({map:labelTex,side:THREE.DoubleSide,toneMapped:false}));
+    label.position.set(0,1.8,-.34); unit.add(label);
+    unit.position.set(200,0,z); g.add(unit);
+    const glow=new THREE.PointLight(0xff3028,1.5,5,2); glow.position.set(200,1.9,z-.4); g.add(glow);
+    portRepairNodes.push({x:200,z,unit,lamp,glow,fixed:false});
+  });
+  const gate=new THREE.Group();
+  const gateM=smat(0x354144,.66,.55), redM=smat(0x4b1b1b,.6,.34,{emissive:0x350808,emissiveIntensity:.35});
+  [-3.6,3.6].forEach(x=>{
+    const post=new THREE.Mesh(new THREE.BoxGeometry(.45,4.5,.5),gateM); post.position.set(x,2.25,0); gate.add(post);
+  });
+  portStealthGate=new THREE.Mesh(new THREE.BoxGeometry(7.5,.48,.42),redM);
+  portStealthGate.position.set(0,4.2,0); gate.add(portStealthGate);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),new THREE.MeshBasicMaterial({color:0xff3029,toneMapped:false}));
+  lamp.position.set(0,3.45,-.3); gate.add(lamp); portStealthGate.userData.lamp=lamp; gate.userData.lamp=lamp;
+  gate.position.set(200,0,66.5); g.add(gate);
+  portStealthGateBlock=addCol('port',200,66.5,7.4,.5,true);
+  const gateLight=new THREE.PointLight(0xff342a,2.5,8,2); gateLight.position.set(200,3.2,64.5); g.add(gateLight);
+  for(let z=8;z<66;z+=12){
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.1,.16,7,8),smat(0x263336,.68,.5));
+    pole.position.set(z%24?179.9:220.1,3.5,z); g.add(pole);
+    const hood=new THREE.Mesh(new THREE.BoxGeometry(.8,.22,.48),smat(0x313d3f,.6,.5));
+    hood.position.set(z%24?179.9:220.1,7,z); g.add(hood);
+    const light=new THREE.PointLight(0x82c9c4,4,15,2);
+    light.position.set(z%24?179.9:220.1,6.7,z); g.add(light);
+  }
+  const ship=new THREE.Group();
+  const hull=new THREE.Mesh(new THREE.BoxGeometry(7,2.2,19),smat(0x1e2c32,.75,.32)); hull.position.y=1.1; ship.add(hull);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(3,2.6,4),smat(0x36464a,.78,.2)); cabin.position.set(0,3.3,5); ship.add(cabin);
+  ship.position.set(230,0,42); g.add(ship);
+  g.visible=false;
 }
 function applyPortLook(on){
   if(!portProps) return;
@@ -3235,7 +3333,7 @@ function resetCommon(){
   [M,W].forEach(E=>Object.assign(E,{state:'idle',alert:0,canSee:false,sawHide:false,wp:0,queue:null,wave:0,jaw:0,reach:false,moving:false,steer:1,stuckT:0,listen:0,grace:0}));
   M.group.visible=false; W.group.visible=false; if(H) H.group.visible=false; if(mLamp) mLamp.visible=false; releaseInteract();
   try{ if(mallBuddy){ scene.remove(mallBuddy); mallBuddy=null; } }catch(_){ }
-  S.fear=0; S.paused=false; S.radio=false; S.deadT=0; S.creakT=12; S.port=false; S.throwCd=0; S.mplay=false; S.mAtkCd=0; S.epi=false; S.oneNight=false; S.daily=false; try{ applyQuality(); }catch(_){ } try{ renderer.toneMappingExposure=1.22; }catch(_){ }
+  S.fear=0; S.paused=false; S.radio=false; S.deadT=0; S.creakT=12; S.port=false; S.throwCd=0; S.mplay=false; S.mAtkCd=0; S.epi=false; try{ applyQuality(); }catch(_){ } try{ renderer.toneMappingExposure=1.22; }catch(_){ }
   ['mall_amb','creepy_amb','drone','rain','music_box','trailer2','horror_music','step_monster','breathing','projector','cry','radio_static','heartbeat','step_tile','step_wood','step_snow','christmas','knock','whisper','growl','jumpscare2','ding','siren'].forEach(k=>SFX.stop(k)); S._xm=0;
   $('radioModal').classList.add('hidden'); Sound.radioStop();
   $('camsUI').classList.add('hidden'); $('officeUI').classList.add('hidden');
@@ -3262,7 +3360,7 @@ function startAct(n,retry){
     else startAct1(retry&&S.introSeen);
   }
   else if(n===2){
-    if(S.part===4){ resetCommon(); S.port=true; applyPartCreatures(4,true); startChase(false); actCard('АКТ II','ЗАКРЫТЫЙ ПОРТ'); say('К-88 ЗАМКНУЛ ТЕБЯ НА ЗАКРЫТОМ ПОРТУ! ОН ЗНАЕТ КАЖДЫЙ ПРОХОД МЕЖДУ КОНТЕЙНЕРАМИ. БЕГИ К КПП!',4.5); }
+    if(S.part===4){ LV[2]=LV_PORT; LV_PORT.nav=null; startStealth(2); }
     else if(S.part===2){ LV[2]=LV_LAB; LV[2].nav=null; startStealth(2); }
     else if(S.part===3){ LV[2]=LV_APT3; LV[2].nav=null; startApt3(); }
     else startMansion();
@@ -4193,6 +4291,9 @@ const LV_TOWER={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},cloc
 const LV_LAB={g:'act4',env:'lab',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:4*60+20,spawn:{x:200.5,z:31},
       patrol:[{x:200,z:4},{x:196.5,z:6.5},{x:196.5,z:16},{x:196.5,z:26},{x:200,z:31},{x:203.5,z:26},{x:203.5,z:16},{x:203.5,z:6.5},{x:200,z:10.8},{x:200,z:13.2},{x:204,z:18},{x:211,z:18},{x:211,z:9},{x:211,z:15},{x:211,z:27},{x:211,z:18},{x:204,z:18},{x:200,z:18},{x:200,z:22.8},{x:200,z:25.2},{x:196,z:18},{x:189,z:18},{x:189,z:9},{x:189,z:15},{x:189,z:27},{x:189,z:18},{x:196,z:18},{x:200,z:38},{x:200,z:42.5},{x:197.6,z:40.05},{x:194.4,z:41.4},{x:202.4,z:40.05},{x:205.6,z:40.1},{x:200,z:-3},{x:196.5,z:-6},{x:203.5,z:-6}],
       patrolSpd:1.9,chaseSpd:4.4,hear:.85,sight:1.12};
+const LV_PORT={g:'port',env:'port',amb:'street',start:{x:200,z:3,yaw:PI},clock:22*60+40,spawn:{x:200,z:51},
+      patrol:[{x:200,z:6},{x:200,z:18},{x:196,z:21},{x:195,z:29},{x:200,z:34},{x:205,z:40},{x:196,z:47},{x:196,z:53},{x:200,z:60},{x:205,z:35},{x:205,z:17}],
+      patrolSpd:1.65,chaseSpd:4.8,hear:1.2,sight:1.02};
 const LV_MALL={g:'act5',env:'mall',amb:'hall',start:{x:200,z:48,yaw:0},clock:22*60+10,spawn:{x:200,z:4},
       patrol:[{x:200,z:4},{x:195.5,z:8},{x:186,z:8},{x:195.5,z:8},{x:195.5,z:20},{x:186,z:20},{x:195.5,z:20},{x:195.5,z:32},{x:186,z:32},{x:195.5,z:32},{x:195.5,z:44},{x:186,z:44},{x:195.5,z:44},{x:195.5,z:52},{x:200,z:56},{x:204.5,z:52},{x:204.5,z:44},{x:214,z:44},{x:204.5,z:44},{x:204.5,z:32},{x:214,z:32},{x:204.5,z:32},{x:204.5,z:20},{x:214,z:20},{x:204.5,z:20},{x:204.5,z:8},{x:214,z:8},{x:204.5,z:8},{x:204.5,z:4},{x:200,z:4}],
       patrolSpd:1.6,chaseSpd:4.2,hear:1.2,sight:1.1};
@@ -4269,7 +4370,7 @@ function buildApt3Floor(g,A,ox,f){
     enter:{x:ox-5.1,z:6.2},inside:{x:ox-6.8,z:6.2,y:.5}});
 }
 
-const LV = { 3:LV_TOWER };
+const LV = { 2:LV_PORT, 3:LV_TOWER };
 const LV_AIR={g:'act3',env:'act3',amb:'studio',start:{x:200,z:2.5,yaw:PI},clock:23*60+55,spawn:{x:194,z:31},
   patrol:[{x:200,z:4},{x:205,z:8},{x:205,z:14},{x:200,z:18},{x:195,z:14},{x:195,z:8},{x:200,z:12},{x:205,z:21},{x:205,z:28},{x:200,z:24},{x:195,z:21},{x:195,z:28},{x:200,z:31},{x:196,z:10},{x:204,z:24}],
   patrolSpd:2.4,chaseSpd:5.1,hear:1.5,sight:1.25};
@@ -4574,11 +4675,13 @@ function startStealth(n){
     W.x=195; W.z=32; W.yaw=PI; W.state='patrol'; W.wp=0; W.alert=0; W.grace=6; W.lostT=0; W.listen=0; W.pickT=0; W.tx=W.x; W.tz=W.z;
     W.group.visible=true; W.group.position.set(W.x,0,W.z);
   }
-  if(S.part===2||(S.part===4&&S.act===1)||S.part===5){ setupLab(); addNotes(NY_NOTES.lab,'act4'); } else setupAct3();
+  if(S.part===2||(S.part===4&&S.act===1)||S.part===5){ setupLab(); addNotes(NY_NOTES.lab,'act4'); }
+  else if(S.part===4&&S.act===2) setupPort();
+  else setupAct3();
   refreshUI();
-  const lvName=S.part===5?'ПРОЛОГ · ЛАБОРАТОРИЯ':(S.part===2?'ЛАБОРАТОРИЯ':(S.part===4?'ЦЕНТР ПО РАБОТАМ':'ВЫШКА ЭФИРА'));
+  const lvName=S.part===5?'ПРОЛОГ · ЛАБОРАТОРИЯ':(S.part===2?'ЛАБОРАТОРИЯ':(S.part===4&&S.act===2?'ПОРТ · ПОИСК И РЕМОНТ':(S.part===4?'ЦЕНТР ПО РАБОТАМ':'ВЫШКА ЭФИРА')));
   actCard('АКТ '+['I','II','III'][S.act-1], lvName);
-  if(S.part===4){ setTask('ЗАПУСТИ 3 РЕАКТОРА И БЕГИ К СЕВЕРНОМУ ВЫХОДУ. ОРАНЖЕВЫЙ ЗНАЕТ ЗДЕСЬ КАЖДЫЙ КОРИДОР!'); say('К-88 ВЕРНУЛСЯ ТУДА, ГДЕ РОДИЛСЯ. ЗАПУСТИ 3 РЕАКТОРА (ДВА — В КАБИНЕТАХ ЮГА) И БЕГИ К СЕВЕРНОМУ ВЫХОДУ. НЕ БЕГИ БЕЗ НАДОБНОСТИ И НЕ СВЕТИ!',5.5); W.group.visible=false; if(renderer){ renderer.setPixelRatio(Math.min(devicePixelRatio,1.1)); renderer.setSize(innerWidth,innerHeight); } }
+  if(S.part===4&&S.act===1){ setTask('ЗАПУСТИ 3 РЕАКТОРА И БЕГИ К СЕВЕРНОМУ ВЫХОДУ. ОРАНЖЕВЫЙ ЗНАЕТ ЗДЕСЬ КАЖДЫЙ КОРИДОР!'); say('К-88 ВЕРНУЛСЯ ТУДА, ГДЕ РОДИЛСЯ. ЗАПУСТИ 3 РЕАКТОРА (ДВА — В КАБИНЕТАХ ЮГА) И БЕГИ К СЕВЕРНОМУ ВЫХОДУ. НЕ БЕГИ БЕЗ НАДОБНОСТИ И НЕ СВЕТИ!',5.5); W.group.visible=false; if(renderer){ renderer.setPixelRatio(Math.min(devicePixelRatio,1.1)); renderer.setSize(innerWidth,innerHeight); } }
 }
 function startMall(){
   resetCommon(); curG='act5'; showLevel('act5'); setEnv('mall'); Sound.setAmbience('hall');
@@ -4662,6 +4765,44 @@ function setupAct3(){
   say(S.part===3?'АКТ III: ВЫШКА ЭФИРА. Пришли ОБА брата — чёрный и белый. Они охотятся вдвоём с разных сторон. Не шуми.'
     :(S.part===2?'АКТ III: ВЫШКА ЭФИРА. Тебя выслеживает БЕЛЫЙ БРАТ. Он терпелив и зорок. Не шуми.'
     :'АКТ III: ВЫШКА ЭФИРА. Тебя выслеживает ЧЁРНЫЙ БРАТ. Он быстрый и злой. Не шуми.'),5);
+}
+function setupPort(){
+  const O=S.o={repairs:0};
+  if(portStealthGate){ portStealthGate.position.y=4.2; portStealthGate.userData.lamp.material.color.setHex(0xff3029); }
+  if(portStealthGateBlock) portStealthGateBlock.on=true;
+  portRepairNodes.forEach((node,i)=>{
+    node.fixed=false;
+    node.lamp.material.color.setHex(0xff3229);
+    node.glow.intensity=1.5;
+    INT.push({g:'port',x:node.x,z:node.z,r:2.2,hold:2.4,label:'ПОЧИНИТЬ ЭЛЕКТРОЩИТОК '+(i+1),enabled:()=>!node.fixed,use(){
+      node.fixed=true; O.repairs++; node.lamp.material.color.setHex(0x49ff9b); node.glow.color.setHex(0x45ff91); node.glow.intensity=4;
+      Sound.powerUp(); P.shake=.18; P.noise=Math.max(P.noise,7); elog('он починил электрощиток в порту');
+      if(M.state!=='chase'){ M.state='investigate'; M.tx=node.x; M.tz=node.z; M.stateT=0; M.alert=.4; }
+      if(O.repairs===portRepairNodes.length){
+        if(portStealthGate) portStealthGate.userData.lamp.material.color.setHex(0x49ff9b);
+        setTask('ЭЛЕКТРИЧЕСТВО ВОССТАНОВЛЕНО · ИДИ К ВОРОТАМ И ОТКРОЙ ИХ [E]');
+        say('ПИТАНИЕ ВОССТАНОВЛЕНО. ЩИТОК У ВОРОТ ЗАГОРЕЛСЯ ЗЕЛЁНЫМ — ОТКРОЙ ВЫХОД.',3.5);
+      }else{
+        setTask('ПОЧИНИ ЩИТКИ: '+O.repairs+'/3 · ПАТРУЛЬ СЛЫШИТ ШУМ');
+        say('ЩИТОК '+(i+1)+' ПОЧИНЕН · ПИТАНИЕ '+O.repairs+'/3',2);
+      }
+    }});
+  });
+  INT.push({g:'port',x:200,z:63,r:2.8,label:'ОТКРЫТЬ ВОРОТА КПП',enabled:()=>O.repairs===portRepairNodes.length,use(){
+    if(portStealthGateBlock) portStealthGateBlock.on=false;
+    if(portStealthGate) portStealthGate.position.y=8.2;
+    Sound.breakDoor(); Sound.powerUp(); finishPortAct();
+  }});
+  M.grace=8; M.state='patrol'; M.group.visible=true; M.group.position.set(M.x,0,M.z);
+  W.group.visible=false;
+  setTask('ВОССТАНОВИ ПИТАНИЕ: ПОЧИНИ 3 ЭЛЕКТРОЩИТКА · ПРЯЧЬСЯ ОТ К-88');
+  say('ПОРТ ЗАКРЫТ. ИДИ ПО ПРИЧАЛУ, ПОЧИНИ ТРИ СЛОМАННЫХ ЭЛЕКТРОЩИТКА И ОТКРОЙ ВОРОТА КПП. К-88 ПАТРУЛИРУЕТ МЕЖДУ КОНТЕЙНЕРАМИ. Приседай, выключай фонарь и прячься в нишах.',6.5);
+}
+function finishPortAct(){
+  if(S.phase==='dead') return;
+  Save.prog[4]=Math.max(Save.prog[4]||1,2); store.set('save',Save);
+  Sound.powerUp(); Sound.stinger(); addScore(2); M.group.visible=false;
+  showEnd('win','ПОРТ ПРОЙДЕН','Три щитка снова под напряжением. Ворота открыты — ты выбрался с причала, пока К-88 искал тебя среди контейнеров.',{next:true});
 }
 function setupLab(){
   const O=S.o=S.part===5?{capsules:0,done:false}:{gens:0,done:false};
@@ -4776,10 +4917,6 @@ function levelUpdate(dt){
   if(S.thT<=0&&(Sound._amb==='apt'||Sound._amb==='street')){ S.thT=rand(18,42); SFX.play('thunder',.5);
     if(curG==='apt'&&lightWindow){ const lw=lightWindow.intensity; lightWindow.intensity=30; setTimeout(()=>{ if(lightWindow) lightWindow.intensity=lw; },140); }
     const sf=$('staticFlash'); sf.style.background='#cfe0ff'; sf.style.opacity='.22'; setTimeout(()=>sf.style.opacity=0,120); }
-  if(S.oneNight&&S.phase==='play'){
-    S.nightT-=dt; setTask((S.daily?'📅 ВЫЗОВ ДНЯ · ':'🌙 ОДНА НОЧЬ · ДЕРЖИСЬ ')+Math.floor(Math.max(0,S.nightT)/60)+':'+('0'+Math.floor(Math.max(0,S.nightT)%60)).slice(-2));
-    if(S.nightT<=0){ S.oneNight=false; achv('night6'); showEnd('win','ТЫ ПЕРЕЖИЛ НОЧЬ','6:00. Сирена вдалеке. Обе твари растворились в темноте — пока что.',{noStats:true}); return; }
-  }
   if(curG==='act4'&&a4.gens) a4.gens.forEach((gn,i)=>{ if(gn.on){
     gn.ring.rotation.x+=dt*2.4; gn.ring.rotation.y+=dt*1.6;
     if(gn.glow) gn.glow.intensity=5+Math.sin(S.elapsed*5+i*2.1)*1.6;
@@ -5381,18 +5518,6 @@ function startPrologue(){
   startStealth(1);
   setTask('ПРОЛОГ · ЗАПРИ 3 ЗАМКА КАПСУЛ И НАСТРОЙ ЭФИР');
   say('8 декабря 1986. Ты — техник Центра. Капсула К-87 просится наружу. Запри все 3 замка и настрой эфир на зачистку. НЕ ШУМИ.',6);
-}
-function startSurvival(daily){
-  Sound.init(); Sound.resume();
-  S.daily=!!daily;
-  S.part=1; S.act=1; S.sel=1; S.partSel=1;
-  LV[1]=LV_LAB; LV[1].nav=null;
-  startStealth(1);
-  S.oneNight=true; S.nightT=360;
-  W.group.visible=true; W.state='patrol'; W.grace=25; W.x=204; W.z=28; W.wp=0; W.alert=0;
-  if(daily){ try{ renderer.toneMappingExposure=1.0; }catch(_){ } M.grace=6; }
-  setTask((daily?'📅 ВЫЗОВ ДНЯ':'🌙 ОДНА НОЧЬ')+' · ПРОДЕРЖИСЬ 6 МИНУТ');
-  say(daily?'Вызов дня. Лаборатория темнее. ОБЕ твари уже внутри. Продержись до 6:00!':'Одна ночь в Центре. ОБЕ твари ищут тебя. Продержись до 6:00 утра!',5);
 }
 function startEpilogue(){
   if(S.phase==='dead') return;
@@ -6013,7 +6138,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.63'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.64'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
@@ -6298,8 +6423,6 @@ function setupUI(){
   $('creditsBtn').onclick=()=>$('creditsModal').classList.remove('hidden');
   $('closeCreditsBtn').onclick=()=>$('creditsModal').classList.add('hidden');
   $('prologueBtn').onclick=()=>{ $('secretModal').classList.add('hidden'); startPrologue(); };
-  $('nightBtn').onclick=()=>{ $('secretModal').classList.add('hidden'); startSurvival(false); };
-  $('dailyBtn').onclick=()=>{ $('secretModal').classList.add('hidden'); startSurvival(true); };
   $('secretBtn').onclick=()=>{
     const tot=NY_NOTES.lab.length+NY_NOTES.mall.length+NY_NOTES.tower.length, got=Save.notes||0;
     const el=$('secretNotes');
@@ -6334,7 +6457,7 @@ function setupUI(){
     S.partSel=p; S.sel=1; refreshActButtons();
   }));
   document.addEventListener('pointerdown',function _u(){ Sound.init(); Sound.resume(); document.removeEventListener('pointerdown',_u); },{once:true});
-  $('retryBtn').onclick=()=>{ Sound.init(); if(S.mplay){ startMonsterMode(); return; } if(S.oneNight){ startSurvival(S.daily); return; } startAct(S.act,true); };
+  $('retryBtn').onclick=()=>{ Sound.init(); if(S.mplay){ startMonsterMode(); return; } startAct(S.act,true); };
   $('nextActBtn').onclick=()=>{ Sound.init(); if(S.nextPartFlag){ S.nextPartFlag=false; S.partSel=Math.min(3,S.part+1); S.sel=1; refreshActButtons(); startAct(1,false); } else startAct(Math.min(3,S.act+1),false); };
   $('endMenuBtn').onclick=toMenu;
   $('boardBtn').onclick=()=>{ renderBoard(); $('boardModal').classList.remove('hidden'); };
@@ -6407,7 +6530,7 @@ function update(dt){
   else if(ph==='search1'){ updatePlayer(dt); searchUpdate(dt); }
   else if(ph==='after1'){ updatePlayer(dt); after1Update(dt); }
   else if(ph==='chase'){ if(S.radio) updateRadio(dt); else chaseUpdate(dt); }
-  else if(ph==='play'){ updatePlayer(dt); if(S.phase==='play'){ if(S.mplay) monsterModeUpdate(dt); else { stealthMonster(dt); if(S.part===3||S.oneNight) stealthWhite(dt); levelUpdate(dt); updateRadio(dt); if(!S.radio) SFX.loop('radio_static',.03+S.fear*.07); ambientScare(dt); } } }
+  else if(ph==='play'){ updatePlayer(dt); if(S.phase==='play'){ if(S.mplay) monsterModeUpdate(dt); else { stealthMonster(dt); if(S.part===3) stealthWhite(dt); levelUpdate(dt); updateRadio(dt); if(!S.radio) SFX.loop('radio_static',.03+S.fear*.07); ambientScare(dt); } } }
   else if(ph==='a2intro'){ a2introUpdate(dt); }
   else if(ph==='a2night'){ updatePlayer(dt); act2Update(dt); }
   else if(ph==='wave'){ updatePlayer(dt); waveUpdate(dt); }
@@ -6633,7 +6756,7 @@ function buildChips(){
 }
 
 function init(){
-  init3D(); buildApartment(); buildApt3(); applyQuality(); buildChase(); buildAct2(); buildMansion(); buildAct3(); buildLab(); buildMall(); buildMonsters(); buildChips();
+  init3D(); buildApartment(); buildApt3(); applyQuality(); buildChase(); buildAct2(); buildMansion(); buildAct3(); buildLab(); buildMall(); buildPortStealth(); buildMonsters(); buildChips();
   buildNewYear();
   setupInput(); setupUI(); refreshActButtons(); initHorrorFX(); drawBloodStains(); toMenu(); drawTV();
   requestAnimationFrame(loop);
