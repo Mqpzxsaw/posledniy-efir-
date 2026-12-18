@@ -298,7 +298,7 @@ select{background:#12151c;color:#e8e8ea;border:1px solid #3a2a30;padding:9px 12p
       <button id="secretBtn" class="hidden" style="border-color:#ffd24a;color:#ffd24a">✦ СЕКРЕТНОЕ МЕНЮ</button>
     </div>
     <div id="menuHint"></div>
-    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.65</div>
+    <div class="sub" id="saveInfo" style="margin-top:6px">ЧАСТЕЙ ПРОЙДЕНО: 0/3 · СМЕРТЕЙ: 0 · ЗАПИСОК: 0/6 · v10.66</div>
   </div>
   <div id="ticker"><div class="tk">
     <span>87.6 МГц · МЁРТВАЯ ВОЛНА · 31 ДЕКАБРЯ 1986 · НЕ ОТВЕЧАЙ, ЕСЛИ ОН ПОМАШЕТ ТЕБЕ · СЛЫШИТЕ ШАГИ? — ЭТО НЕ СОСЕДИ · ЭФИР ПРЕРВАН</span>
@@ -1858,6 +1858,7 @@ function buildApartment(){
    а layoutChase() раскидывает их по трассе заново каждый забег. */
 const obsPool = {pipe:[],barrier:[],car:[],split:[]};
 let chaseObs = [], splitFx = [];
+let chaseRelays=[];
 let streetProps=[], portProps=null, portGate=null, portConsole=null;
 const CHASE_END_Z = 184;
 function addNightSky(g,cx,cz){
@@ -2064,6 +2065,23 @@ function buildChase(){
   const df=new THREE.Mesh(new THREE.BoxGeometry(3.4,3.4,.5),smat(0x221810)); df.position.set(0,1.7,CHASE_END_Z+2); g.add(df);
   const ed=new THREE.Mesh(new THREE.BoxGeometry(2.1,2.6,.1),smat(0x111111,.5,.5,{emissive:0x0a4a8a,emissiveIntensity:.8})); ed.position.set(0,1.3,CHASE_END_Z+1.7); g.add(ed);
   const el=new THREE.PointLight(0x4090ff,20,14,2); el.position.set(0,2.5,CHASE_END_Z-2); g.add(el);
+  chaseRelays=[50,100,150].map((z,i)=>{
+    const relay=new THREE.Group(), steel=smat(0x29333a,.55,.55), red=new THREE.MeshBasicMaterial({color:0xff3545,toneMapped:false});
+    [-3.35,3.35].forEach(x=>{ const post=new THREE.Mesh(new THREE.BoxGeometry(.24,4.35,.32),steel); post.position.set(x,2.1,0); relay.add(post); });
+    const beam=new THREE.Mesh(new THREE.BoxGeometry(6.95,.28,.36),steel); beam.position.y=4.18; relay.add(beam);
+    const signTex=ctex(384,80,(c,w,h)=>{
+      c.fillStyle='#11191e'; c.fillRect(0,0,w,h); c.strokeStyle='#ff3545'; c.lineWidth=5; c.strokeRect(4,4,w-8,h-8);
+      c.fillStyle='#f0e9df'; c.font='bold 30px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText('РЕТРАНСЛЯТОР '+(i+1)+' · 87.6',w/2,h/2);
+    });
+    const sign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.72),new THREE.MeshBasicMaterial({map:signTex,side:THREE.DoubleSide,toneMapped:false}));
+    sign.position.set(0,3.55,-.2); relay.add(sign);
+    const lamp=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),red.clone()); lamp.position.set(0,4.15,0); relay.add(lamp);
+    const light=new THREE.PointLight(0xff3545,5,12,2); light.position.set(0,3.65,0); relay.add(light);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.035,6,40),new THREE.MeshBasicMaterial({color:0xff3545,transparent:true,opacity:.85,toneMapped:false})); ring.rotation.x=-PI/2; ring.position.y=.08; relay.add(ring);
+    relay.position.z=z; relay.visible=false; g.add(relay);
+    return {z,group:relay,lamp,light,ring};
+  });
   // путеводные искры (ведут к убежищу)
   for(let i=0;i<40;i++){
     const spk=new THREE.Mesh(new THREE.SphereGeometry(.06,6,6),new THREE.MeshBasicMaterial({color:0x66ddff,transparent:true,opacity:.7,toneMapped:false}));
@@ -2355,12 +2373,14 @@ function layoutChase(){
   obsPool.car.forEach(o=>o.grp.visible=false);
   obsPool.split.forEach(o=>o.grp.visible=false);
   const slots=[]; for(let z=30;z<=168;z+=16) slots.push(z);
-  shuffleArr(slots);
-  const others=shuffleArr(['pipe','pipe','barrier','barrier','car','car']);
+  const finaleRun=S.part===4&&S.act===3;
+  if(!finaleRun) shuffleArr(slots);
+  const others=finaleRun?['pipe','barrier','car','car','barrier','pipe']:shuffleArr(['pipe','pipe','barrier','barrier','car','car']);
   const splitIdx=[1,4,7];
   const types=[]; let oi=0;
   for(let i=0;i<9;i++){ if(splitIdx.includes(i)) types.push('split'); else types.push(others[oi++]); }
   const used={pipe:0,barrier:0,car:0,split:0};
+  let finaleCar=0;
   guideLights = guideLights.filter(g=>g.drift);
   splitFx = [];
   obsPool.split.forEach(o=>{ o.pts.visible=false; });
@@ -2371,12 +2391,12 @@ function layoutChase(){
     if(type==='pipe') chaseObs.push({type,zIn:z,hint:'ПРИСЕДАЙ! (C / ⬇)'});
     else if(type==='barrier') chaseObs.push({type,zIn:z,hint:'ПРЫГАЙ! (ПРОБЕЛ / ⬆)'});
     else if(type==='car'){
-      const cx=pick([-1.7,1.7]);
+      const cx=finaleRun?[-1.7,1.7][finaleCar++%2]:pick([-1.7,1.7]);
       item.grp.position.x=cx;
       chaseObs.push({type,zIn:z-2.3,zOut:z+2.3,x0:cx-1.2,x1:cx+1.2,hint:cx<0?'ВПРАВО! (D)':'ВЛЕВО! (A)'});
     }
     else if(type==='split'){
-      const safeLane=pick([-1,0,1]);
+      const safeLane=finaleRun?[-1,1,0][splitIdx.indexOf(i)]:pick([-1,0,1]);
       const lanes=[-1.8,0,1.8];
       const safeX=lanes[safeLane+1];
       item.laneG.forEach((lg,li)=>{ lg.visible=(li-1)===safeLane; });
@@ -2385,6 +2405,36 @@ function layoutChase(){
       splitFx.push(item);
       const hint = safeLane===-1 ? 'ВЛЕВО! (A / ←) — ЗА ГОЛУБЫМИ ЧАСТИЦАМИ, ПОТОМ ПРЫЖОК!' : safeLane===1 ? 'ВПРАВО! (D / →) — ЗА ЧАСТИЦАМИ, ПОТОМ ПРЫЖОК!' : 'В ЦЕНТР! — ЗА ЧАСТИЦАМИ, ПОТОМ ПРЫЖОК!';
       chaseObs.push({type,zIn:z+1.5,safeX,safeLane,hint,lanes,gapZ:z+2.65});
+    }
+  });
+}
+function chaseHasRelays(){ return (S.part===1&&S.act===1)||(S.part===4&&S.act===3); }
+function resetChaseRelays(){
+  const active=chaseHasRelays(); S.chaseRelayCount=0;
+  chaseRelays.forEach(relay=>{
+    relay.active=false;
+    relay.group.visible=active;
+    relay.lamp.material.color.setHex(0xff3545);
+    relay.light.color.setHex(0xff3545); relay.light.intensity=5;
+    relay.ring.material.color.setHex(0xff3545); relay.ring.material.opacity=.85;
+  });
+}
+function updateChaseRelays(fromZ,toZ){
+  if(!chaseHasRelays()) return;
+  chaseRelays.forEach((relay,i)=>{
+    if(relay.active||fromZ>=relay.z||toZ<relay.z) return;
+    relay.active=true; S.chaseRelayCount=i+1;
+    relay.lamp.material.color.setHex(0x49ff9b); relay.light.color.setHex(0x49ff9b); relay.light.intensity=11;
+    relay.ring.material.color.setHex(0x49ff9b); relay.ring.material.opacity=1;
+    Sound.powerUp(); Sound.tone(760+i*90,.22,.1,'sine'); elog('прошёл ретранслятор '+(i+1)+' на частоте 87.6');
+    if(S.part===4){
+      const lines=['РЕТРАНСЛЯТОР 1/3 ВКЛЮЧЁН — К-88 УСЛЫШАЛ СИГНАЛ.','РЕТРАНСЛЯТОР 2/3 — ВЫШКА ОТВЕЧАЕТ. К-88 УСКОРЯЕТСЯ!','СИГНАЛ СОБРАН 3/3 — ФИНАЛЬНЫЙ УЗЕЛ ВПЕРЕДИ!'];
+      say(lines[i],2.7);
+      setTask(i<2?'ДОБЕРИСЬ ДО ВЫШКИ · РЕТРАНСЛЯТОРЫ '+(i+1)+'/3':'РЕТРАНСЛЯТОРЫ 3/3 · ДОБЕРИСЬ ДО ВЫХОДА');
+    }else{
+      const lines=['ПЕРВЫЙ РУБЕЖ ПРОЙДЕН — НЕ ОСТАНАВЛИВАЙСЯ!','ВОЛНА СЛАБЕЕТ. ЕЩЁ ОДИН РУБЕЖ!','СИГНАЛ УБЕЖИЩА ПОЙМАН — ВХОД ВПЕРЕДИ!'];
+      say(lines[i],2.7);
+      setTask(i<2?'БЕГИ К УБЕЖИЩУ · СВЕТОВЫЕ РУБЕЖИ '+(i+1)+'/3':'СВЕТОВЫЕ РУБЕЖИ 3/3 · ВХОД В УБЕЖИЩЕ ВПЕРЕДИ');
     }
   });
 }
@@ -2484,7 +2534,7 @@ function buildAct3(){
   const cabM=smat(0x14171c,.6,.5);
   [[190.4,8],[190.4,22],[209.6,14],[209.6,28]].forEach(q=>{ const cb=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,3.2,8),cabM); cb.position.set(q[0],1.9,q[1]); g.add(cb); });
   const warn=(t1,t2,c1,c2)=>ctex(128,90,x=>{ x.fillStyle=c1; x.fillRect(0,0,128,90); x.strokeStyle=c2; x.lineWidth=5; x.strokeRect(6,6,116,78); x.fillStyle=c2; x.font='bold 22px Arial'; x.textAlign='center'; x.fillText(t1,64,40); x.font='12px Arial'; x.fillText(t2,64,64,112); });
-  [[190.14,9.5,PI/2,'ОПАСНО','ВЫСОКОЕ НАПРЯЖЕНИЕ','#8a1a12','#ffd8b0'],[190.14,18.5,PI/2,'НЕ ВКЛЮЧАТЬ','БЕЗ РАЗРЕШЕНИЯ','#8a1a12','#ffd8b0'],[209.86,12.5,-PI/2,'3ОН','ЗОНА ЧУЖДЫХ СИГНАЛОВ','#1a2a4a','#bfe0ff'],[209.86,30.5,-PI/2,'ЭФИР','ПОМЕХИ ЗАПРЕЩЕНЫ','#1a2a4a','#bfe0ff']].forEach(q=>{ const wm=new THREE.Mesh(new THREE.PlaneGeometry(1,.7),new THREE.MeshStandardMaterial({map:warn(q[2],q[3],q[4],q[5]),roughness:.95})); wm.position.set(q[0],2,q[1]); wm.rotation.y=q[2+0]; wm.position.x=q[0]; wm.rotation.y=q[2+0]; g.add(wm); });
+  [[190.14,9.5,PI/2,'ОПАСНО','ВЫСОКОЕ НАПРЯЖЕНИЕ','#8a1a12','#ffd8b0'],[190.14,18.5,PI/2,'НЕ ВКЛЮЧАТЬ','БЕЗ РАЗРЕШЕНИЯ','#8a1a12','#ffd8b0'],[209.86,12.5,-PI/2,'ЗОНА','ЧУЖИХ СИГНАЛОВ','#1a2a4a','#bfe0ff'],[209.86,30.5,-PI/2,'ЭФИР','ПОМЕХИ ЗАПРЕЩЕНЫ','#1a2a4a','#bfe0ff']].forEach(q=>{ const wm=new THREE.Mesh(new THREE.PlaneGeometry(1,.7),new THREE.MeshStandardMaterial({map:warn(q[3],q[4],q[5],q[6]),roughness:.95})); wm.position.set(q[0],2,q[1]); wm.rotation.y=q[2]; g.add(wm); });
   const tbM=smat(0x2c3138,.5,.4);
   mkBox(g,A,200,.4,26.8,3,.8,1,tbM);
   addCol(A,200,26.8,3.2,1.2,false);
@@ -3619,9 +3669,10 @@ function startChase(keepPos){
     if(portConsole&&portConsole.userData.consoleLight) portConsole.userData.consoleLight.intensity=2;
   }
   chaseObs.forEach(o=>{ o.done=false; o.hinted=false; o.gapDone=false; });
+  resetChaseRelays();
   chaseSnow.position.z=Math.floor(P.z/60)*60-10; carT=0; if(headLight) headLight.intensity=0; refreshUI();
   say(S.port?'ОРАНЖЕВЫЙ ЗА ТОБОЙ! ОН БЫСТРЕЕ БРАТЬЕВ — НЕ ОСТАНАВЛИВАЙСЯ!':S.part===2?'БЕГИ! БЕЛЫЙ БРАТ ПОДАЛСЯ ЗА ТОБОЙ! ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ!':S.part===4?'ОРАНЖЕВЫЙ ГОНИТСЯ ЗА ТОБОЙ! ОН ЗНАЕТ ТВОЙ ПУТЬ — МЕНЯЙ ПОЛОСУ!':'ДЕРЖИ W / ДЖОЙСТИК ВВЕРХ — БЕГИ! НЕ ОСТАНАВЛИВАЙСЯ!',3);
-  setTask(S.port?'ДОБЕРИСЬ ДО ПУЛЬТА КПП · ПРИСЕДАЙ ПОД ТРУБАМИ, ПРЫГАЙ ЧЕРЕЗ БАРЬЕРЫ':'БЕГИ К УБЕЖИЩУ! РАЗВИЛКИ — ЗА ГОЛУБЫМИ ЧАСТИЦАМИ И ПРЫГАЙ');
+  setTask(S.port?'ДОБЕРИСЬ ДО ПУЛЬТА КПП · ПРИСЕДАЙ ПОД ТРУБАМИ, ПРЫГАЙ ЧЕРЕЗ БАРЬЕРЫ':(chaseHasRelays()?S.part===4?'ДОБЕРИСЬ ДО ВЫШКИ · ПРОЙДИ 3 РЕТРАНСЛЯТОРА':'БЕГИ К УБЕЖИЩУ · ПРОЙДИ 3 СВЕТОВЫХ РУБЕЖА':'БЕГИ К УБЕЖИЩУ! РАЗВИЛКИ — ЗА ГОЛУБЫМИ ЧАСТИЦАМИ И ПРЫГАЙ'));
   S.portTaskStage=0;
   Sound.stinger(); Sound.growl(2,1.3); Sound.monsterVoice('roar');
   if(!S.port) applyPortLook(false);
@@ -3640,6 +3691,7 @@ function chaseUpdate(dt){
   const portConsoleLocked=S.port&&!S.o.portTuned&&P.z>=174.4;
   P.z+=spd*fwd*dt*(portConsoleLocked?0:1);
   if(portConsoleLocked) P.z=174.4;
+  updateChaseRelays(P.prevZ,P.z);
   if(S.port){
     const stage=P.z>=172?3:(P.z>=128?2:(P.z>=64?1:0));
     if(stage>S.portTaskStage){
@@ -3659,6 +3711,7 @@ function chaseUpdate(dt){
   let mSpd=CFG.monsterChase*D().spd*(Settings.mSpd||1)*(1+Math.min(P.z/420,.15));
   if(S.port&&S.o.portCircuits>0&&!S.o.portTuned) mSpd*=.42;
   if(S.part===4) mSpd*=1.12;
+  if(S.part===4&&S.act===3) mSpd*=1+(S.chaseRelayCount||0)*.045;
   if(S.gap>14) mSpd*=1.12; else if(S.gap<5) mSpd*=.88;
   for(const o of chaseObs){
     if(o.type==='split'&&!o.gapDone&&o.gapZ&&P.prevZ<o.gapZ&&P.z>=o.gapZ){
@@ -3740,7 +3793,7 @@ function finishAct1(){
     showEnd('win','ФИНАЛ · ВОЛНА ПОБЕЖДЕНА','Ты врываешься на КПП закрытого порта, где стоит старый передатчик. Оранжевый К-88 врывается следом — и тут частота 87.6 находит его.<br>К-88 замирает в свете прожекторов. Впервые за годы мёртвая волна замолчала.<br><br>Ворота КПП открываются. Гудки кораблей, рассвет над водой. Братья рядом.<br><br>В твоих руках — кассета с их голосами.<b style="color:#ffd24a"> Что ты с ней сделаешь?</b>',{noStats:true,choices:[['📼 ОСТАВИТЬ КАССЕТУ',1],['🔥 СТЕРЕТЬ НАВСЕГДА',2]]});
     return;
   }
-  showEnd('win','АКТ I ПРОЙДЕН','Ты захлопнул тяжёлую дверь убежища перед мордой твари.<br>Но пути назад нет: ты вырвался в соседний подъезд и в панике врываешься в чужую квартиру...<br>Сегодня они придут снова.',{next:true});
+  showEnd('win','АКТ I ПРОЙДЕН','Ты прошёл три световых рубежа и захлопнул тяжёлую дверь убежища перед мордой твари.<br>Но пути назад нет: ты вырвался в соседний подъезд и в панике врываешься в чужую квартиру...<br>Сегодня они придут снова.',{next:true});
 }
 
 /* ===================== АКТ II: «5 НОЧЕЙ» ===================== */
@@ -4824,6 +4877,7 @@ function setupAct3(){
         say('ГЕНЕРАТОР '+O.gens+' / 3 ЗАПУЩЕН',2.5);
         if(M.state!=='chase'){ M.state='investigate'; M.tx=gn.ix; M.tz=gn.z; M.stateT=0; M.alert=0; }
         if(W.state!=='chase'){ W.state='investigate'; W.tx=gn.ix; W.tz=gn.z; W.alert=Math.max(W.alert||0,.3); }
+        setTask('ЗАПУСТИ ГЕНЕРАТОРЫ: '+O.gens+'/3 · '+(S.part===4?'К-88':broName(true))+' СЛЫШИТ ШУМ');
         if(O.gens>=3){
           setTask('НАСТРОЙ ПЕРЕДАТЧИК НА ЧАСТОТУ 87.6 (КОНСОЛЬ В КОНЦЕ ЗАЛА)');
           say('ПИТАНИЕ ЕСТЬ! К ПЕРЕДАТЧИКУ!',3);
@@ -4872,7 +4926,7 @@ function setupPort(){
     let best=1e9; LV[S.act].patrol.forEach((p,i)=>{ const d=Math.hypot(p.x-W.x,p.z-W.z); if(d<best){ best=d; W.wp=i; } });
     W.group.visible=true; W.group.position.set(W.x,0,W.z);
   }else W.group.visible=false;
-  setTask('ВОССТАНОВИ ПИТАНИЕ: ПОЧИНИ 5 ЩИТКОВ В РАЗНЫХ СЕКТОРАХ · ПРЯЧЬСЯ ОТ К-88');
+  setTask('ВОССТАНОВИ ПИТАНИЕ: ПОЧИНИ 5 ЩИТКОВ В РАЗНЫХ СЕКТОРАХ · ПРЯЧЬСЯ ОТ '+(S.part===3?'БРАТЬЕВ':'К-88'));
   say(S.part===3  ?'ПОРТ ЗАКРЫТ. ОБЫЩИ ПРИЧАЛ, КОНТЕЙНЕРНЫЕ РЯДЫ И СКЛАДСКОЙ СЕКТОР: ПОЧИНИ ПЯТЬ ЭЛЕКТРОЩИТКОВ И ОТКРОЙ ВОРОТА КПП. ЧЁРНЫЙ И БЕЛЫЙ БРАТЬЯ ИЩУТ ТЕБЯ ПО ВСЕЙ ТЕРРИТОРИИ. Шум ремонта привлечёт их — выключай фонарь и используй укрытия.'
     :'ПОРТ ЗАКРЫТ. ОБЫЩИ ПРИЧАЛ, КОНТЕЙНЕРНЫЕ РЯДЫ И СКЛАДСКОЙ СЕКТОР: ПОЧИНИ ПЯТЬ ЭЛЕКТРОЩИТКОВ И ОТКРОЙ ВОРОТА КПП. К-88 ПАТРУЛИРУЕТ ВСЮ ТЕРРИТОРИЮ. Шум ремонта привлечёт его — выключай фонарь и используй укрытия.',7);
 }
@@ -4920,6 +4974,7 @@ function setupLab(){
 
         say('РЕАКТОР '+O.gens+' / 3 ЗАПУЩЕН',2.5);
         if(M.state!=='chase'){ M.state='investigate'; M.tx=gn.ix; M.tz=gn.z; M.stateT=0; M.alert=0; }
+        if(S.part===4) setTask('ЗАПУСТИ РЕАКТОРЫ: '+O.gens+'/3 · К-88 СЛЫШИТ ШУМ');
         if(O.gens>=3&&S.part===4){
           setTask('ПИТАНИЕ ЕСТЬ! БЕГИ К СЕВЕРНОМУ ВЫХОДУ (ТАМ, ГДЕ НАЧАЛ)!');
           say('ПИТАНИЕ ЕСТЬ! ВСЁ, ТЕПЕРЬ ТОЛЬКО ОДНО — БЕГИ К ВЫХОДУ!',3.5);
@@ -6206,7 +6261,7 @@ function showEnd(kind,title,text,o={}){
 
 /* ===================== МЕНЮ / ПАУЗА ===================== */
 const PART_SUB={1:'ЧАСТЬ 1 · ЧЁРНЫЙ БРАТ',2:'ЧАСТЬ 2 · БЕЛЫЙ БРАТ',3:'ЧАСТЬ 3 · ОБА БРАТА',4:'ЧАСТЬ 4 · ОРАНЖЕВЫЙ ✦'};
-const ACT_NAMES={1:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК'],['АКТ III','ВЫШКА ЭФИРА']],2:[['АКТ I','ЗАКРЫТЫЙ ТЦ'],['АКТ II','ЛАБОРАТОРИЯ'],['АКТ III','ИСТОРИЯ']],3:[['АКТ I','ОБОРОНА ЭФИРА'],['АКТ II','КВАРТИРА 12'],['АКТ III','ПОРТ · ДВОЙНАЯ ОХОТА']],4:[['АКТ I','ЦЕНТР «К-88»'],['АКТ II','ПОРТ · РЕМОНТ ПИТАНИЯ'],['АКТ III','ПОГОНЯ С К-88']]};
+const ACT_NAMES={1:[['АКТ I','ПОСЛЕДНИЙ ЭФИР'],['АКТ II','ОСОБНЯК · 5 НОЧЕЙ'],['АКТ III','ВЫШКА ЭФИРА']],2:[['АКТ I','ЗАКРЫТЫЙ ТЦ'],['АКТ II','ЛАБОРАТОРИЯ'],['АКТ III','ИСТОРИЯ']],3:[['АКТ I','ОБОРОНА ЭФИРА'],['АКТ II','КВАРТИРА 12'],['АКТ III','ПОРТ · ДВОЙНАЯ ОХОТА']],4:[['АКТ I','ЦЕНТР «К-88»'],['АКТ II','ПОРТ · РЕМОНТ ПИТАНИЯ'],['АКТ III','РЕТРАНСЛЯТОРЫ · К-88']]};
 function refreshActButtons(){
   const mod=isMod();
   const p4ok=mod||((Save.prog[1]||0)>=3&&(Save.prog[2]||0)>=3&&(Save.prog[3]||0)>=3);
@@ -6221,7 +6276,7 @@ function refreshActButtons(){
   for(let i=1;i<=3;i++){ const b=$('actBtn'+i); const nm=(ACT_NAMES[S.partSel]||ACT_NAMES[1])[i-1]; b.innerHTML=nm[0]+'<br>'+nm[1]; b.classList.toggle('locked',i>up); b.classList.toggle('active',i===S.sel); }
   $('partSub').textContent=PART_SUB[S.partSel]||PART_SUB[1];
   const done=[1,2,3].filter(p=>(Save.prog[p]||0)>=3).length;
-  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.65'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
+  $('saveInfo').textContent='ЧАСТЕЙ ПРОЙДЕНО: '+done+'/3'+((Save.prog[4]||0)>=3?' · ✦Ч4':'')+' · СМЕРТЕЙ: '+(Save.deaths||0)+' · ЗАПИСОК: '+(Save.notes||0)+'/6 · v10.66'+((Settings.mSpd!==1||Settings.pSpd!==1)?' · MOD':'');
   const sb=$('secretBtn'); if(sb) sb.classList.toggle('hidden',!Save.secret);
   const rb=$('resumeBtn');
   if(rb){ const has=Save.last&&Save.last.part>=1;
